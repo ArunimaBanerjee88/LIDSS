@@ -1,0 +1,501 @@
+Date (date),State Name (state_name),State Code (state_code),Export Country (country),Port to Export (port),Principle Commodity Code (pc_code),Commodity Name (commodity),Quantity unit (units),Commodity quantity (quantity),Quantity value (USD) (dollars_value),Quantity value (INR) (inr_value)
+"2023-11-01","Gujarat","24","Denmark","Ahmedabad Air Cargo Complex","O3","Pumps Of All Types","",0,52303,4356761
+"2024-04-01","Punjab","3","Canada","Htpl Kilaraipur Icd","P8","Cotton Fabrics, Madeups Etc.","",0,1145,95516
+"2023-08-01","Maharashtra","27","Korea Rp","Mumbai Air","K9","Plastc Sht, Film, Plts Etc","Kgs",8732,295299,24446448
+"2018-06-01","Kerala","32","U S A","Cochin Sea","P7","Cotton Yarn","Ton",51,210227,14251934
+"2023-07-01","Uttar Pradesh","9","Netherland","Icd Pakwara Moradabad/Meerut","K6","Moulded And Extruded Goods","",0,25351,2082652
+"2021-11-01","Kerala","32","Malta","Cochin Sea","K1","Plywood And Allied Products","",0,6061,451528
+"2023-03-01","Haryana","6","Singapore","Icd Garhiharsaru","Q3","Manmade Yarn,Fabrics,Madeups","",0,88220,7259535
+"2023-10-01","Maharashtra","27","Morocco","Nhava Sheva Sea","H4","Ayush And Herbal Products","Kgs",28280,135476,11276352
+"2021-02-01","Uttar Pradesh","9","Hong Kong","Icd Noida-Dadri","D3","Cocoa Products","Kgs",35,421,30626
+"2019-07-01","Andhra Pradesh","28","Australia","Visakhapatnam Sea","L3","Iron And Steel","Ton",143,218046,15003360
+"2020-09-01","Maharashtra","27","Poland","Mumbai Air","O3","Pumps Of All Types","",0,40462,2973181
+"2020-11-01","Delhi","7","Pakistan Ir","Delhi (Icd)","R1","Rmg Of Othr Textle Matrl","",0,8354,620000
+"2021-08-01","Delhi","7","Mexico","Delhi Air","K6","Moulded And Extruded Goods","",0,4754,352680
+"2022-06-01","Uttar Pradesh","9","Afghanistan","Cgml Dadri","Q3","Manmade Yarn,Fabrics,Madeups","",0,20313,1585920
+"2020-12-01","Maharashtra","27","Germany","Icd Tumb","K8","Plastic Raw Materials","Ton",78,134989,9934311
+"2021-10-01","Gujarat","24","Iraq","Ahmedabad Air Cargo Complex","ZZ","Other Commodities","",0,3,253
+"2020-12-01","Rajasthan","8","Poland","Mahindra World City (Jaipur)","K1","Plywood And Allied Products","",0,88449,6509288
+"2022-07-01","Tamil Nadu","33","Kazakhstan","Chennai Air","P3","Electronics Instruments","",0,11939,950400
+"2023-06-01","Kerala","32","U S A","Cochin Sea","D2","Cereal Preparations","Ton",247,448580,36888417
+"2019-10-01","Telangana","36","Angola","Hyderabad Airport","K9","Plastc Sht, Film, Plts Etc","Kgs",1730,3996,283844
+"2018-04-01","Punjab","3","Australia","Icd Ludhiana","D1","Processed Fruits And Juices","Kgs",1860,2794,183377
+"2022-05-01","Tamil Nadu","33","Congo P Rep","Sipcot Trnsprt Gongai Kondon","I9","Othr Rubber Prodct Excpt Footw","",0,100,7764
+"2023-09-01","Haryana","6","Denmark","Icd Palwal, Bhagola-Janauli","M3","Auto Components/Parts","",0,244,20235
+"2021-09-01","Rajasthan","8","South Africa","Icd Thar Dry Port","H7","Dyes","Kgs",13000,82722,6085283
+"2022-03-01","Gujarat","24","Togo","Icd Sabarmati","Q3","Manmade Yarn,Fabrics,Madeups","",0,144180,10992901
+"2023-01-01","Gujarat","24","New Zealand","Ahmedabad Air Cargo Complex","O1","Other Misc. Engineering Items","",0,300,24585
+"2018-08-01","Rajasthan","8","Chile","Icd Kanakpura","Q3","Manmade Yarn,Fabrics,Madeups","",0,207,14388
+"2023-12-01","Tamil Nadu","33","Sweden","Chennai Air","P4","Telecom Instruments","",0,4244,353399
+"2018-06-01","Maharashtra","27","Mexico","Telegaon","S1","Handcrfs(Excl.Handmade Crpts)","",0,173,11748
+"2022-09-01","Maharashtra","27","Thailand","Mumbai Air","L4","Products Of Iron And Steel","",0,82835,6645997
+"2023-06-01","Gujarat","24","U Arab Emts","Icd Sachana Viramgam Ahmedabad","H9","Agro Chemicals","Kgs",96000,39621,3258196
+"2023-07-01","Uttar Pradesh","9","Saudi Arab","Cgml Dadri","H1","Sports Goods","",0,75222,6179631
+"2018-10-01","West Bengal","19","Kuwait","Kolkata Air","A1","Tea","Kgs",15,566,41640
+"2018-06-01","Delhi","7","Czech Republic","Delhi Air","M6","Hnd Tool, Cttng Tool Of Metals","",0,27301,1850805
+"2024-01-01","Karnataka","29","Korea Rp","Bangalore Airport","N4","Electric Machinery And Equipme","",0,178008,14796162
+"2020-04-01","Punjab","3","U S A","Icd Chowpayal","A3","Rice -Basmoti","Ton",1336,1677588,127893438
+"2020-12-01","Gujarat","24","Oman","Ahmedabad Air Cargo Complex","K8","Plastic Raw Materials","Ton",1,2017,148410
+"2023-03-01","Maharashtra","27","U S A","Icd Dhannad","K7","Packaging Materials","Ton",27,52892,4352446
+"2020-09-01","Gujarat","24","Mexico","Icd Sabarmati","N4","Electric Machinery And Equipme","",0,229606,16871818
+"2020-12-01","Uttar Pradesh","9","Baharain Is","Icd Noida-Dadri","I5","Cosmetics And Toiletries","",0,32505,2392163
+"2018-12-01","Karnataka","29","Ireland","Bangalore Airport","H8","Drug Formulations, Biologicals","Kgs",55,5074,358898
+"2019-05-01","Tamil Nadu","33","Morocco","Tuticorin Sea","I9","Othr Rubber Prodct Excpt Footw","",0,112778,7868898
+"2024-05-01","Bihar","10","Nepal","Pipraun","K7","Packaging Materials","Ton",0,84,7000
+"2019-06-01","Tamil Nadu","33","Singapore","Chennai Sea","F3","Granit, Natrl Stone And Prodct","Kgs",182177,168352,11690165
+"2020-12-01","Haryana","6","Spain","Icd Faridabad","P3","Electronics Instruments","",0,345,25415
+"2018-09-01","Gujarat","24","U S A","Ahmedabad Air Cargo Complex","H5","Bulk Drugs, Drug Intermediates","Kgs",2507,142960,10323865
+"2023-08-01","Delhi","7","Macedonia","Delhi Air","I1","Surgicals","",0,3067,253882
+"2023-03-01","Rajasthan","8","South Africa","Icd Kanakpura","K9","Plastc Sht, Film, Plts Etc","Kgs",13713,15686,1290780
+"2020-07-01","Maharashtra","27","Vietnam Soc Rep","Nhava Sheva Sea","S4","Cotton Raw Incld. Waste","Ton",784,951759,71375670
+"2019-02-01","Rajasthan","8","Turkey","Icd Thar Dry Port","P8","Cotton Fabrics, Madeups Etc.","",0,38359,2732004
+"2020-11-01","Maharashtra","27","Italy","Concor Icd/Mmlp Khapri Nagpur","P6","Manmade Staple Fibre","Kgs",77546,54929,4076838
+"2023-03-01","Gujarat","24","Turkey","Hazira Port, Surat","L3","Iron And Steel","Ton",197,450666,37084655
+"2023-10-01","Andhra Pradesh","28","Spain","Visakhapatnam Spl Economic Zon","ZZ","Other Commodities","",0,130634,10873377
+"2018-03-01","West Bengal","19","Saudi Arab","Kolkata Sea","N7","Atm, Injctng Mlding Mchnry Etc","",0,22070,1435000
+"2024-01-01","Delhi","7","Guatemala","Delhi Air","L4","Products Of Iron And Steel","",0,1729,143730
+"2019-07-01","Karnataka","29","U K","Bangalore Airport","M7","Machine Tools","",0,59528,4096013
+"2019-10-01","Gujarat","24","Lesotho","Mundra","N1","Ac, Refrigeration Machnry Etc","",0,5525,392524
+"2019-11-01","Maharashtra","27","Gambia","Nhava Sheva Sea","F4","Processed Minerals","Kgs",1000,207,14826
+"2023-08-01","Haryana","6","Iraq","Icd Palwal, Bhagola-Janauli","P3","Electronics Instruments","",0,1878,155475
+"2020-03-01","Delhi","7","Brazil","Delhi Air","I9","Othr Rubber Prodct Excpt Footw","",0,34906,2595271
+"2020-01-01","Uttar Pradesh","9","New Zealand","Cfs Albatross/Icd Dadri","Q8","Rmg Manmade Fibres","",0,37295,2659623
+"2019-03-01","Kerala","32","U K","Cochin Sea","M2","Oth Non Ferous Metal And Prodc","",0,1720,119475
+"2023-03-01","Tamil Nadu","33","Seychelles","Chennai Air","I7","Residul Chemicl And Alled Prod","",0,2336,192255
+"2023-11-01","Maharashtra","27","Netherland","Nhava Sheva Sea","R2","Coir And Coir Manufactures","",0,374,31167
+"2018-01-01","Maharashtra","27","Afghanistan","Nhava Sheva Sea","Q8","Rmg Manmade Fibres","",0,55474,3530219
+"2020-03-01","Uttar Pradesh","9","Sudan","Cfs Startrack Dadri","K6","Moulded And Extruded Goods","",0,16823,1250805
+"2021-02-01","Tamil Nadu","33","Sri Lanka Dsr","Icd Tuticorin","I5","Cosmetics And Toiletries","",0,4854,353182
+"2023-05-01","Haryana","6","Canada","Icd Samalkha Panipat","D5","Misc Processed Items","",0,77395,6372923
+"2024-01-01","Maharashtra","27","Japan","Nhava Sheva Sea","H9","Agro Chemicals","Kgs",112800,4731400,393278680
+"2023-12-01","Delhi","7","Iceland","Delhi Air","Q3","Manmade Yarn,Fabrics,Madeups","",0,1793,149341
+"2023-10-01","Maharashtra","27","Japan","Mumbai Air","P2","Electronics Components","",0,16782,1396881
+"2018-03-01","Uttar Pradesh","9","Netherland","Icd Noida-Dadri","A3","Rice -Basmoti","Ton",22,39791,2587267
+"2019-09-01","Haryana","6","El Salvador","Icd Garhiharsaru","K9","Plastc Sht, Film, Plts Etc","Kgs",2,31,2239
+"2020-03-01","Maharashtra","27","New Zealand","Icd Dighi Pune","O9","Computer Hardware, Peripherals","",0,101,7514
+"2018-12-01","Punjab","3","Uganda","Icd Sahnewal, Grfl","L4","Products Of Iron And Steel","",0,5400,381958
+"2021-04-01","Tamil Nadu","33","Ghana","Chennai Air","K6","Moulded And Extruded Goods","",0,63,4695
+"2023-01-01","Delhi","7","Turks C Is","Delhi Air","H8","Drug Formulations, Biologicals","Kgs",55,3226,264204
+"2022-05-01","Maharashtra","27","Zambia","Mumbai Sea","N4","Electric Machinery And Equipme","",0,24523,1896123
+"2022-08-01","Karnataka","29","Israel","Bangalore Airport","H8","Drug Formulations, Biologicals","Kgs",577,149246,11873281
+"2023-09-01","Delhi","7","Denmark","Delhi Air","L4","Products Of Iron And Steel","",0,13530,1123637
+"2019-01-01","Uttar Pradesh","9","U S A","Cfs Startrack Dadri","M7","Machine Tools","",0,81275,5748783
+"2023-08-01","Gujarat","24","Israel","Hazira Port, Surat","I2","Inorganic Chemicals","Kgs",99500,29702,2458896
+"2022-06-01","Maharashtra","27","Philippines","Nhava Sheva Sea","M7","Machine Tools","",0,69461,5423106
+"2018-09-01","Delhi","7","Panama Republic","Delhi (Icd)","R1","Rmg Of Othr Textle Matrl","",0,547003,39501992
+"2021-08-01","Gujarat","24","Tanzania Rep","Hazira Port, Surat","H9","Agro Chemicals","Kgs",51101,223274,16563498
+"2021-07-01","Haryana","6","Russia","Icd Palwal, Bhagola-Janauli","N6","Indl. Machnry For Dairy Etc","",0,2304,171701
+"2021-08-01","Delhi","7","Nicaragua","Delhi (Icd)","N6","Indl. Machnry For Dairy Etc","",0,12,895
+"2020-12-01","West Bengal","19","Thailand","Kolkata Air","E7","Marine Products","Kgs",146285,452269,33284121
+"2020-04-01","Gujarat","24","Spain","Mundra","N4","Electric Machinery And Equipme","",0,86263,6576400
+"2021-07-01","Gujarat","24","U Arab Emts","Hazira Port, Surat","L5","Aluminium, Products Of Aluminm","Ton",0,2897,215870
+"2022-01-01","Gujarat","24","Malawi","Mundra","H5","Bulk Drugs, Drug Intermediates","Kgs",288000,103668,7717181
+"2022-03-01","Gujarat","24","Cyprus","Mundra","R9","Other Jute Manufactures","",0,20236,1542878
+"2020-06-01","Gujarat","24","Japan","Icd Sabarmati","C1","Guergam Meal","Ton",107,174884,13243397
+"2021-03-01","Gujarat","24","Italy","Mundra","N3","Cranes, Lifts And Winches","",0,150266,10938273
+"2021-07-01","Telangana","36","U Arab Emts","Hyderabad Airport","K6","Moulded And Extruded Goods","",0,19095,1423095
+"2020-12-01","West Bengal","19","Colombia","Icd Durgapur, Wb","L3","Iron And Steel","Ton",27,34174,2514963
+"2018-04-01","Delhi","7","Afghanistan","Delhi Air","P2","Electronics Components","",0,1637,107444
+"2024-03-01","Tamil Nadu","33","Sierra Leone","Tuticorin Sea","I8","Auto Tyres And Tubes","",0,55601,4614718
+"2019-07-01","Delhi","7","Malaysia","Delhi (Icd)","I5","Cosmetics And Toiletries","",0,61919,4260509
+"2020-01-01","Gujarat","24","Qatar","Ahmedabad Air Cargo Complex","K7","Packaging Materials","Ton",0,1465,104467
+"2021-07-01","Punjab","3","Peru","Icd Sahnewal, Grfl","I9","Othr Rubber Prodct Excpt Footw","",0,129975,9686677
+"2018-02-01","Karnataka","29","Sri Lanka Dsr","Icd Bangalore","J6","Glass And Glassware","",0,14779,951398
+"2020-11-01","Kerala","32","U S A","Cochin Sea","K8","Plastic Raw Materials","Ton",0,324,24065
+"2021-07-01","Tamil Nadu","33","Denmark","Chennai Sea","L2","Other Plastic Items","",0,53038,3952799
+"2021-01-01","Delhi","7","Turkey","Delhi Air","I9","Othr Rubber Prodct Excpt Footw","",0,16931,1237831
+"2024-02-01","Gujarat","24","Burundi","Sez Kandla","S6","Petroleum Products","Ton",116,159982,13272708
+"2021-04-01","Telangana","36","France","Hyderabad Airport","K8","Plastic Raw Materials","Ton",2,11070,824433
+"2022-07-01","Telangana","36","U S A","Icd Hyderabad","M7","Machine Tools","",0,167576,13339309
+"2023-01-01","Tamil Nadu","33","Cote D' Ivoire","J Matadee Chennai","N4","Electric Machinery And Equipme","",0,843,69080
+"2019-10-01","Maharashtra","27","Germany","Nhava Sheva Sea","D5","Misc Processed Items","",0,11507,817463
+"2021-05-01","Gujarat","24","Nigeria","Icd Sabarmati","N9","Other Construction Machinery","",0,50701,3714765
+"2022-04-01","Maharashtra","27","Yemen Republc","Serum Bio Pharm Park  Sez Pune","H8","Drug Formulations, Biologicals","Kgs",1578,850409,64773750
+"2023-11-01","Delhi","7","Cuba","Delhi Air","P8","Cotton Fabrics, Madeups Etc.","",0,1918,159771
+"2021-07-01","Delhi","7","Qatar","Delhi Air","P9","Oth Txtl Yrn, Fbric Mdup Artcl","",0,3561,265369
+"2021-03-01","Maharashtra","27","Jordan","Nhava Sheva Sea","B1","Spices","Kgs",203140,304710,22180723
+"2022-01-01","Andhra Pradesh","28","Japan","Apache Footware Nellore","J1","Footwear Of Rubber/Canvas Etc.","",0,1261427,93902642
+"2020-04-01","Andhra Pradesh","28","Switzerland","Krishnapatnam","A2","Coffee","Kgs",13895,137428,10476992
+"2022-12-01","Delhi","7","Indonesia","Delhi Air","P2","Electronics Components","",0,138098,11388116
+"2018-05-01","Tamil Nadu","33","Maldives","Chennai Air","L1","Stationry/Offce, School Supply","",0,321,21697
+"2018-04-01","Uttar Pradesh","9","Canada","Icd  Agra","J6","Glass And Glassware","",0,64736,4249040
+"2023-11-01","Gujarat","24","Gabon","Mundra","K7","Packaging Materials","Ton",65,94997,7913046
+"2023-10-01","Tamil Nadu","33","Yemen Republc","Chennai Air","F7","Raw Hides And Skins","Kgs",0,40,3360
+"2019-11-01","Maharashtra","27","Mauritius","Nhava Sheva Sea","F3","Granit, Natrl Stone And Prodct","Kgs",1525,236,16828
+"2022-10-01","Delhi","7","Turkey","Delhi Air","F9","Leather Goods","",0,44157,3635859
+"2021-03-01","Uttar Pradesh","9","Nigeria","Ranbaxy Sez, Noida","H8","Drug Formulations, Biologicals","Kgs",5,689,50161
+"2022-12-01","Rajasthan","8","Dominic Rep","Icd Jodhpur","S1","Handcrfs(Excl.Handmade Crpts)","",0,4227,348604
+"2019-02-01","Gujarat","24","Mexico","Mundra","N6","Indl. Machnry For Dairy Etc","",0,145262,10345847
+"2022-06-01","Karnataka","29","Romania","Bangalore Airport","P4","Telecom Instruments","",0,281,21954
+"2022-07-01","Tamil Nadu","33","Hong Kong","Chennai Sea","C2","Castor Oil","Kgs",5,22,1720
+"2024-06-01","Gujarat","24","Ecuador","Ahmedabad Air Cargo Complex","I9","Othr Rubber Prodct Excpt Footw","",0,28,2334
+"2022-12-01","Karnataka","29","Rwanda","Bangalore Airport","K4","Optical Items (Incl.Lens Etc)","",0,15418,1271403
+"2021-10-01","Uttar Pradesh","9","U S A","Cgml Dadri","P2","Electronics Components","",0,2022,151481
+"2020-07-01","Punjab","3","Burkina Faso","Icd Sahnewal, Grfl","L4","Products Of Iron And Steel","",0,188860,14163227
+"2023-07-01","Maharashtra","27","Finland","Nhava Sheva Sea","H7","Dyes","Kgs",20550,71619,5883637
+"2019-10-01","Maharashtra","27","Uganda","Nhava Sheva Sea","I1","Surgicals","",0,20344,1445261
+"2020-11-01","Maharashtra","27","Saudi Arab","Mumbai Air","O3","Pumps Of All Types","",0,114317,8484601
+"2019-01-01","Karnataka","29","Denmark","Icd Bangalore","L4","Products Of Iron And Steel","",0,116,8217
+"2023-12-01","Gujarat","24","Gambia","Mundra","P2","Electronics Components","",0,6,512
+"2022-04-01","Tamil Nadu","33","Dominic Rep","Chennai Sea","I9","Othr Rubber Prodct Excpt Footw","",0,190,14476
+"2021-12-01","Haryana","6","Vietnam Soc Rep","Icd Garhiharsaru","N5","Ic Engines And Parts","",0,12779,963201
+"2023-09-01","Rajasthan","8","Georgia","Icd Jodhpur","K1","Plywood And Allied Products","",0,15535,1290129
+"2022-11-01","Tamil Nadu","33","New Zealand","Icd Irgur","L6","Copper And Prdcts Made Of Copr","",0,7411,606293
+"2019-03-01","Rajasthan","8","Costa Rica","Jaipur A.C.","G5","Pearl, Precs, Semiprecs Stones","",0,724,50304
+"2022-06-01","Maharashtra","27","Japan","Nhava Sheva Sea","H5","Bulk Drugs, Drug Intermediates","Kgs",77410,2450105,191290935
+"2023-03-01","Tamil Nadu","33","Peru","Chennai Sea","J5","Ceramics And Allied Products","",0,5,452
+"2022-09-01","Gujarat","24","Netherland","Epz/Sez Surat","I5","Cosmetics And Toiletries","Kgs",37310,65121,5224780
+"2019-02-01","Karnataka","29","Ghana","Bangalore Airport","N5","Ic Engines And Parts","",0,4,255
+"2018-08-01","Maharashtra","27","Indonesia","Icd Dighi Pune","M3","Auto Components/Parts","",0,2718,189046
+"2024-05-01","Punjab","3","Hungary","Icd Ludhiana","M3","Auto Components/Parts","",0,29369,2449331
+"2021-07-01","Karnataka","29","Nigeria","Bangalore Airport","O3","Pumps Of All Types","",0,339,25279
+"2022-12-01","Karnataka","29","U Arab Emts","Bangalore Airport","Q7","Rmg Silk","",0,8141,671343
+"2020-08-01","Delhi","7","Bolivia","Delhi Air","O3","Pumps Of All Types","",0,43,3199
+"2023-04-01","Gujarat","24","China P Rp","Mundra","S4","Cotton Raw Incld. Waste","Ton",2982,7442931,610475173
+"2022-01-01","Gujarat","24","U K","Mundra","Q6","Rmg Cotton Incl Accessories","",0,1627128,121126044
+"2018-01-01","Maharashtra","27","U Arab Emts","Nhava Sheva Sea","O9","Computer Hardware, Peripherals","",0,445350,28340706
+"2023-04-01","Gujarat","24","Australia","Mega It Sez Gidc Gandhinagar","L5","Aluminium, Products Of Aluminm","Ton",2,8747,717428
+"2022-03-01","Gujarat","24","Nigeria","Mundra","F4","Processed Minerals","Kgs",433900,43326,3303363
+"2021-08-01","Haryana","6","Mexico","Icd Piyala Ballagarh","P8","Cotton Fabrics, Madeups Etc.","",0,16805,1246663
+"2022-04-01","Gujarat","24","Sri Lanka Dsr","Icd Vadodara/Baroda","J6","Glass And Glassware","",0,47099,3587415
+"2021-07-01","Maharashtra","27","Jordan","Nhava Sheva Sea","O3","Pumps Of All Types","",0,84230,6277426
+"2023-05-01","Tamil Nadu","33","U K","Chennai Air","E9","Mica","Kgs",217,244,20084
+"2020-03-01","Maharashtra","27","Uganda","Mumbai Air","M3","Auto Components/Parts","",0,9024,670922
+"2022-03-01","West Bengal","19","Bangladesh Pr","Kotwaligate (Mohedipur)","E7","Marine Products","Kgs",242240,430386,32814556
+"2018-05-01","Delhi","7","Lithuania","Delhi Air","N7","Atm, Injctng Mlding Mchnry Etc","",0,27488,1856551
+"2018-09-01","Maharashtra","27","Benin","Icd Borkhedi","A4","Rice(Other Than Basmoti)","Ton",3471,1279785,92420038
+"2022-09-01","Tamil Nadu","33","Singapore","J Matadee Chennai","P4","Telecom Instruments","",0,347768,27901944
+"2022-11-01","Karnataka","29","Malta","Bangalore Airport","M6","Hnd Tool, Cttng Tool Of Metals","",0,2183,178614
+"2023-12-01","Gujarat","24","Panama Republic","Mega It Sez Gidc Gandhinagar","M8","Medical And Scientific Instrum","",0,879,73231
+"2019-04-01","Rajasthan","8","Japan","Icd Thar Dry Port, Jodhpur","N4","Electric Machinery And Equipme","",0,162,11214
+"2019-04-01","Karnataka","29","Tanzania Rep","Icd Bangalore","L3","Iron And Steel","Ton",2,3447,239346
+"2019-10-01","Maharashtra","27","Netherland","Nhava Sheva Sea","N6","Indl. Machnry For Dairy Etc","",0,7561506,537164835
+"2018-10-01","Tamil Nadu","33","Bangladesh Pr","Chennai Sea","J7","Books, Publications And Prntng","",0,121,8912
+"2019-03-01","Uttar Pradesh","9","Greece","Cfs Albatross/Icd Dadri","J7","Books, Publications And Prntng","",0,8,586
+"2020-08-01","Punjab","3","Sweden","Icd Sahnewal, Grfl","P8","Cotton Fabrics, Madeups Etc.","",0,50390,3762746
+"2024-05-01","Gujarat","24","Georgia","Mundra","N6","Indl. Machnry For Dairy Etc","",0,57001,4753844
+"2019-01-01","Rajasthan","8","Oman","Icd Thar Dry Port","B1","Spices","Kgs",52000,111993,7921606
+"2023-06-01","Tamil Nadu","33","Malaysia","Chennai Sea","K1","Plywood And Allied Products","",0,199695,16421624
+"2021-01-01","Tamil Nadu","33","South Africa","Chennai Sea","O5","Motor Vehicle/Cars","Nos",1908,16398407,1198877725
+"2024-03-01","Maharashtra","27","Oman","Nhava Sheva Sea","K4","Optical Items (Incl.Lens Etc)","",0,1533,127274
+"2019-01-01","Kerala","32","Sudan","Cochin Sea","J2","Paint, Varnish And Allid Prodc","Kgs",140,1176,83174
+"2018-10-01","Kerala","32","U S A","Cochin Sea","R2","Coir And Coir Manufactures","",0,2303636,169621998
+"2023-12-01","Maharashtra","27","U Arab Emts","Nhava Sheva Sea","M9","Office Equipments","Nos",100,44687,3721500
+"2024-02-01","Maharashtra","27","Spain","Nhava Sheva Sea","Q6","Rmg Cotton Incl Accessories","",0,14369857,1192175095
+"2018-10-01","Maharashtra","27","Morocco","Nhava Sheva Sea","K1","Plywood And Allied Products","",0,2872,211494
+"2018-01-01","Delhi","7","Italy","Delhi Air","ZZ","Other Commodities","",0,168039,10693482
+"2018-07-01","Maharashtra","27","Cote D' Ivoire","Nhava Sheva Sea","I2","Inorganic Chemicals","Kgs",10,971,66726
+"2024-01-01","Maharashtra","27","Slovenia","Nhava Sheva Sea","M8","Medical And Scientific Instrum","",0,6203,515580
+"2022-08-01","Rajasthan","8","Belgium","Icd Kanakpura","K1","Plywood And Allied Products","",0,338037,26892552
+"2018-06-01","Maharashtra","27","U S A","Icd Dighi Pune","N3","Cranes, Lifts And Winches","",0,21576,1462682
+"2019-04-01","Maharashtra","27","China P Rp","Nhava Sheva Sea","P9","Oth Txtl Yrn, Fbric Mdup Artcl","",0,61348,4259200
+"2019-10-01","Maharashtra","27","Indonesia","Mumbai Air","N4","Electric Machinery And Equipme","",0,59535,4229334
+"2023-04-01","Haryana","6","U Arab Emts","Icd Patli","P1","Consumer Electronics","",0,7,564
+"2020-02-01","Maharashtra","27","Malaysia","Seepz","O2","Prime Mica And Mica Products","",0,709,50714
+"2019-11-01","Maharashtra","27","Sudan","Nhava Sheva Sea","J5","Ceramics And Allied Products","",0,523,37377
+"2019-07-01","Kerala","32","Saudi Arab","Cochin Airport","O6","Railwy Trnsprt Equipmnts, Prts","",0,75220,5175741
+"2020-08-01","Delhi","7","Cayman Is","Delhi Air","S2","Carpet(Excl. Silk) Handmade","Sqm",48,5053,377285
+"2021-05-01","Rajasthan","8","U S A","Icd Kathuwas Alwar","K6","Moulded And Extruded Goods","",0,125223,9174814
+"2023-12-01","Uttar Pradesh","9","Saudi Arab","Sez Moradabad","K1","Plywood And Allied Products","",0,7291,607205
+"2021-03-01","Maharashtra","27","Italy","Icd Borkhedi","P6","Manmade Staple Fibre","Kgs",24921,29084,2117070
+"2021-03-01","Gujarat","24","Sierra Leone","Mundra","J5","Ceramics And Allied Products","",0,553733,40307800
+"2022-05-01","Rajasthan","8","Netherland","Icd Kathuwas Alwar","P3","Electronics Instruments","",0,69219,5351991
+"2019-11-01","Punjab","3","Somalia","Icd Sahnewal, Grfl","J9","Paper, Paper Board And Product","",0,12,887
+"2022-12-01","West Bengal","19","Australia","Kolkata Sea","Q5","Wollen Yarn,Fabrics,Madeupsetc","",0,150498,12410670
+"2020-08-01","Tamil Nadu","33","China P Rp","Chennai Sea","N1","Ac, Refrigeration Machnry Etc","",0,57465,4291029
+"2020-01-01","Haryana","6","Bulgaria","Icd Sonipat","M6","Hnd Tool, Cttng Tool Of Metals","",0,45594,3251472
+"2020-10-01","Andhra Pradesh","28","Italy","Visakhapatnam Sea","ZZ","Other Commodities","",0,161048,11830248
+"2021-05-01","Tamil Nadu","33","U Arab Emts","Tuticorin Sea","I9","Othr Rubber Prodct Excpt Footw","",0,105620,7738510
+"2019-08-01","Maharashtra","27","Canada","Icd Tarapur (Mahagaon)","ZZ","Other Commodities","",0,84768,6030862
+"2024-04-01","Punjab","3","Australia","Adani Icd Kila Raipur Ludhiana","Q3","Manmade Yarn,Fabrics,Madeups","",0,25810,2152725
+"2022-01-01","Karnataka","29","Sweden","Bangalore Airport","N1","Ac, Refrigeration Machnry Etc","",0,111384,8291611
+"2018-11-01","Tamil Nadu","33","Germany","Suzlon Ap Infra Sez Coimbatore","K6","Moulded And Extruded Goods","",0,8,595
+"2022-04-01","Tamil Nadu","33","El Salvador","Chennai Sea","O5","Motor Vehicle/Cars","Nos",199,2311007,176024282
+"2022-06-01","Uttar Pradesh","9","U Arab Emts","Lucknow Air","Q8","Rmg Manmade Fibres","",0,44690,3489115
+"2018-09-01","Tamil Nadu","33","U K","Kattupalli Port/ Tiruvallur","I2","Inorganic Chemicals","Kgs",1440,39127,2825552
+"2024-01-01","Gujarat","24","Malaysia","Icd Sabarmati","A2","Coffee","Kgs",150,3998,332354
+"2021-03-01","Delhi","7","Singapore","Delhi Air","R1","Rmg Of Othr Textle Matrl","",0,61105,4448019
+"2023-10-01","Gujarat","24","Mauritania","Mundra","D2","Cereal Preparations","Ton",60,55845,4648255
+"2024-03-01","Haryana","6","Mexico","Icd Garhiharsaru","L4","Products Of Iron And Steel","",0,57144,4742832
+"2018-09-01","Tamil Nadu","33","China P Rp","Chennai Air","P2","Electronics Components","",0,128554,9283585
+"2019-10-01","Telangana","36","U S A","Icd Hyderabad","I9","Othr Rubber Prodct Excpt Footw","",0,94631,6722514
+"2020-10-01","Bihar","10","Nepal","Jogbani","S6","Petroleum Products","Ton",11170,5428509,398767923
+"2022-10-01","Rajasthan","8","New Zealand","Mahindra World City (Jaipur)","M8","Medical And Scientific Instrum","",0,7,617
+"2020-10-01","Maharashtra","27","Hungary","Nhava Sheva Sea","I2","Inorganic Chemicals","Kgs",10520,26426,1941224
+"2021-05-01","Maharashtra","27","France","Seepz","L4","Products Of Iron And Steel","",0,20,1447
+"2022-03-01","Maharashtra","27","Iran","Mumbai Air","P3","Electronics Instruments","",0,2414,184067
+"2019-08-01","Gujarat","24","U S A","Pipavab(Vicyor)","I7","Residul Chemicl And Alled Prod","",0,23980,1706095
+"2021-01-01","Kerala","32","Canada","Cochin Sea","D4","Milled Products","Kgs",24858,24647,1801903
+"2019-01-01","Delhi","7","Qatar","Delhi Air","L5","Aluminium, Products Of Aluminm","Ton",1,17017,1203669
+"2023-02-01","Haryana","6","Poland","Icd Garhiharsaru","ZZ","Other Commodities","",0,215877,17833278
+"2020-09-01","Tamil Nadu","33","New Zealand","Tuticorin Sea","J1","Footwear Of Rubber/Canvas Etc.","",0,2809,206403
+"2023-10-01","Maharashtra","27","Thailand","Mumbai Air","O8","Two And Three Wheelers","Nos",3,17623,1466887
+"2021-10-01","Tamil Nadu","33","Sri Lanka Dsr","Icd Tuticorin","J7","Books, Publications And Prntng","",0,3276,245444
+"2021-03-01","Maharashtra","27","Sierra Leone","Mumbai Air","M3","Auto Components/Parts","",0,226,16439
+"2023-06-01","Telangana","36","Israel","Hyderabad Airport","Q3","Manmade Yarn,Fabrics,Madeups","",0,99,8155
+"2022-03-01","Uttar Pradesh","9","Czech Republic","Cfs Startrack Dadri","P8","Cotton Fabrics, Madeups Etc.","",0,895,68205
+"2018-07-01","Gujarat","24","Gabon","Mundra","M3","Auto Components/Parts","",0,237,16294
+"2019-08-01","Bihar","10","Nepal","Jogbani","M9","Office Equipments","",0,828,58895
+"2018-12-01","Uttar Pradesh","9","Mauritius","Icd Noida-Dadri","D7","Buffalo Meat","Ton",28,89669,6342390
+"2018-06-01","Rajasthan","8","U K","Mahindra World City (Jaipur)","P3","Electronics Instruments","",0,620,42009
+"2024-01-01","Maharashtra","27","Colombia","Nhava Sheva Sea","I7","Residul Chemicl And Alled Prod","",0,625849,52021185
+"2021-11-01","Maharashtra","27","Sweden","Nhava Sheva Sea","J9","Paper, Paper Board And Product","",0,92556,6895086
+"2019-11-01","Maharashtra","27","U S A","Nhava Sheva Sea","L6","Copper And Prdcts Made Of Copr","",0,5175230,369778988
+"2024-06-01","Gujarat","24","Qatar","Mundra","M8","Medical And Scientific Instrum","",0,12340,1030022
+"2023-12-01","Maharashtra","27","Indonesia","Concor Icd/Mmlp Khapri Nagpur","I9","Othr Rubber Prodct Excpt Footw","",0,42879,3570930
+"2022-03-01","West Bengal","19","Djibouti","Kolkata Sea","N6","Indl. Machnry For Dairy Etc","",0,4368,333060
+"2021-06-01","Gujarat","24","Taiwan","Ahmedabad Air Cargo Complex","J6","Glass And Glassware","",0,198,14593
+"2021-06-01","Tamil Nadu","33","U K","Icd Chettipalayam","S1","Handcrfs(Excl.Handmade Crpts)","",0,39689,2919464
+"2019-11-01","Telangana","36","Switzerland","Hyderabad Airport","N3","Cranes, Lifts And Winches","",0,310,22128
+"2022-06-01","Gujarat","24","Poland","Icd Sabarmati","K7","Packaging Materials","Ton",52,93747,7319281
+"2021-10-01","Assam","18","Bhutan","Darranga (Rangia)","K7","Packaging Materials","Ton",6,13280,994893
+"2019-04-01","Delhi","7","Niue Is","Delhi (Icd)","J7","Books, Publications And Prntng","",0,4386,304537
+"2019-08-01","Tamil Nadu","33","Sweden","Chennai Air","P2","Electronics Components","",0,6239,443900
+"2019-09-01","Tamil Nadu","33","China P Rp","Mahindra City Auto Anci Sez Tn","N7","Atm, Injctng Mlding Mchnry Etc","",0,106920,7627019
+"2021-06-01","Tamil Nadu","33","Netherland","Icd Irungattukottai","P4","Telecom Instruments","",0,3635,267372
+"2019-11-01","Karnataka","29","Taiwan","Bangalore Airport","J5","Ceramics And Allied Products","",0,22983,1642152
+"2020-03-01","Punjab","3","Belgium","Icd Sahnewal, Grfl","K6","Moulded And Extruded Goods","",0,84,6239
+"2023-10-01","West Bengal","19","Canada","Kolkata Air","P2","Electronics Components","",0,22598,1880925
+"2018-02-01","Maharashtra","27","Liberia","Nhava Sheva Sea","H8","Drug Formulations, Biologicals","Kgs",30270,289832,18657590
+"2020-12-01","Delhi","7","Uzbekistan","Delhi Air","I5","Cosmetics And Toiletries","",0,2563,188599
+"2023-04-01","Tamil Nadu","33","Philippines","Kattupalli Port/ Tiruvallur","L4","Products Of Iron And Steel","",0,9635,790300
+"2019-09-01","Karnataka","29","Ethiopia","Icd Bangalore","O1","Other Misc. Engineering Items","",0,126,8972
+"2018-12-01","Maharashtra","27","Singapore","Icd Borkhedi","ZZ","Other Commodities","",0,12006,849181
+"2023-09-01","Tamil Nadu","33","Germany","Chennai Sea","G2","Footwear Of Leather","",0,3184852,264493985
+"2022-11-01","Andhra Pradesh","28","Somalia","Sri City Pvt Ltd","H8","Drug Formulations, Biologicals","Kgs",14800,37884,3099279
+"2024-03-01","Maharashtra","27","Iceland","Nhava Sheva Sea","O1","Other Misc. Engineering Items","",0,287,23850
+"2020-03-01","Tamil Nadu","33","Czech Republic","Chennai Air","P3","Electronics Instruments","",0,100170,7447737
+"2021-08-01","Karnataka","29","Cameroon","Icd Bangalore","M8","Medical And Scientific Instrum","",0,2,155
+"2024-06-01","Maharashtra","27","Netherland","Nhava Sheva Sea","F3","Granit, Natrl Stone And Prodct","Kgs",8762,30806,2571434
+"2022-07-01","Karnataka","29","Singapore","Bangalore Airport","G9","Gold And Oth Precs Metl Jwlery","Kgs",18815,1031931,82143348
+"2024-05-01","Maharashtra","27","Saudi Arab","Nhava Sheva Sea","S2","Carpet(Excl. Silk) Handmade","Sqm",22749,266695,22242205
+"2022-12-01","Delhi","7","Ireland","Delhi (Icd)","N4","Electric Machinery And Equipme","",0,52938,4365498
+"2019-03-01","Gujarat","24","Argentina","Mundra","Q3","Manmade Yarn,Fabrics,Madeups","",0,286961,19937668
+"2024-03-01","Karnataka","29","Netherland","Newmangalore  Sea","J9","Paper, Paper Board And Product","",0,205271,17036993
+"2023-12-01","Tamil Nadu","33","Hong Kong","Kattupalli Port/ Tiruvallur","B1","Spices","Kgs",298,1735,144454
+"2022-11-01","Telangana","36","Vietnam Soc Rep","Icd Hyderabad","D3","Cocoa Products","Kgs",16240,24137,1974623
+"2019-04-01","Karnataka","29","Cameroon","Bangalore Airport","K9","Plastc Sht, Film, Plts Etc","Kgs",5013,11496,798132
+"2021-02-01","Delhi","7","Switzerland","Delhi Air","G2","Footwear Of Leather","",0,553,40225
+"2018-08-01","Delhi","7","Germany","Delhi Air","O8","Two And Three Wheelers","Nos",1,1336,92927
+"2018-05-01","Maharashtra","27","Libya","Mumbai Air","M7","Machine Tools","",0,188,12721
+"2023-08-01","Uttar Pradesh","9","El Salvador","Cgml Dadri","P4","Telecom Instruments","",0,234371,19402468
+"2018-06-01","Gujarat","24","U Arab Emts","Mundra","K1","Plywood And Allied Products","",0,98441,6673602
+"2020-04-01","Madhya Pradesh","23","Malaysia","Icd  Pithampur  (Indore)","B9","Oil Meals","Ton",177,101922,7770152
+"2018-06-01","Maharashtra","27","Brazil","Nhava Sheva Sea","H9","Agro Chemicals","Kgs",2121202,23924803,1621936588
+"2020-03-01","Maharashtra","27","South Africa","Nhava Sheva Sea","K8","Plastic Raw Materials","Ton",147,271952,20219834
+"2023-07-01","Gujarat","24","Vietnam Soc Rep","Hazira Port, Surat","H9","Agro Chemicals","Kgs",56800,243564,20009254
+"2022-04-01","Gujarat","24","Indonesia","Ahmedabad Air Cargo Complex","P9","Oth Txtl Yrn, Fbric Mdup Artcl","",0,3961,301676
+"2019-04-01","Uttar Pradesh","9","Netherlandantil","Cgml Dadri","Q8","Rmg Manmade Fibres","",0,41878,2907458
+"2022-05-01","Maharashtra","27","Germany","Telegaon","N4","Electric Machinery And Equipme","",0,798,61691
+"2023-06-01","Telangana","36","Qatar","Hyderabad Airport","O3","Pumps Of All Types","",0,6864,564465
+"2019-09-01","Karnataka","29","Belgium","Icd Bangalore","S1","Handcrfs(Excl.Handmade Crpts)","",0,187511,13375821
+"2021-07-01","Gujarat","24","Uganda","Ahmedabad Air Cargo Complex","M4","Electrodes","Kgs",5,288,21491
+"2024-03-01","Tamil Nadu","33","Greece","Chennai Sea","L6","Copper And Prdcts Made Of Copr","",0,2,147
+"2021-09-01","Maharashtra","27","Sudan","Mumbai Air","K9","Plastc Sht, Film, Plts Etc","Kgs",2262,7307,537497
+"2018-07-01","Karnataka","29","Bangladesh Pr","Bangalore Airport","F3","Granit, Natrl Stone And Prodct","Kgs",8,171,11715
+"2021-09-01","Gujarat","24","Philippines","Mundra","Q3","Manmade Yarn,Fabrics,Madeups","",0,41,3036
+"2019-01-01","Maharashtra","27","Mauritius","Mumbai Air","N9","Other Construction Machinery","",0,1365,96518
+"2021-03-01","Gujarat","24","Russia","Hazira Port, Surat","H6","Dye Intermediates","Kgs",45000,80917,5890165
+"2022-03-01","Andhra Pradesh","28","France","Krishnapatnam","A6","Other Cereals","Ton",1,1657,126319
+"2021-06-01","Kerala","32","France","Cochin Sea","H4","Ayush And Herbal Products","Kgs",66,768,56521
+"2018-12-01","Uttar Pradesh","9","Indonesia","Icd Noida-Dadri","J5","Ceramics And Allied Products","",0,22413,1585326
+"2023-02-01","Maharashtra","27","Tunisia","Mumbai Air","Q3","Manmade Yarn,Fabrics,Madeups","",0,5536,457304
+"2022-09-01","Kerala","32","Baharain Is","Cochin Airport","ZZ","Other Commodities","",0,52,4181
+"2019-03-01","Uttar Pradesh","9","China P Rp","Icd Noida-Dadri","F9","Leather Goods","",0,1917,133204
+"2024-06-01","Delhi","7","Netherland","Delhi Air","O1","Other Misc. Engineering Items","",0,26517,2213434
+"2024-05-01","Haryana","6","Netherland","Icd Sonipat","A6","Other Cereals","Ton",44,29449,2456053
+"2024-05-01","Delhi","7","Netherland","Delhi (Icd)","F3","Granit, Natrl Stone And Prodct","Kgs",3,443,36963
+"2018-12-01","Karnataka","29","Vietnam Soc Rep","Icd Bangalore","I7","Residul Chemicl And Alled Prod","",0,112902,7985688
+"2024-02-01","Gujarat","24","Singapore","Icd Sabarmati","D5","Misc Processed Items","",0,16910,1402913
+"2022-04-01","Maharashtra","27","U K","Mumbai Air","Q9","Rmg Wool","",0,16924,1289099
+"2024-01-01","Maharashtra","27","Singapore","Mumbai Air","P9","Oth Txtl Yrn, Fbric Mdup Artcl","",0,4074,338656
+"2018-10-01","Maharashtra","27","Switzerland","Mumbai Air","Q2","Natrl Silk Yarn,Fabrics,Madeup","",0,107,7889
+"2022-07-01","Delhi","7","Singapore","Delhi (Icd)","G9","Gold And Oth Precs Metl Jwlery","Kgs",10000,875,69614
+"2022-11-01","Delhi","7","Mauritius","Cfs Patparganj","N6","Indl. Machnry For Dairy Etc","",0,141,11565
+"2018-11-01","Gujarat","24","Italy","Icd Vadodara/Baroda","K7","Packaging Materials","Ton",6,10884,782028
+"2023-03-01","Uttar Pradesh","9","Nepal","Nautanwa (Sonauli)","H5","Bulk Drugs, Drug Intermediates","Kgs",338923,704718,57990250
+"2020-12-01","Karnataka","29","Maldives","Icd Bangalore","J5","Ceramics And Allied Products","",0,1384,101844
+"2018-10-01","Tamil Nadu","33","Ghana","Chennai Air","P2","Electronics Components","",0,535300,39415338
+"2018-01-01","Gujarat","24","Greece","Mundra","B1","Spices","Kgs",2000,2613,166263
+"2020-02-01","Uttar Pradesh","9","U Arab Emts","Cfs Albatross/Icd Dadri","ZZ","Other Commodities","",0,8,563
+"2024-06-01","Punjab","3","Egypt A Rp","Icd Ludhiana","M2","Oth Non Ferous Metal And Prodc","",0,999,83359
+"2021-08-01","Gujarat","24","Saudi Arab","Sez Kandla","I5","Cosmetics And Toiletries","Kgs",134000,695013,51559250
+"2020-03-01","Uttar Pradesh","9","Nepal","Toothibari, Maharajganj","A8","Tobacco Unmanufactured","Kgs",31622,24286,1805680
+"2024-04-01","Maharashtra","27","Germany","Nhava Sheva Sea","L6","Copper And Prdcts Made Of Copr","",0,2602202,217039282
+"2022-01-01","Tamil Nadu","33","U K","Chennai Air","F8","Finished Leather","Kgs",1368,33992,2530445
+"2019-02-01","Delhi","7","U S A","Delhi (Icd)","J2","Paint, Varnish And Allid Prodc","Kgs",300,9643,686796
+"2022-05-01","Delhi","7","Burkina Faso","Delhi Air","K4","Optical Items (Incl.Lens Etc)","",0,7382,570789
+"2019-05-01","Karnataka","29","U Arab Emts","Bangalore Airport","L2","Other Plastic Items","",0,1574,109811
+"2024-05-01","Tamil Nadu","33","South Africa","Chennai Sea","I7","Residul Chemicl And Alled Prod","",0,28683,2392109
+"2023-10-01","Karnataka","29","Sweden","Bangalore Airport","N4","Electric Machinery And Equipme","",0,23886,1988126
+"2024-01-01","Tamil Nadu","33","Seychelles","Chennai Sea","M3","Auto Components/Parts","",0,1232,102376
+"2019-12-01","Gujarat","24","Barbados","Mundra","N8","Nucler Reactr, Indl Boilr, Prt","",0,39652,2822909
+"2021-01-01","West Bengal","19","Australia","Kolkata Sea","L3","Iron And Steel","Ton",25,17812,1302191
+"2024-04-01","Gujarat","24","Sudan","Mundra","K6","Moulded And Extruded Goods","",0,217218,18117283
+"2018-05-01","Delhi","7","U Arab Emts","Delhi (Icd)","B1","Spices","Kgs",15000,62566,4225650
+"2020-08-01","Kerala","32","U Arab Emts","Cochin Sea","B2","Cashew","Ton",679,5079175,379271617
+"2022-10-01","Uttar Pradesh","9","U Arab Emts","Icd Panki, Up","J9","Paper, Paper Board And Product","",0,426074,35082936
+"2020-06-01","Gujarat","24","Russia","Ahmedabad Air Cargo Complex","I1","Surgicals","",0,21244,1608742
+"2019-03-01","Gujarat","24","Uganda","Mundra","F3","Granit, Natrl Stone And Prodct","Kgs",5830,4071,282813
+"2022-02-01","Tamil Nadu","33","Germany","Icd Irungattukottai","Q8","Rmg Manmade Fibres","",0,366372,27479013
+"2019-12-01","Delhi","7","Belgium","Delhi (Icd)","P8","Cotton Fabrics, Madeups Etc.","",0,10657,758698
+"2018-05-01","Maharashtra","27","Kenya","Mumbai Air","K8","Plastic Raw Materials","Ton",0,6390,431552
+"2024-01-01","Maharashtra","27","China P Rp","Mumbai Air","I8","Auto Tyres And Tubes","",0,1183,98356
+"2022-05-01","West Bengal","19","Bangladesh Pr","Ghajadanga","A6","Other Cereals","Ton",4740,1534123,118617307
+"2021-11-01","Tamil Nadu","33","Singapore","Chennai Sea","N2","Bicycle And Parts","",0,3762,280253
+"2018-02-01","Delhi","7","Singapore","Delhi Air","R8","Floor Cvrng Of Jute","Sqm",60,882,56779
+"2022-03-01","Gujarat","24","China P Rp","Mundra","L4","Products Of Iron And Steel","",0,90228,6879362
+"2024-03-01","Gujarat","24","Maldives","Mundra","I7","Residul Chemicl And Alled Prod","",0,20100,1668275
+"2023-02-01","Andhra Pradesh","28","Italy","Krishnapatnam","F3","Granit, Natrl Stone And Prodct","Kgs",326500,165704,13688569
+"2018-12-01","Punjab","3","Tanzania Rep","Icd Ludhiana","F4","Processed Minerals","Kgs",11500,1877,132789
+"2022-07-01","Delhi","7","Fiji Is","Delhi (Icd)","L2","Other Plastic Items","",0,1081,86020
+"2019-09-01","Gujarat","24","Oman","Icd Sabarmati","I9","Othr Rubber Prodct Excpt Footw","",0,4743,338369
+"2022-06-01","Rajasthan","8","South Africa","Icd Thar Dry Port, Jodhpur","L4","Products Of Iron And Steel","",0,2858,223138
+"2024-06-01","Maharashtra","27","Korea Rp","Nhava Sheva Sea","A7","Pulses","Ton",1,902,75295
+"2022-03-01","Delhi","7","South Africa","Delhi (Icd)","Q6","Rmg Cotton Incl Accessories","",0,404,30790
+"2024-07-01","Kerala","32","Ireland","Sez Cochin","P3","Electronics Instruments","",0,1696,141760
+"2018-01-01","Andhra Pradesh","28","Netherland","Visakhapatnam Sea","F4","Processed Minerals","Kgs",250000,59494,3786000
+"2019-05-01","Tamil Nadu","33","Peru","Sez Cheyyar, Pochampalli","G2","Footwear Of Leather","",0,159995,11163359
+"2021-10-01","West Bengal","19","Bulgaria","Kolkata Sea","F9","Leather Goods","",0,39641,2969719
+"2020-11-01","Tamil Nadu","33","Germany","Icd Tuticorin","R1","Rmg Of Othr Textle Matrl","",0,1176790,87341103
+"2023-05-01","Tamil Nadu","33","Russia","Icd Marriapallaem","A8","Tobacco Unmanufactured","Kgs",273567,1084384,89291776
+"2018-07-01","Telangana","36","France","Hyderabad Airport","I3","Organic Chemicals","Kgs",5701,505636,34733843
+"2024-04-01","Karnataka","29","U S A","Bangalore Airport","B1","Spices","Kgs",2406,83477,6962518
+"2022-09-01","Gujarat","24","U S A","Ahmedabad Air Cargo Complex","Q7","Rmg Silk","",0,37400,3000700
+"2018-08-01","Telangana","36","Singapore","Icd Hyderabad","L4","Products Of Iron And Steel","",0,1374,95559
+"2022-04-01","Gujarat","24","Uganda","Icd Sabarmati","M8","Medical And Scientific Instrum","",0,596,45381
+"2022-04-01","Maharashtra","27","Singapore","Mumbai Air","C7","Fresh Fruits","Ton",98,327247,24925683
+"2022-11-01","Uttar Pradesh","9","Myanmar","Icd Modinagar","H8","Drug Formulations, Biologicals","Kgs",12483,34642,2834051
+"2019-12-01","Uttar Pradesh","9","Thailand","Cgml Dadri","L4","Products Of Iron And Steel","",0,71781,5110270
+"2022-09-01","Tamil Nadu","33","Turkey","Chennai Sea","ZZ","Other Commodities","",0,228310,18317709
+"2024-06-01","Delhi","7","Netherland","Delhi Air","R1","Rmg Of Othr Textle Matrl","",0,1778760,148474701
+"2019-06-01","Gujarat","24","Malaysia","Mega It Sez Gidc Gandhinagar","N6","Indl. Machnry For Dairy Etc","",0,12520,869399
+"2021-08-01","West Bengal","19","Finland","Falta Epz","M6","Hnd Tool, Cttng Tool Of Metals","",0,4869,361223
+"2021-08-01","Andhra Pradesh","28","Germany","Appiic Multi Prod Sez Vizag Dc","I7","Residul Chemicl And Alled Prod","",0,3130,232169
+"2024-05-01","Uttarakhand","5","Oman","Icd Sidchul Pantnagar","N1","Ac, Refrigeration Machnry Etc","",0,33165,2765971
+"2022-09-01","Karnataka","29","Singapore","Bangalore Airport","I5","Cosmetics And Toiletries","Kgs",0,1,59
+"2018-01-01","Gujarat","24","Turkey","Ahmedabad Air Cargo Complex","M3","Auto Components/Parts","",0,3722,236825
+"2022-11-01","Uttar Pradesh","9","Israel","Icd Panki, Up","F8","Finished Leather","Kgs",9020,59697,4883821
+"2023-12-01","Rajasthan","8","Djibouti","Icd Kanakpura","N4","Electric Machinery And Equipme","",0,793,66040
+"2019-12-01","Karnataka","29","Belgium","Bangalore Airport","M8","Medical And Scientific Instrum","",0,181,12909
+"2023-05-01","Tamil Nadu","33","Kenya","Chennai Air","H7","Dyes","Kgs",110,1100,90586
+"2024-02-01","Gujarat","24","Estonia","Hazira Port, Surat","Q3","Manmade Yarn,Fabrics,Madeups","",0,23470,1947135
+"2022-01-01","Gujarat","24","Canada","Mundra","K7","Packaging Materials","Ton",90,237281,17663593
+"2020-06-01","Uttar Pradesh","9","Baharain Is","Icd Noida-Dadri","I7","Residul Chemicl And Alled Prod","",0,13800,1045009
+"2019-10-01","Maharashtra","27","Latvia","Nhava Sheva Sea","I2","Inorganic Chemicals","Kgs",70000,123908,8802383
+"2019-06-01","Karnataka","29","Baharain Is","Bangalore Airport","L4","Products Of Iron And Steel","",0,1974,137063
+"2023-06-01","Uttar Pradesh","9","Lithuania","Icd Panki, Up","G3","Leather Footwear Component","Kgs",10894,87094,7162065
+"2020-11-01","Tamil Nadu","33","U S A","Chennai Sea","L6","Copper And Prdcts Made Of Copr","",0,96983,7198022
+"2018-03-01","Gujarat","24","Uganda","Ahmedabad Air Cargo Complex","K7","Packaging Materials","Ton",0,453,29469
+"2019-09-01","Haryana","6","Sri Lanka Dsr","Icd Samalkha Panipat","L4","Products Of Iron And Steel","",0,443,31568
+"2021-06-01","Gujarat","24","Uruguay","Ahmedabad Air Cargo Complex","P2","Electronics Components","",0,62,4580
+"2022-09-01","Delhi","7","Uruguay","Delhi (Icd)","M3","Auto Components/Parts","",0,1219,97765
+"2024-06-01","West Bengal","19","Bhutan","Lcs Birpara Alipurduar","I5","Cosmetics And Toiletries","Kgs",71,172,14320
+"2022-07-01","Maharashtra","27","Sudan","Mumbai Air","K8","Plastic Raw Materials","Ton",0,11,865
+"2021-07-01","Tamil Nadu","33","Vietnam Soc Rep","Chennai Air","I1","Surgicals","",0,4349,324134
+"2020-08-01","Gujarat","24","Korea Rp","Hazira Port, Surat","P8","Cotton Fabrics, Madeups Etc.","",0,71812,5362362
+"2019-05-01","West Bengal","19","Zambia","Kolkata Air","I9","Othr Rubber Prodct Excpt Footw","",0,279,19442
+"2021-09-01","Haryana","6","U K","Icd Garhiharsaru","O1","Other Misc. Engineering Items","",0,329160,24214124
+"2018-11-01","Karnataka","29","Indonesia","Bangalore Airport","K4","Optical Items (Incl.Lens Etc)","",0,2068,148599
+"2019-07-01","Gujarat","24","Norway","Hazira Port, Surat","I2","Inorganic Chemicals","Kgs",50000,26491,1822800
+"2022-09-01","Gujarat","24","Germany","Sez Kandla","I5","Cosmetics And Toiletries","Kgs",30000,72148,5788542
+"2021-11-01","Uttar Pradesh","9","Spain","Icd Pakwara Moradabad/Meerut","J6","Glass And Glassware","",0,12992,967824
+"2023-10-01","Gujarat","24","Iraq","Icd Sabarmati","K9","Plastc Sht, Film, Plts Etc","Kgs",2415,4661,387995
+"2023-05-01","Tamil Nadu","33","Kuwait","Tuticorin Sea","R1","Rmg Of Othr Textle Matrl","",0,143960,11854181
+"2024-01-01","Kerala","32","Malta","Cochin Sea","M8","Medical And Scientific Instrum","",0,130,10840
+"2021-05-01","Rajasthan","8","Austria","Icd Jodhpur","K1","Plywood And Allied Products","",0,6858,502435
+"2018-03-01","West Bengal","19","Singapore","Kolkata Sea","J9","Paper, Paper Board And Product","",0,565760,36786441
+"2021-06-01","Tamil Nadu","33","Sri Lanka Dsr","Icd Irgur","N3","Cranes, Lifts And Winches","",0,7483,550443
+"2022-04-01","Maharashtra","27","Angola","Mumbai Air","B1","Spices","Kgs",200,3628,276368
+"2023-05-01","Gujarat","24","U S A","Ahmedabad Air Cargo Complex","N9","Other Construction Machinery","",0,48324,3979126
+"2022-05-01","Kerala","32","South Africa","Cochin Sea","O3","Pumps Of All Types","",0,230857,17849710
+"2019-01-01","Gujarat","24","Yemen Republc","Mundra","A4","Rice(Other Than Basmoti)","Ton",2359,1438236,101730618
+"2023-02-01","Uttar Pradesh","9","Rwanda","Icd Modinagar","J9","Paper, Paper Board And Product","",0,15153,1251758
+"2018-10-01","Punjab","3","U S A","Icd Sahnewal, Grfl","A3","Rice -Basmoti","Ton",2,1972,145217
+"2018-12-01","Maharashtra","27","Germany","Mumbai Air","H7","Dyes","Kgs",10870,136164,9631040
+"2020-12-01","Uttarakhand","5","Egypt A Rp","Icd Sandkheda Kashipur","I3","Organic Chemicals","Kgs",30400,38444,2829254
+"2018-01-01","Kerala","32","Saudi Arab","Cochin Sea","L4","Products Of Iron And Steel","",0,1071,68142
+"2019-12-01","Maharashtra","27","Chad","Mumbai Air","ZZ","Other Commodities","",0,13100,932647
+"2022-05-01","Gujarat","24","Uruguay","Icd Sabarmati","H5","Bulk Drugs, Drug Intermediates","Kgs",375,5635,435682
+"2021-01-01","Telangana","36","Canada","Hyderabad Airport","H8","Drug Formulations, Biologicals","Kgs",17840,1745311,127598656
+"2021-07-01","Tamil Nadu","33","Ireland","Chennai Air","K6","Moulded And Extruded Goods","",0,3115,232163
+"2020-06-01","Telangana","36","Israel","Icd Hyderabad","H8","Drug Formulations, Biologicals","Kgs",21495,3924811,297213379
+"2019-01-01","Maharashtra","27","Mauritius","Nhava Sheva Sea","Q8","Rmg Manmade Fibres","",0,234049,16554990
+"2018-05-01","Maharashtra","27","U K","Mumbai Air","Q3","Manmade Yarn,Fabrics,Madeups","",0,1015083,68558123
+"2022-03-01","Maharashtra","27","Colombia","Mumbai Air","N5","Ic Engines And Parts","",0,1659,126485
+"2021-09-01","Telangana","36","Malaysia","Hyderabad Airport","B1","Spices","Kgs",51,1235,90821
+"2022-05-01","Delhi","7","Singapore","Delhi Air","M6","Hnd Tool, Cttng Tool Of Metals","",0,51075,3949076
+"2018-11-01","Karnataka","29","Algeria","Newmangalore  Sea","A2","Coffee","Kgs",95000,228631,16428066
+"2022-03-01","West Bengal","19","Sri Lanka Dsr","Kolkata Air","S1","Handcrfs(Excl.Handmade Crpts)","",0,48806,3721216
+"2019-08-01","Rajasthan","8","Honduras","Icd Jodhpur","J9","Paper, Paper Board And Product","",0,171971,12234967
+"2018-12-01","Gujarat","24","Algeria","Ahmedabad Air Cargo Complex","I2","Inorganic Chemicals","Kgs",650,4753,336195
+"2021-12-01","West Bengal","19","Indonesia","Kolkata Sea","L6","Copper And Prdcts Made Of Copr","",0,10823,815769
+"2022-07-01","Delhi","7","Botswana","Delhi Air","M8","Medical And Scientific Instrum","",0,50136,3990904
+"2019-11-01","Telangana","36","Ireland","Hyderabad Airport","I1","Surgicals","",0,3177,226979
+"2022-03-01","Tamil Nadu","33","Ghana","Chennai Sea","N4","Electric Machinery And Equipme","",0,51075,3894181
+"2021-06-01","Maharashtra","27","Ecuador","Mumbai Air","I9","Othr Rubber Prodct Excpt Footw","",0,62,4586
+"2023-03-01","Delhi","7","Kuwait","Delhi Air","K6","Moulded And Extruded Goods","",0,435,35757
+"2018-05-01","Punjab","3","Germany","Icd Kanech, Inlogistics","Q3","Manmade Yarn,Fabrics,Madeups","",0,30022,2027644
+"2021-12-01","Delhi","7","U S A","Delhi Air","G3","Leather Footwear Component","Kgs",85,6230,469562
+"2019-08-01","Tamil Nadu","33","Colombia","Kattupalli Port/ Tiruvallur","H7","Dyes","Kgs",1000,7725,549610
+"2018-02-01","Kerala","32","Australia","Cochin Sea","S1","Handcrfs(Excl.Handmade Crpts)","",0,44967,2894702
+"2018-01-01","Uttar Pradesh","9","Sweden","Cfs Startrack Dadri","I9","Othr Rubber Prodct Excpt Footw","",0,8493,540443
+"2023-09-01","Delhi","7","France","Delhi Air","M6","Hnd Tool, Cttng Tool Of Metals","",0,47757,3966087
+"2019-12-01","Uttar Pradesh","9","U S A","Icd Loni","K8","Plastic Raw Materials","Ton",40,78107,5560658
+"2019-01-01","Rajasthan","8","Spain","Icd Thar Dry Port","P9","Oth Txtl Yrn, Fbric Mdup Artcl","",0,29271,2070421
+"2021-04-01","West Bengal","19","Luxembourg","Kolkata Air","M5","Accumulators And Batteries","",0,126,9395
+"2021-05-01","Maharashtra","27","France","Mumbai Air","N2","Bicycle And Parts","",0,2793,204666
+"2024-07-01","Tamil Nadu","33","U Arab Emts","Icd Tudiyalur","J5","Ceramics And Allied Products","",0,16404,1371283
+"2018-05-01","Maharashtra","27","Somalia","Mumbai Air","D5","Misc Processed Items","",0,852,57577
+"2021-06-01","Haryana","6","Cote D' Ivoire","Icd Samalkha Panipat","ZZ","Other Commodities","",0,82396,6060917
+"2022-01-01","Karnataka","29","Australia","Bangalore Airport","O9","Computer Hardware, Peripherals","",0,5709,425004
+"2018-10-01","Gujarat","24","Bangladesh Pr","Ahmedabad Air Cargo Complex","P8","Cotton Fabrics, Madeups Etc.","",0,375540,27651875
+"2020-03-01","Gujarat","24","Ecuador","Icd Sabarmati","F3","Granit, Natrl Stone And Prodct","Kgs",224,4109,305482
+"2019-10-01","Kerala","32","Egypt A Rp","Cochin Sea","I6","Essential Oils","Kgs",760,12512,888811
+"2018-10-01","Tamil Nadu","33","Pakistan Ir","Chennai Sea","I5","Cosmetics And Toiletries","",0,206119,15177040
+"2021-06-01","Haryana","6","Iraq","Icd Samalkha Panipat","A3","Rice -Basmoti","Ton",6442,4970262,365604022
+"2022-05-01","Karnataka","29","China P Rp","Icd Bangalore","P2","Electronics Components","",0,405281,31336041
+"2024-06-01","Punjab","3","Canada","Icd Chowpayal","H1","Sports Goods","",0,88,7387
+"2024-03-01","Gujarat","24","Malaysia","Icd Sabarmati","N4","Electric Machinery And Equipme","",0,16057,1332722
+"2021-03-01","Gujarat","24","Spain","Mundra","O1","Other Misc. Engineering Items","",0,62901,4578715
+"2018-05-01","Tamil Nadu","33","Ghana","Chennai Air","C9","Processed Vegetables","Kgs",60,93,6277
+"2023-11-01","Tamil Nadu","33","Qatar","Chennai Sea","J6","Glass And Glassware","",0,85,7064
+"2021-07-01","Maharashtra","27","Costa Rica","Mumbai Air","L1","Stationry/Offce, School Supply","",0,2,178
+"2024-05-01","Uttar Pradesh","9","Germany","Sez Noida","P2","Electronics Components","",0,38779,3234133
+"2021-08-01","Karnataka","29","U S A","Bangalore Airport","N6","Indl. Machnry For Dairy Etc","",0,1290199,95712933
+"2018-07-01","Delhi","7","Nepal","Delhi Air","Q8","Rmg Manmade Fibres","",0,10099,693748
+"2022-10-01","Gujarat","24","Qatar","Hazira Port, Surat","I3","Organic Chemicals","Kgs",139038,481115,39615084
+"2023-09-01","Karnataka","29","Vietnam Soc Rep","Bangalore Airport","E7","Marine Products","Kgs",70,3072,255149
+"2020-02-01","Telangana","36","Chile","Icd Hyderabad","O3","Pumps Of All Types","",0,53610,3832480
+"2020-11-01","Maharashtra","27","Italy","Nhava Sheva Sea","Q6","Rmg Cotton Incl Accessories","",0,2665539,197835753
+"2022-12-01","Haryana","6","Angola","Icd Sonipat","L4","Products Of Iron And Steel","",0,0,30
+"2023-04-01","Maharashtra","27","Kyrghyzstan","Nhava Sheva Sea","M7","Machine Tools","",0,1551093,127221894
+"2022-01-01","Haryana","6","Lebanon","Icd Sonipat","A3","Rice -Basmoti","Ton",229,187260,13939920
+"2021-07-01","Delhi","7","Czech Republic","Delhi Air","J5","Ceramics And Allied Products","",0,1514,112849
+"2018-12-01","Karnataka","29","Kenya","Bangalore Airport","H8","Drug Formulations, Biologicals","Kgs",660,157679,11152806
+"2020-09-01","Delhi","7","South Africa","Delhi Air","L3","Iron And Steel","Ton",1,2308,169627
+"2022-05-01","Delhi","7","Sri Lanka Dsr","Cfs Patparganj","M3","Auto Components/Parts","",0,84129,6504770
+"2020-09-01","Gujarat","24","Gabon","Mundra","A3","Rice -Basmoti","Ton",20,17025,1251017
+"2020-09-01","Haryana","6","Mexico","Icd Garhiharsaru","O8","Two And Three Wheelers","Nos",1052,758389,55727741
+"2022-03-01","Haryana","6","U Arab Emts","Icd Sonipat","K6","Moulded And Extruded Goods","",0,3470,264602
+"2018-03-01","Maharashtra","27","Gambia","Mumbai Air","I7","Residul Chemicl And Alled Prod","",0,1342,87262
+"2022-04-01","Punjab","3","Tajikistan","Icd Chowpayal","H8","Drug Formulations, Biologicals","Kgs",11822,65765,5009194
+"2020-07-01","Haryana","6","U K","Icd Garhiharsaru","N2","Bicycle And Parts","",0,271121,20332277
+"2018-10-01","Karnataka","29","Nigeria","Icd Bangalore","B8","Vegetable Oils","Ton",0,103,7550
+"2023-12-01","West Bengal","19","Bhutan","Chamurchi","B8","Vegetable Oils","Ton",18,23945,1994085
+"2023-11-01","Maharashtra","27","Panama Republic","Nhava Sheva Sea","D2","Cereal Preparations","Ton",13,26665,2221167
+"2023-05-01","Delhi","7","Ireland","Delhi (Icd)","Q9","Rmg Wool","",0,4136,340611
+"2018-08-01","Rajasthan","8","Thailand","Fpo Jaipur","J5","Ceramics And Allied Products","",0,2,166
+"2022-08-01","Maharashtra","27","U Arab Emts","Nhava Sheva Sea","F4","Processed Minerals","Kgs",213836,151366,12041938
+"2022-09-01","Maharashtra","27","Myanmar","Mumbai Air","H8","Drug Formulations, Biologicals","Kgs",26964,1927667,154659796
+"2023-07-01","West Bengal","19","Cambodia","Kolkata Air","H1","Sports Goods","",0,791,64960
+"2024-06-01","Maharashtra","27","Malawi","Nhava Sheva Sea","M2","Oth Non Ferous Metal And Prodc","",0,34968,2918799
+"2023-07-01","Tamil Nadu","33","Australia","Chennai Air","N7","Atm, Injctng Mlding Mchnry Etc","Kgs",4131,116903,9603837
+"2021-09-01","Gujarat","24","Sierra Leone","Hazira Port, Surat","B1","Spices","Kgs",480,15958,1173915
+"2018-07-01","Kerala","32","U S A","Sez Cochin","O4","Aircraft, Spacecraft And Parts","",0,15258,1048093
+"2020-09-01","Gujarat","24","Japan","Hazira Port, Surat","G8","Other Precious And Base Metals","",0,12485251,917437478
+"2018-01-01","Haryana","6","Kuwait","Icd Garhiharsaru","L3","Iron And Steel","Ton",12,61929,3940986
+"2020-02-01","Delhi","7","Panama Republic","Delhi Air","ZZ","Other Commodities","",0,355,25377
+"2024-01-01","Gujarat","24","Spain","Icd Sabarmati","I7","Residul Chemicl And Alled Prod","",0,221611,18420489
+"2023-02-01","Maharashtra","27","Korea Rp","Nhava Sheva Sea","P2","Electronics Components","",0,983023,81206084
+"2023-09-01","West Bengal","19","Brazil","Kolkata Air","P9","Oth Txtl Yrn, Fbric Mdup Artcl","",0,18,1473

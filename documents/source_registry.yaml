@@ -1,0 +1,20 @@
+pdf_sources:
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\NIC_2025_Final.pdf"
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\ASI Vol I 2023-24 (1).pdf"
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\Mar2k26Annex4.pdf"
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\India_Energy_Outlook_2021.pdf"
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\state_fact_sheet_2024_25.pdf"
+
+web_sources:
+
+  - url: "https://indiadataportal.com/"
+  - url: "https://facilities.aicte-india.org/dashboard/pages/angulardashboard.php#!/approved"
+  - url: "https://iced.niti.gov.in/state-report/"
+  - url: "https://www.niti.gov.in/"
+
+excel_sources:
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\Exports at Principal Commodity Level_Sample_Data.csv"
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\Location_assessment\\lidss_mvp\\documents\\uploads\\karnataka_man_gw_wl_monthly_data_2026_2030.csv"
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\Location_assessment\\lidss_mvp\\documents\\uploads\\karnataka_man_gw_wl_monthly_data_2021_2025.csv"
+  - path: "C:\\Users\\Arunima Banerjee\\Downloads\Location_assessment\\lidss_mvp\\documents\\uploads\\karnataka_rainfall_data_2026_2030.csv"
+

@@ -1,0 +1,13 @@
+@"
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.env.example
+.env.*
+.DS_Store
+.vscode/
+.idea/
+"@ | Out-File -Encoding utf8 .gitignore

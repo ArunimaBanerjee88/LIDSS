@@ -1,0 +1,38 @@
+// ==============================================================================
+// LIDSS POWER BI DAX MEASURES (EY BRANDED STRATEGIC LOCATION ASSESSMENT)
+// ==============================================================================
+
+// 1. Composite Weighted Score (0-10)
+Composite Score = 
+SUM(Fact_Scorecard[weighted_score])
+
+// 2. Data Confidence Index (%)
+Avg Data Confidence = 
+AVERAGE(Fact_Scorecard[confidence_score]) * 100
+
+// 3. Category Level Score Subtotals
+Logistics Score = 
+CALCULATE(SUM(Fact_Scorecard[weighted_score]), Dim_Parameters[category_code] = "LOG")
+
+Utilities Score = 
+CALCULATE(SUM(Fact_Scorecard[weighted_score]), Dim_Parameters[category_code] = "UTL")
+
+Manufacturing Ecosystem Score = 
+CALCULATE(SUM(Fact_Scorecard[weighted_score]), Dim_Parameters[category_code] = "MFG")
+
+Manpower Score = 
+CALCULATE(SUM(Fact_Scorecard[weighted_score]), Dim_Parameters[category_code] = "MAN")
+
+Regulatory Score = 
+CALCULATE(SUM(Fact_Scorecard[weighted_score]), Dim_Parameters[category_code] = "REG")
+
+Incentives Score = 
+CALCULATE(SUM(Fact_Scorecard[weighted_score]), Dim_Parameters[category_code] = "INC")
+
+// 4. Dynamic Location Rank
+Location Rank = 
+RANKX(ALL(Dim_Location[location_name]), [Composite Score], , DESC, Dense)
+
+// 5. Recommended Status Flag
+Is Top Ranked = 
+IF([Location Rank] = 1, "🥇 Top Recommendation", "Alternative Site")

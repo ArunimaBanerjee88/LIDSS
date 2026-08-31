@@ -1,0 +1,24 @@
+# LIDSS (Location Intelligence Decision Support System) Dependencies
+streamlit>=1.31.0
+pandas>=2.0.0
+numpy>=1.24.0
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+openpyxl>=3.1.0
+pypdf>=3.17.0
+pdfplumber>=0.10.0
+
+# Optional Vector DB & Embeddings (Gracefully handled if not installed / missing key)
+sentence-transformers>=2.2.2
+chromadb>=0.4.22
+faiss-cpu>=1.7.4
+
+# Optional LLM API Clients
+openai>=1.10.0
+
+# Reporting & Visualization
+plotly>=5.18.0
+reportlab>=4.0.0
+
+# Testing
+pytest>=7.4.0
