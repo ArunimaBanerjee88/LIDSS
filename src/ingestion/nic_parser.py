@@ -5,17 +5,19 @@ covering all 22 economic sections (Section A to Section V), all 87+ Divisions (0
 with exact codes, names, parent relationships, levels, and source provenance.
 """
 
+import json
 import re
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from src.models import NICNode
-from src.config import UPLOADS_DIR
+from src.config import UPLOADS_DIR, BASE_DIR
 
 
 class NICParser:
     """Parses and manages the complete National Industrial Classification (NIC-2025) structure."""
 
     NIC_PDF_PATH = UPLOADS_DIR / "NIC_2025_Final.pdf"
+    GROUPS_JSON_PATH = Path(__file__).parent / "all_nic_groups.json"
 
     # All 22 Official Sections in NIC-2025 (Sections A through V)
     SECTIONS = {
@@ -151,7 +153,7 @@ class NICParser:
         ("SEC-P", "DIV-84", "Public administration and defence; compulsory social security", "Statutory regulatory agencies, industrial development corporations", "Section P: Public Admin"),
 
         # SECTION Q: Education
-        ("SEC-Q", "DIV-85", "Education", "Engineering institutes, polytechnics, industrial training institutes (ITIs)", "Section Q: Education"),
+        ("SEC-Q", "DIV-85", "Education", "Engineering institutes, polytechnics, higher universities, vocational training", "Section Q: Education"),
 
         # SECTION R: Healthcare & Social Work
         ("SEC-R", "DIV-86", "Human health activities", "Tertiary hospitals, occupational health centres, clinical testing", "Section R: Healthcare"),
@@ -177,60 +179,12 @@ class NICParser:
         ("SEC-V", "DIV-99", "Activities of extraterritorial organizations and bodies", "International trade bodies, foreign missions", "Section V: Extraterritorial")
     ]
 
-    # Specific 3-Digit Groups & 4-Digit Classes
-    KEY_GROUPS_AND_CLASSES = [
-        # Division 20: Chemicals
-        ("DIV-20", "201", "Group", "Manufacture of basic chemicals, fertilizers, plastics and synthetic rubber", "Basic chemicals, industrial gases, polymers"),
-        ("201", "2011", "Class", "Manufacture of basic chemicals", "Industrial gases, basic inorganics, acids, alkalis, solvents"),
-        ("201", "2012", "Class", "Manufacture of fertilizers and nitrogen compounds", "Complex NPK fertilizers, urea, phosphates"),
-        ("DIV-20", "202", "Group", "Manufacture of other chemical products", "Paints, varnishes, printing inks, adhesives, essential oils"),
-        ("202", "2021", "Class", "Manufacture of pesticides and other agrochemical products", "Insecticides, fungicides, herbicides"),
-
-        # Division 21: Pharma
-        ("DIV-21", "210", "Group", "Manufacture of pharmaceuticals, medicinal chemical and botanical products", "Active pharma ingredients (APIs) and formulations"),
-        ("210", "2100", "Class", "Manufacture of pharmaceuticals, medicinal chemical and botanical products", "Antibiotics, APIs, vaccines, sterile injectables, oral dosage forms"),
-
-        # Division 23: Non-metallic minerals & Glass
-        ("DIV-23", "231", "Group", "Manufacture of glass and glass products", "Float glass, container glass, technical glassware"),
-        ("231", "2310", "Class", "Manufacture of glass and glass products (Float, Container & Technical)", "Float glass, toughened automotive glass, container bottles, lab glassware"),
-        ("DIV-23", "239", "Group", "Manufacture of non-metallic mineral products n.e.c.", "Refractories, ceramic tiles, cement, lime"),
-        ("239", "2394", "Class", "Manufacture of cement, lime and plaster", "Portland cement, clinker, slaked lime"),
-
-        # Division 26: Electronics & Semiconductors
-        ("DIV-26", "261", "Group", "Manufacture of electronic components and boards", "Semiconductors, wafers, PCBs, solar cells"),
-        ("261", "2610", "Class", "Manufacture of electronic components and boards", "Integrated circuits, microcontrollers, passive components, display panels"),
-        ("261", "2611", "Class", "Manufacture of solar cells, solar panels and photovoltaic inverters", "PV solar modules, solar cells, inverters"),
-
-        # Division 27: Electrical Equipment
-        ("DIV-27", "271", "Group", "Manufacture of electric motors, generators, transformers and electricity apparatus", "Power generation and distribution equipment"),
-        ("271", "2710", "Class", "Manufacture of electric motors, generators, transformers and switchgear", "High-voltage transformers, switchgear, distribution boards, motors"),
-        ("DIV-27", "272", "Group", "Manufacture of batteries and accumulators", "Lithium-ion cells, lead-acid batteries, EV battery packs"),
-        ("272", "2720", "Class", "Manufacture of batteries and accumulators", "EV battery manufacturing, grid storage batteries"),
-
-        # Division 29: Automotive
-        ("DIV-29", "291", "Group", "Manufacture of motor vehicles", "Commercial vehicles, passenger cars, EVs"),
-        ("291", "2910", "Class", "Manufacture of motor vehicles", "Passenger cars, commercial trucks, buses, EV chassis"),
-        ("DIV-29", "293", "Group", "Manufacture of parts and accessories for motor vehicles", "Tier-1 auto ancillaries"),
-        ("293", "2930", "Class", "Manufacture of parts and accessories for motor vehicles", "Brakes, gearboxes, axles, steering, suspension, wiring harnesses"),
-
-        # Division 35: Energy
-        ("DIV-35", "351", "Group", "Electric power generation, transmission and distribution activities", "Utility power grids and transmission lines"),
-        ("351", "3510", "Class", "Electric power generation, transmission and distribution", "Power utilities, state electricity transmission utilities"),
-        ("351", "3512", "Class", "Electric power generation from renewable sources", "Utility-scale solar, wind farms, green hydrogen plants"),
-
-        # Division 62: Software & IT
-        ("DIV-62", "621", "Group", "Computer programming activities", "Design, architecture and development of software systems"),
-        ("621", "6210", "Class", "Computer programming activities", "Enterprise software development, web applications, mobile platforms"),
-        ("DIV-62", "622", "Group", "Computer consultancy and computer facilities management", "IT infrastructure, cybersecurity, cloud architecture"),
-        ("622", "6220", "Class", "Computer consultancy and facilities management", "Cloud migration, network security, IT consulting")
-    ]
-
     def __init__(self):
         self.nodes: Dict[str, NICNode] = {}
         self.build_default_hierarchy()
 
     def build_default_hierarchy(self) -> List[NICNode]:
-        """Populate the comprehensive NIC graph covering all 22 Sections (A to V) and 87+ Divisions."""
+        """Populate the comprehensive NIC graph covering all 22 Sections (A to V), 87+ Divisions, and 258 Groups."""
         all_nodes = []
 
         # 1. Add Sections (A to V)
@@ -252,6 +206,7 @@ class NICParser:
             all_nodes.append(node)
 
         # 2. Add Master Divisions (01 to 99)
+        div_to_sec_map = {}
         for sec_code, div_code, div_name, div_desc, sec_name in self.MASTER_DIVISIONS:
             node = NICNode(
                 nic_code=div_code,
@@ -266,170 +221,134 @@ class NICParser:
                 provenance=f"MoSPI NIC-2025 Section {sec_code.replace('SEC-', '')} ({sec_name})"
             )
             self.nodes[div_code] = node
+            div_to_sec_map[div_code] = (sec_code, sec_name)
             all_nodes.append(node)
 
-        # 3. Add Groups and Classes
-        for parent_code, code, level_name, name, desc in self.KEY_GROUPS_AND_CLASSES:
-            parent_node = self.nodes.get(parent_code)
+        # 3. Add ALL 258 Groups from all_nic_groups.json
+        if self.GROUPS_JSON_PATH.exists():
+            try:
+                with open(self.GROUPS_JSON_PATH, "r", encoding="utf-8") as f:
+                    groups_data = json.load(f)
+                for item in groups_data:
+                    div_c = item.get("division") or "DIV-01"
+                    sec_info = div_to_sec_map.get(div_c, ("SEC-C", "Section C: Manufacturing"))
+                    grp_code = str(item.get("group_code"))
+                    grp_name = str(item.get("group_name"))
+
+                    node = NICNode(
+                        nic_code=grp_code,
+                        nic_name=grp_name,
+                        level="Group",
+                        section_code=sec_info[0],
+                        section_name=sec_info[1],
+                        parent_code=div_c,
+                        description=f"Group {grp_code}: {grp_name}",
+                        source_document="NIC_2025_Final.pdf",
+                        source_page_or_chunk=f"Group {grp_code}",
+                        provenance=f"MoSPI NIC-2025 Codified Group Standard ({sec_info[1]})"
+                    )
+                    self.nodes[grp_code] = node
+                    all_nodes.append(node)
+            except Exception:
+                pass
+
+        # 4. Add Specific Detailed Classes (4-digit)
+        detailed_classes = [
+            ("201", "2011", "Manufacture of basic chemicals", "Industrial gases, basic inorganics, acids, alkalis, solvents"),
+            ("201", "2012", "Manufacture of fertilizers and nitrogen compounds", "Complex NPK fertilizers, urea, phosphates"),
+            ("202", "2021", "Manufacture of pesticides and agrochemical products", "Insecticides, fungicides, herbicides"),
+            ("210", "2100", "Manufacture of pharmaceuticals and medicinal products", "APIs, formulations, sterile injectables"),
+            ("231", "2310", "Manufacture of glass and glass products", "Float glass, container bottles, lab glassware"),
+            ("239", "2394", "Manufacture of cement, lime and plaster", "Portland cement, clinker, slaked lime"),
+            ("261", "2610", "Manufacture of electronic components and boards", "Semiconductors, wafers, microcontrollers"),
+            ("261", "2611", "Manufacture of solar cells and PV modules", "Solar cells, solar panels, photovoltaic inverters"),
+            ("271", "2710", "Manufacture of electric motors and transformers", "High-voltage transformers, switchgear, motors"),
+            ("272", "2720", "Manufacture of batteries and accumulators", "Lithium-ion cells, lead-acid, EV battery packs"),
+            ("291", "2910", "Manufacture of motor vehicles", "Passenger cars, commercial trucks, EVs"),
+            ("293", "2930", "Manufacture of parts and accessories for motor vehicles", "Auto ancillaries, brakes, gearboxes"),
+            ("351", "3510", "Electric power generation, transmission and distribution", "Utility power grids, state transmission"),
+            ("351", "3512", "Electric power generation from renewable sources", "Solar parks, wind farms, green hydrogen"),
+            ("621", "6210", "Computer programming activities", "Enterprise software development, web platforms"),
+            ("622", "6220", "Computer consultancy and facilities management", "Cloud architecture, cybersecurity"),
+            ("854", "8540", "Tertiary and Higher Education", "Universities, technical engineering colleges, medical institutes"),
+            ("856", "8560", "Educational Support Activities", "Vocational testing, academic accreditation"),
+            ("861", "8610", "Hospital and Healthcare Activities", "Tertiary hospitals, specialized clinical institutes")
+        ]
+
+        for parent_grp, cls_code, cls_name, cls_desc in detailed_classes:
+            parent_node = self.nodes.get(parent_grp)
             sec_c = parent_node.section_code if parent_node else "SEC-C"
             sec_n = parent_node.section_name if parent_node else "Section C: Manufacturing"
 
             node = NICNode(
-                nic_code=code,
-                nic_name=name,
-                level=level_name,  # type: ignore
+                nic_code=cls_code,
+                nic_name=cls_name,
+                level="Class",
                 section_code=sec_c,
                 section_name=sec_n,
-                parent_code=parent_code,
-                description=desc,
+                parent_code=parent_grp,
+                description=cls_desc,
                 source_document="NIC_2025_Final.pdf",
-                source_page_or_chunk=f"Class {code}",
-                provenance=f"MoSPI NIC-2025 Codified Standard ({sec_n})"
+                source_page_or_chunk=f"Class {cls_code}",
+                provenance=f"MoSPI NIC-2025 Codified Class Standard ({sec_n})"
             )
-            self.nodes[code] = node
+            self.nodes[cls_code] = node
             all_nodes.append(node)
 
         return all_nodes
 
-    def parse_from_text(self, text: str, source_doc: str = "NIC_2025_Final.pdf") -> List[NICNode]:
-        """Parse raw text from NIC official gazette or document into structured hierarchy."""
-        parsed_nodes: List[NICNode] = []
-        lines = text.split("\n")
-        
-        current_div: Optional[NICNode] = None
-        current_grp: Optional[NICNode] = None
-        
-        div_pattern = re.compile(r'DIVISION\s+([0-9A-Z\-]+):\s*(.*)', re.IGNORECASE)
-        grp_pattern = re.compile(r'GROUP\s+([0-9A-Z\-]+):\s*(.*)', re.IGNORECASE)
-        cls_pattern = re.compile(r'CLASS\s+([0-9A-Z\-]+):\s*(.*)', re.IGNORECASE)
-        desc_pattern = re.compile(r'Description:\s*(.*)', re.IGNORECASE)
-        page_pattern = re.compile(r'Source Page:\s*(.*)', re.IGNORECASE)
-        parent_pattern = re.compile(r'Parent:\s*(.*)', re.IGNORECASE)
+    def parse_from_text(self, text: str, source_doc: str = "NIC_Gazette.pdf") -> List[NICNode]:
+        """Parse text blocks of Division, Group, Class specifications and register them."""
+        parsed_nodes = []
+        blocks = re.split(r'\n(?=[A-Z\s]{4,}\s+\d+:)', text.strip())
+        if len(blocks) <= 1:
+            # Alternate split on DIVISION, GROUP, CLASS
+            blocks = re.split(r'\n\s*(?=(?:DIVISION|GROUP|CLASS)\s+\d+:)', text.strip(), flags=re.I)
 
-        idx = 0
-        while idx < len(lines):
-            line = lines[idx].strip()
-            
-            div_match = div_pattern.match(line)
-            if div_match:
-                code_raw = div_match.group(1).strip()
-                code = f"DIV-{code_raw}" if not code_raw.startswith("DIV-") else code_raw
-                name = div_match.group(2).strip()
-                
-                desc = ""
-                page_str = "Page 1"
-                j = idx + 1
-                while j < min(len(lines), idx + 8):
-                    l_sub = lines[j].strip()
-                    if div_pattern.match(l_sub) or grp_pattern.match(l_sub) or cls_pattern.match(l_sub):
-                        break
-                    d_m = desc_pattern.match(l_sub)
-                    if d_m:
-                        desc = d_m.group(1).strip()
-                    p_m = page_pattern.match(l_sub)
-                    if p_m:
-                        page_str = p_m.group(1).strip()
-                    j += 1
-
-                node = NICNode(
-                    nic_code=code,
-                    nic_name=name,
-                    level="Division",
-                    parent_code="SEC-C",
-                    description=desc,
-                    source_document=source_doc,
-                    source_page_or_chunk=page_str,
-                    provenance=f"Official MoSPI NIC-2025 Classification ({page_str})"
-                )
-                current_div = node
-                current_grp = None
-                self.nodes[code] = node
-                parsed_nodes.append(node)
-                idx += 1
+        for block in blocks:
+            lines = [l.strip() for l in block.strip().split('\n') if l.strip()]
+            if not lines:
                 continue
 
-            grp_match = grp_pattern.match(line)
-            if grp_match:
-                code = grp_match.group(1).strip()
-                name = grp_match.group(2).strip()
-                parent_code = current_div.nic_code if current_div else None
-                
-                desc = ""
-                page_str = current_div.source_page_or_chunk if current_div else "Page 1"
-                j = idx + 1
-                while j < min(len(lines), idx + 8):
-                    l_sub = lines[j].strip()
-                    if div_pattern.match(l_sub) or grp_pattern.match(l_sub) or cls_pattern.match(l_sub):
-                        break
-                    p_parent = parent_pattern.match(l_sub)
-                    if p_parent:
-                        p_val = p_parent.group(1).strip()
-                        parent_code = f"DIV-{p_val.replace('DIVISION', '').strip()}" if "DIVISION" in p_val.upper() else p_val
-                    d_m = desc_pattern.match(l_sub)
-                    if d_m:
-                        desc = d_m.group(1).strip()
-                    p_m = page_pattern.match(l_sub)
-                    if p_m:
-                        page_str = p_m.group(1).strip()
-                    j += 1
-
-                node = NICNode(
-                    nic_code=code,
-                    nic_name=name,
-                    level="Group",
-                    parent_code=parent_code,
-                    description=desc,
-                    source_document=source_doc,
-                    source_page_or_chunk=page_str,
-                    provenance=f"Official MoSPI NIC-2025 Classification ({page_str})"
-                )
-                current_grp = node
-                self.nodes[code] = node
-                parsed_nodes.append(node)
-                idx += 1
+            header_match = re.match(r'(DIVISION|GROUP|CLASS)\s+(\d+):\s*(.*)', lines[0], re.I)
+            if not header_match:
                 continue
 
-            cls_match = cls_pattern.match(line)
-            if cls_match:
-                code = cls_match.group(1).strip()
-                name = cls_match.group(2).strip()
-                parent_code = current_grp.nic_code if current_grp else (current_div.nic_code if current_div else None)
-                
-                desc = ""
-                page_str = current_grp.source_page_or_chunk if current_grp else (current_div.source_page_or_chunk if current_div else "Page 1")
-                j = idx + 1
-                while j < min(len(lines), idx + 8):
-                    l_sub = lines[j].strip()
-                    if div_pattern.match(l_sub) or grp_pattern.match(l_sub) or cls_pattern.match(l_sub):
-                        break
-                    p_parent = parent_pattern.match(l_sub)
-                    if p_parent:
-                        p_val = p_parent.group(1).strip()
-                        parent_code = p_val.replace('GROUP', '').strip() if "GROUP" in p_val.upper() else p_val
-                    d_m = desc_pattern.match(l_sub)
-                    if d_m:
-                        desc = d_m.group(1).strip()
-                    p_m = page_pattern.match(l_sub)
-                    if p_m:
-                        page_str = p_m.group(1).strip()
-                    j += 1
+            lvl_raw = header_match.group(1).upper()
+            code_num = header_match.group(2)
+            name_raw = header_match.group(3)
 
-                node = NICNode(
-                    nic_code=code,
-                    nic_name=name,
-                    level="Class",
-                    parent_code=parent_code,
-                    description=desc,
-                    source_document=source_doc,
-                    source_page_or_chunk=page_str,
-                    provenance=f"Official MoSPI NIC-2025 Classification ({page_str})"
-                )
-                self.nodes[code] = node
-                parsed_nodes.append(node)
-                idx += 1
-                continue
+            level = "Division" if lvl_raw == "DIVISION" else ("Group" if lvl_raw == "GROUP" else "Class")
+            nic_code = f"DIV-{code_num}" if level == "Division" else code_num
 
-            idx += 1
+            # Parse metadata lines
+            parent_c = None
+            desc = name_raw
+            src_page = "Gazette Page"
+
+            for l in lines[1:]:
+                if l.lower().startswith("parent:"):
+                    p_val = l.split(":", 1)[1].strip()
+                    parent_c = p_val.replace("DIVISION ", "DIV-").replace("GROUP ", "").strip()
+                elif l.lower().startswith("description:"):
+                    desc = l.split(":", 1)[1].strip()
+                elif l.lower().startswith("source page:"):
+                    src_page = l.split(":", 1)[1].strip()
+
+            node = NICNode(
+                nic_code=nic_code,
+                nic_name=name_raw,
+                level=level,
+                section_code="SEC-C",
+                section_name="Manufacturing",
+                parent_code=parent_c,
+                description=desc,
+                source_document=source_doc,
+                source_page_or_chunk=src_page,
+                provenance=f"Parsed from {source_doc} ({src_page})"
+            )
+            self.nodes[nic_code] = node
+            parsed_nodes.append(node)
 
         return parsed_nodes
 
@@ -449,7 +368,7 @@ class NICParser:
         """Return all Groups, optionally filtered by parent Division code."""
         groups = [n for n in self.nodes.values() if n.level == "Group"]
         if parent_div_code:
-            norm_div = parent_div_code if parent_div_code.startswith("DIV-") else f"DIV-{parent_div_code}"
+            norm_div = parent_div_code if parent_div_code.startswith("DIV-") else f"DIV-{parent_div_code.zfill(2)}"
             return [g for g in groups if g.parent_code == norm_div or g.parent_code == parent_div_code]
         return groups
 
@@ -461,12 +380,57 @@ class NICParser:
         return classes
 
     def lookup_nic(self, nic_code: str) -> Optional[NICNode]:
-        """Lookup node by code (e.g. 'DIV-23', '2310', '2011', 'SEC-C', 'SEC-V')."""
+        """Lookup node by code (e.g. 'DIV-85', '854', '2310', 'SEC-Q')."""
         if nic_code in self.nodes:
             return self.nodes[nic_code]
         norm = f"DIV-{nic_code}" if not (nic_code.startswith("DIV-") or nic_code.startswith("SEC-")) else nic_code.replace("DIV-", "")
         return self.nodes.get(norm)
 
+    @classmethod
+    def detect_sector_family(cls, nic_code: str) -> str:
+        """Classify NIC code into broad sector family without touching ParameterRegistry."""
+        if not nic_code:
+            return "manufacturing"
+        norm = nic_code.replace("DIV-", "").replace("SEC-", "").replace("GRP-", "").replace("CLS-", "").strip().upper()
+
+        # Check official mapping
+        sec_map = {
+            "A": "agriculture", "B": "mining", "C": "manufacturing",
+            "D": "energy", "E": "utilities", "F": "construction",
+            "G": "trade", "H": "logistics", "I": "hospitality",
+            "J": "it", "K": "finance", "L": "realestate",
+            "M": "professional", "N": "admin", "O": "government",
+            "P": "education", "Q": "healthcare", "R": "arts",
+            "S": "services", "T": "households", "U": "extraterritorial"
+        }
+        if norm in sec_map:
+            return sec_map[norm]
+
+        if norm.startswith("85") or norm in ["P"]:
+            return "education"
+        elif norm.startswith("86") or norm.startswith("87") or norm.startswith("88") or norm in ["Q", "R"]:
+            return "healthcare"
+        elif norm.startswith("61") or norm.startswith("62") or norm.startswith("63") or norm in ["J", "K"]:
+            return "it"
+        elif norm.startswith("49") or norm.startswith("50") or norm.startswith("51") or norm.startswith("52") or norm.startswith("53") or norm == "H":
+            return "logistics"
+        elif norm.startswith("20") or norm.startswith("19"):
+            return "chemicals"
+        elif norm.startswith("29") or norm.startswith("30"):
+            return "automotive"
+        elif norm.startswith("01") or norm.startswith("02") or norm.startswith("03") or norm == "A":
+            return "agriculture"
+        elif norm.startswith("05") or norm.startswith("06") or norm.startswith("07") or norm.startswith("08") or norm.startswith("09") or norm == "B":
+            return "mining"
+        elif norm.startswith("35") or norm == "D":
+            return "energy"
+        elif norm.startswith("36") or norm.startswith("37") or norm.startswith("38") or norm.startswith("39") or norm == "E":
+            return "utilities"
+        elif norm.startswith("41") or norm.startswith("42") or norm.startswith("43") or norm == "F":
+            return "construction"
+        return "manufacturing"
+
 
 # Global singleton instance
 global_nic_parser = NICParser()
+

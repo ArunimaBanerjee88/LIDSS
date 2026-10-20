@@ -1,0 +1,46 @@
+version: 3.0.0
+description: Deterministic Scoring Formulas and Governance Rules for EY LIDSS
+formulas:
+  H:
+    description: Higher is Better — Diminishing returns asymptotic curve
+    formula: "Actual <= 0 -> 0.0; Actual < Ref -> 7.50 * (Actual / Ref); Actual >= Ref -> 7.50 + 2.50 * ((Actual - Ref) / Actual)"
+    cap: 10.0
+    floor: 0.0
+  L:
+    description: Lower is Better — Inverse diminishing returns curve
+    formula: "Actual < 0 -> 0.0; Actual == 0 -> 10.0; Actual <= Ref -> 7.50 + 2.50 * ((Ref - Actual) / Ref); Actual > Ref -> 7.50 * (Ref / Actual)"
+    cap: 10.0
+    floor: 0.0
+  QUAL:
+    description: Qualitative Score — Direct bounded rating on 0.0 to 10.0 scale
+    formula: min(10.0, max(0.0, actual))
+    cap: 10.0
+    floor: 0.0
+ranking_tiers:
+- label: 'Tier-1: Strongly Recommended'
+  min_score: 7.5
+  color: '#16A34A'
+  badge: 🥇
+- label: 'Tier-2: Recommended with Conditions'
+  min_score: 5.5
+  color: '#F59E0B'
+  badge: 🥈
+- label: 'Tier-3: Watch List / Further Diligence'
+  min_score: 0.0
+  color: '#DC2626'
+  badge: ⚠️
+weight_normalization:
+  enforce_sum: 1.0
+  tolerance: 0.001
+  auto_normalize_on_save: true
+asi_census_mappings:
+  table_1_metrics:
+  - Operating Factories
+  - Fixed Capital Invested
+  - Productive Capital
+  table_2_metrics:
+  - Gross Value of Output
+  - Net Value Added
+  - Wages & Salaries
+  source_document: ASI Vol I 2023-24 (1).pdf
+  publisher: Ministry of Statistics and Programme Implementation (MoSPI)

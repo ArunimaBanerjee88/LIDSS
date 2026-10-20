@@ -1,0 +1,194 @@
+﻿# ==============================================================================
+# EY LIDSS — Official Data Sources & Evidence Registry (v3.0)
+# ==============================================================================
+# This configuration file registers all authoritative government, census, and
+# regulatory datasets used by the LIDSS extraction pipeline.
+#
+# HOW TO ADD A NEW DATA SOURCE:
+# ------------------------------
+# 1. Add a new entry under `data_sources:` with a unique key.
+# 2. Specify `name`, `agency`, `official_url`, `document_type`, and `cadence`.
+# 3. List the relevant `tables` or `metrics` extracted from this source.
+# 4. For local files, place PDFs or CSVs into `documents/uploads/` and reference
+#    the filename under `local_file:`.
+# 5. Connect the metric codes to `config/parameter_registry.yaml`.
+# ==============================================================================
+
+version: "3.0.0"
+updated_at: "2026-09-09"
+
+data_sources:
+
+  # ----------------------------------------------------------------------------
+  # 1. MoSPI — Annual Survey of Industries (ASI) Vol I
+  # ----------------------------------------------------------------------------
+  mospi_asi_vol_1:
+    name: "Annual Survey of Industries (ASI) Volume I: Factory Sector"
+    agency: "Ministry of Statistics and Programme Implementation (MoSPI)"
+    official_url: "https://mospi.gov.in"
+    download_url: "https://www.mospi.gov.in/annual-survey-industries"
+    document_type: "PDF / Statistical Census"
+    local_file: "documents/uploads/ASI Vol I 2023-24 (1).pdf"
+    frequency: "Annual"
+    coverage: "All-India, State-wise, 2-digit, 3-digit and 4-digit NIC classification"
+    description: >
+      Authoritative census of operating manufacturing establishments registered under
+      Sections 2(m)(i) and 2(m)(ii) of the Factories Act, 1948. Covers working factories,
+      invested capital, gross output, wages, and net value added.
+    key_tables:
+      - table_id: "Table 1"
+        name: "State-wise Summary of Factory Sector"
+        primary_metrics: ["operating_factories", "fixed_capital_cr", "invested_capital_cr"]
+        page_range: "50-75"
+      - table_id: "Table 2"
+        name: "State-wise Characteristics of Manufacturing by Output & Value Added"
+        primary_metrics: ["gross_output_cr", "net_value_added_cr", "wages_salaries_cr"]
+        page_range: "76-110"
+
+  # ----------------------------------------------------------------------------
+  # 2. Indian Ports Association (IPA) & State Maritime Boards
+  # ----------------------------------------------------------------------------
+  indian_ports_association:
+    name: "Indian Ports Association (IPA) Major & Non-Major Maritime Directory"
+    agency: "Indian Ports Association / Ministry of Ports, Shipping and Waterways"
+    official_url: "https://ipa.nic.in"
+    download_url: "https://ipa.nic.in/port-statistics"
+    document_type: "Official Directory & Annual Performance Report"
+    frequency: "Annual / Monthly KPI"
+    coverage: "12 Major Ports and 200+ Notified Non-Major Commercial Cargo Ports"
+    description: >
+      Provides exact nautical and road/rail cargo distance matrix, annual container
+      throughput (TEUs), turnaround time, and berth draught depth.
+    metrics_mapped:
+      - metric_code: "LOG-POR-001"
+        name: "Proximity to Nearest Operational Commercial Cargo Port"
+        unit: "km"
+        scoring_type: "L"
+
+  # ----------------------------------------------------------------------------
+  # 3. Dedicated Freight Corridor Corporation of India (DFCCIL)
+  # ----------------------------------------------------------------------------
+  dfccil_freight_corridors:
+    name: "DFCCIL Western & Eastern Dedicated Freight Corridor Network"
+    agency: "Dedicated Freight Corridor Corporation of India Limited / Ministry of Railways"
+    official_url: "https://dfccil.com"
+    download_url: "https://dfccil.com/Home/ProjectStatus"
+    document_type: "Spatial Railway Alignment & Multimodal Logistics Park (MMLP) Master"
+    frequency: "Quarterly"
+    coverage: "WDFC (Dadri-JNPT, 1506 km) and EDFC (Ludhiana-Dankuni, 1875 km)"
+    description: >
+      Heavy haul 25-tonne axle load rail corridors enabling double-stack container
+      transit at 100 km/h between industrial hinterlands and western/eastern ports.
+    metrics_mapped:
+      - metric_code: "LOG-RAI-001"
+        name: "Rail / DFC Freight Proximity"
+        unit: "km"
+        scoring_type: "L"
+
+  # ----------------------------------------------------------------------------
+  # 4. Ministry of Road Transport and Highways (MoRTH)
+  # ----------------------------------------------------------------------------
+  morth_highway_statistics:
+    name: "Basic Road Statistics of India & National Highway Density"
+    agency: "Ministry of Road Transport and Highways (MoRTH)"
+    official_url: "https://morth.nic.in"
+    download_url: "https://morth.nic.in/basic-road-statistics-india"
+    document_type: "Annual Statistical Publication"
+    frequency: "Annual"
+    coverage: "All 28 States and 8 Union Territories"
+    description: >
+      State-wise National Highways (NH), State Highways (SH), and major district roads (MDR)
+      length per 1,000 sq km of geographical area.
+    metrics_mapped:
+      - metric_code: "LOG-ROA-001"
+        name: "National & State Highway Density"
+        unit: "km per 1000 sq km"
+        scoring_type: "H"
+
+  # ----------------------------------------------------------------------------
+  # 5. Central Electricity Authority (CEA) & NITI Aayog SECI
+  # ----------------------------------------------------------------------------
+  cea_power_reliability:
+    name: "National Electricity Plan & State Energy and Climate Index (SECI)"
+    agency: "Central Electricity Authority (CEA) & NITI Aayog"
+    official_url: "https://cea.nic.in"
+    secondary_url: "https://niti.gov.in/state-energy-and-climate-index"
+    document_type: "National Grid Performance Report / Composite Regulatory Index"
+    frequency: "Monthly / Annual"
+    coverage: "State DISCOM feeder uptimes, AT&C loss %, peak demand deficit %"
+    description: >
+      Power reliability score (0-10) derived from 11kV industrial feeder uptime %,
+      aggregate technical & commercial (AT&C) loss %, and monthly outage incidence.
+      Uptime >99.5% eliminates auxiliary Diesel Generator (DG) power reliance.
+    derivation_formula: >
+      Power Reliability Rating = 10.0 * (Feeder Uptime % / 100) - (AT&C Loss % * 0.1) - (Outage Factor)
+    metrics_mapped:
+      - metric_code: "UTL-POW-001"
+        name: "Continuous Industrial Power Reliability Rating"
+        unit: "Score (0-10)"
+        scoring_type: "H"
+      - metric_code: "UTL-POW-003"
+        name: "DISCOM Aggregate Technical & Commercial (AT&C) Loss"
+        unit: "%"
+        scoring_type: "L"
+
+  # ----------------------------------------------------------------------------
+  # 6. DPIIT Business Reforms Action Plan (BRAP) & Single Window System (NSWS)
+  # ----------------------------------------------------------------------------
+  dpiit_ease_of_doing_business:
+    name: "Business Reforms Action Plan (BRAP) & National Single Window System (NSWS)"
+    agency: "Department for Promotion of Industry and Internal Trade (DPIIT)"
+    official_url: "https://dpiit.gov.in"
+    secondary_url: "https://www.nsws.gov.in"
+    document_type: "State Regulatory Assessment & Fast-track Clearances Portal"
+    frequency: "Annual"
+    coverage: "State compliance on environmental, labour, fire, and municipal approvals"
+    description: >
+      Measures end-to-end statutory approval turnaround times, time-bound deemed approvals,
+      and online single-window clearances for industrial investments.
+    metrics_mapped:
+      - metric_code: "REG-EOD-001"
+        name: "BRAP Regulatory Compliance Score"
+        unit: "%"
+        scoring_type: "H"
+      - metric_code: "REG-SWS-001"
+        name: "Single Window Clearance Turnaround Time"
+        unit: "Calendar Days"
+        scoring_type: "L"
+
+  # ----------------------------------------------------------------------------
+  # 7. AICTE Technical Graduate Employment Registry (White-Collar Talent Pipeline)
+  # ----------------------------------------------------------------------------
+  aicte_technical_education:
+    name: "AICTE Approved Technical Institutions & Engineering Graduate Registry"
+    agency: "All India Council for Technical Education (AICTE) / Ministry of Education"
+    official_url: "https://www.aicte-india.org"
+    download_url: "https://facilities.aicte-india.org/dashboard/pages/angulardashboard.php"
+    document_type: "Annual Technical Education Digest & National Student Registry"
+    frequency: "Annual Academic Session"
+    coverage: "State and District-level approved engineering, MCA, MBA, and polytechnic intakes"
+    description: >
+      Provides verified statistical intake, enrollment, graduating batch size, and
+      campus placement count across Mechanical, Electrical, Chemical, Electronics,
+      Computer Science, and Industrial Engineering disciplines. Essential for white-collar
+      supervisory, R&D, engineering, and digital manufacturing talent pipeline assessment.
+    key_indicators:
+      - indicator: "annual_engineering_graduates_count"
+        description: "Total B.Tech / B.E. / M.Tech graduates per annum"
+        unit: "Count per year"
+        scoring_type: "H"
+      - indicator: "stem_white_collar_employability_pct"
+        description: "Placement rate of technical degree holders within 6 months of graduation"
+        unit: "%"
+        scoring_type: "H"
+      - indicator: "aicte_accredited_institutions_count"
+        description: "Number of NBA/NAAC Tier-1 accredited engineering colleges"
+        unit: "Count"
+        scoring_type: "H"
+    integration_guide: >
+      To integrate AICTE data into a project:
+      1. Download the latest state-wise AICTE intake & placement Excel/CSV from the dashboard URL above.
+      2. Place the file at documents/uploads/AICTE_Technical_Education_2024.csv.
+      3. In Stage 3 (Parameter Registry), add the parameter MAN-ENG-001: Annual AICTE Engineering Graduates
+         with scoring_type H and reference benchmark 75,000.
+      4. The system will automatically map the intake to candidate states and districts during Stage 4 Extraction.

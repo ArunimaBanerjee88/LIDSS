@@ -1,0 +1,2242 @@
+[
+  {
+    "class_code": "0111",
+    "class_name": "Growing of cereals (except rice), leguminous crops and oil seeds",
+    "group_code": "011"
+  },
+  {
+    "class_code": "0112",
+    "class_name": "Growing of rice",
+    "group_code": "011"
+  },
+  {
+    "class_code": "0114",
+    "class_name": "Growing of sugar cane",
+    "group_code": "011"
+  },
+  {
+    "class_code": "0115",
+    "class_name": "Growing of tobacco",
+    "group_code": "011"
+  },
+  {
+    "class_code": "0116",
+    "class_name": "Growing of fibre crops",
+    "group_code": "011"
+  },
+  {
+    "class_code": "0119",
+    "class_name": "Growing of other non-perennial crops",
+    "group_code": "011"
+  },
+  {
+    "class_code": "0121",
+    "class_name": "Growing of grapes",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0122",
+    "class_name": "Growing of tropical and sub-tropical fruits",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0123",
+    "class_name": "Growing of citrus fruits",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0124",
+    "class_name": "Growing of pome fruits and stone fruits",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0125",
+    "class_name": "Growing of other tree and bush fruits and nuts",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0126",
+    "class_name": "Growing of oleaginous fruits",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0127",
+    "class_name": "Growing of beverage crops",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0128",
+    "class_name": "Growing of spices, aromatic, drug and pharmaceutical crops",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0129",
+    "class_name": "Growing of other perennial crops",
+    "group_code": "012"
+  },
+  {
+    "class_code": "0130",
+    "class_name": "Plant propagation",
+    "group_code": "013"
+  },
+  {
+    "class_code": "0141",
+    "class_name": "Raising of cattle and buffaloes",
+    "group_code": "014"
+  },
+  {
+    "class_code": "0142",
+    "class_name": "Raising of horses and other equines",
+    "group_code": "014"
+  },
+  {
+    "class_code": "0143",
+    "class_name": "Raising of camels and camelids",
+    "group_code": "014"
+  },
+  {
+    "class_code": "0145",
+    "class_name": "Raising of swine and pigs",
+    "group_code": "014"
+  },
+  {
+    "class_code": "0149",
+    "class_name": "Raising of other animals",
+    "group_code": "014"
+  },
+  {
+    "class_code": "0150",
+    "class_name": "Mixed farming",
+    "group_code": "015"
+  },
+  {
+    "class_code": "0161",
+    "class_name": "Support activities for crop production",
+    "group_code": "016"
+  },
+  {
+    "class_code": "0162",
+    "class_name": "Support activities for animal production",
+    "group_code": "016"
+  },
+  {
+    "class_code": "0163",
+    "class_name": "Post-harvest crop activities",
+    "group_code": "016"
+  },
+  {
+    "class_code": "0164",
+    "class_name": "Seed processing for propagation",
+    "group_code": "016"
+  },
+  {
+    "class_code": "0170",
+    "class_name": "Hunting, trapping and related service activities",
+    "group_code": "017"
+  },
+  {
+    "class_code": "0210",
+    "class_name": "Silviculture and other forestry activities",
+    "group_code": "021"
+  },
+  {
+    "class_code": "0220",
+    "class_name": "Logging",
+    "group_code": "022"
+  },
+  {
+    "class_code": "0230",
+    "class_name": "Gathering of non-wood forest products",
+    "group_code": "023"
+  },
+  {
+    "class_code": "0240",
+    "class_name": "Support services to forestry",
+    "group_code": "024"
+  },
+  {
+    "class_code": "0311",
+    "class_name": "Marine fishing",
+    "group_code": "031"
+  },
+  {
+    "class_code": "0312",
+    "class_name": "Freshwater fishing",
+    "group_code": "031"
+  },
+  {
+    "class_code": "0322",
+    "class_name": "Freshwater aquaculture",
+    "group_code": "032"
+  },
+  {
+    "class_code": "0330",
+    "class_name": "Support activities for fishing and aquaculture",
+    "group_code": "033"
+  },
+  {
+    "class_code": "0510",
+    "class_name": "Mining of hard coal",
+    "group_code": "051"
+  },
+  {
+    "class_code": "0520",
+    "class_name": "Mining of lignite",
+    "group_code": "052"
+  },
+  {
+    "class_code": "0610",
+    "class_name": "Extraction of crude petroleum",
+    "group_code": "061"
+  },
+  {
+    "class_code": "0620",
+    "class_name": "Extraction of natural gas",
+    "group_code": "062"
+  },
+  {
+    "class_code": "0710",
+    "class_name": "Mining of iron ores",
+    "group_code": "071"
+  },
+  {
+    "class_code": "0721",
+    "class_name": "Mining of uranium and thorium ores",
+    "group_code": "072"
+  },
+  {
+    "class_code": "0729",
+    "class_name": "Mining of other non-ferrous metal ores",
+    "group_code": "072"
+  },
+  {
+    "class_code": "0810",
+    "class_name": "Quarrying of stone, sand and clay",
+    "group_code": "081"
+  },
+  {
+    "class_code": "0891",
+    "class_name": "Mining of chemical and fertilizer minerals",
+    "group_code": "089"
+  },
+  {
+    "class_code": "0892",
+    "class_name": "Extraction of peat",
+    "group_code": "089"
+  },
+  {
+    "class_code": "0893",
+    "class_name": "Extraction of salt",
+    "group_code": "089"
+  },
+  {
+    "class_code": "0899",
+    "class_name": "Other mining and quarrying n",
+    "group_code": "089"
+  },
+  {
+    "class_code": "0910",
+    "class_name": "Support activities for petroleum and natural gas extraction",
+    "group_code": "091"
+  },
+  {
+    "class_code": "0990",
+    "class_name": "Support activities for other mining and quarrying",
+    "group_code": "099"
+  },
+  {
+    "class_code": "1010",
+    "class_name": "Processing and preserving of meat",
+    "group_code": "101"
+  },
+  {
+    "class_code": "1020",
+    "class_name": "Processing and preserving of fish, crustaceans and molluscs",
+    "group_code": "102"
+  },
+  {
+    "class_code": "1030",
+    "class_name": "Processing and preserving of fruit and vegetables",
+    "group_code": "103"
+  },
+  {
+    "class_code": "1040",
+    "class_name": "Manufacture of vegetable and animal oils and fats",
+    "group_code": "104"
+  },
+  {
+    "class_code": "1050",
+    "class_name": "Manufacture of dairy products",
+    "group_code": "105"
+  },
+  {
+    "class_code": "1061",
+    "class_name": "Manufacture of grain mill products",
+    "group_code": "106"
+  },
+  {
+    "class_code": "1062",
+    "class_name": "Manufacture of starches and starch products",
+    "group_code": "106"
+  },
+  {
+    "class_code": "1071",
+    "class_name": "Manufacture of bakery products",
+    "group_code": "107"
+  },
+  {
+    "class_code": "1072",
+    "class_name": "Manufacture of sugar",
+    "group_code": "107"
+  },
+  {
+    "class_code": "1073",
+    "class_name": "Manufacture of cocoa, chocolate and sugar confectionery",
+    "group_code": "107"
+  },
+  {
+    "class_code": "1074",
+    "class_name": "Manufacture of macaroni, noodles, couscous and similar farinaceous products",
+    "group_code": "107"
+  },
+  {
+    "class_code": "1075",
+    "class_name": "Manufacture of prepared meals and dishes",
+    "group_code": "107"
+  },
+  {
+    "class_code": "1076",
+    "class_name": "Processing of coffee and tea",
+    "group_code": "107"
+  },
+  {
+    "class_code": "1079",
+    "class_name": "Manufacture of other food products n",
+    "group_code": "107"
+  },
+  {
+    "class_code": "1080",
+    "class_name": "Manufacture of prepared animal feeds",
+    "group_code": "108"
+  },
+  {
+    "class_code": "1101",
+    "class_name": "Distilling, rectifying and blending of spirits",
+    "group_code": "110"
+  },
+  {
+    "class_code": "1102",
+    "class_name": "Manufacture of wines",
+    "group_code": "110"
+  },
+  {
+    "class_code": "1103",
+    "class_name": "Manufacture of beer",
+    "group_code": "110"
+  },
+  {
+    "class_code": "1104",
+    "class_name": "Manufacture of malt",
+    "group_code": "110"
+  },
+  {
+    "class_code": "1105",
+    "class_name": "Manufacture of soft drinks",
+    "group_code": "110"
+  },
+  {
+    "class_code": "1200",
+    "class_name": "Manufacture of tobacco products",
+    "group_code": "120"
+  },
+  {
+    "class_code": "1311",
+    "class_name": "Preparation and spinning of textile fibres",
+    "group_code": "131"
+  },
+  {
+    "class_code": "1312",
+    "class_name": "Weaving of textiles",
+    "group_code": "131"
+  },
+  {
+    "class_code": "1313",
+    "class_name": "Finishing of textiles",
+    "group_code": "131"
+  },
+  {
+    "class_code": "1391",
+    "class_name": "Manufacture of knitted and crocheted fabrics",
+    "group_code": "139"
+  },
+  {
+    "class_code": "1392",
+    "class_name": "Manufacture of made-up textile articles, except apparel",
+    "group_code": "139"
+  },
+  {
+    "class_code": "1393",
+    "class_name": "Manufacture of carpets and rugs",
+    "group_code": "139"
+  },
+  {
+    "class_code": "1394",
+    "class_name": "Manufacture of cordage, rope, twine and netting",
+    "group_code": "139"
+  },
+  {
+    "class_code": "1399",
+    "class_name": "Manufacture of other textiles n",
+    "group_code": "139"
+  },
+  {
+    "class_code": "1410",
+    "class_name": "Manufacture of wearing apparel, except fur apparel",
+    "group_code": "141"
+  },
+  {
+    "class_code": "1420",
+    "class_name": "Manufacture of articles of fur",
+    "group_code": "142"
+  },
+  {
+    "class_code": "1430",
+    "class_name": "Manufacture of knitted and crocheted apparel",
+    "group_code": "143"
+  },
+  {
+    "class_code": "1511",
+    "class_name": "Tanning and dressing of leather",
+    "group_code": "151"
+  },
+  {
+    "class_code": "1512",
+    "class_name": "Manufacture of luggage, handbags, and the like, saddlery and harness of any material",
+    "group_code": "151"
+  },
+  {
+    "class_code": "1520",
+    "class_name": "Manufacture of footwear",
+    "group_code": "152"
+  },
+  {
+    "class_code": "1610",
+    "class_name": "Sawmilling and planing of wood",
+    "group_code": "161"
+  },
+  {
+    "class_code": "1621",
+    "class_name": "Manufacture of veneer sheets and wood-based panels",
+    "group_code": "162"
+  },
+  {
+    "class_code": "1622",
+    "class_name": "Manufacture of builders' carpentry and joinery",
+    "group_code": "162"
+  },
+  {
+    "class_code": "1623",
+    "class_name": "Manufacture of wooden containers",
+    "group_code": "162"
+  },
+  {
+    "class_code": "1629",
+    "class_name": "Manufacture of other products of wood",
+    "group_code": "162"
+  },
+  {
+    "class_code": "1701",
+    "class_name": "Manufacture of pulp, paper and paperboard",
+    "group_code": "170"
+  },
+  {
+    "class_code": "1702",
+    "class_name": "Manufacture of corrugated paper and paperboard and of containers of paper and paperboard",
+    "group_code": "170"
+  },
+  {
+    "class_code": "1709",
+    "class_name": "Manufacture of other articles of paper and paperboard",
+    "group_code": "170"
+  },
+  {
+    "class_code": "1811",
+    "class_name": "Printing",
+    "group_code": "181"
+  },
+  {
+    "class_code": "1812",
+    "class_name": "Service activities related to printing",
+    "group_code": "181"
+  },
+  {
+    "class_code": "1820",
+    "class_name": "Reproduction of recorded media",
+    "group_code": "182"
+  },
+  {
+    "class_code": "2011",
+    "class_name": "Manufacture of basic chemicals",
+    "group_code": "201"
+  },
+  {
+    "class_code": "2012",
+    "class_name": "Manufacture of fertilizers and nitrogen compounds",
+    "group_code": "201"
+  },
+  {
+    "class_code": "2013",
+    "class_name": "Manufacture of plastics and synthetic rubber in primary forms",
+    "group_code": "201"
+  },
+  {
+    "class_code": "2021",
+    "class_name": "Manufacture of pesticides and other agrochemical products",
+    "group_code": "202"
+  },
+  {
+    "class_code": "2022",
+    "class_name": "Manufacture of paints, varnishes and similar coatings, printing ink and mastics",
+    "group_code": "202"
+  },
+  {
+    "class_code": "2023",
+    "class_name": "Manufacture of soap and detergents, cleaning and polishing preparations, perfumes and toilet preparations",
+    "group_code": "202"
+  },
+  {
+    "class_code": "2029",
+    "class_name": "Manufacture of other chemical products n",
+    "group_code": "202"
+  },
+  {
+    "class_code": "2030",
+    "class_name": "Manufacture of man-made fibres",
+    "group_code": "203"
+  },
+  {
+    "class_code": "2100",
+    "class_name": "Manufacture of pharmaceuticals, medicinal chemical and botanical products",
+    "group_code": "210"
+  },
+  {
+    "class_code": "2211",
+    "class_name": "Manufacture of rubber tyres and tubes",
+    "group_code": "221"
+  },
+  {
+    "class_code": "2219",
+    "class_name": "Manufacture of other rubber products",
+    "group_code": "221"
+  },
+  {
+    "class_code": "2220",
+    "class_name": "Manufacture of plastic products",
+    "group_code": "222"
+  },
+  {
+    "class_code": "2310",
+    "class_name": "Manufacture of glass and glass products",
+    "group_code": "231"
+  },
+  {
+    "class_code": "2391",
+    "class_name": "Manufacture of refractory products",
+    "group_code": "239"
+  },
+  {
+    "class_code": "2392",
+    "class_name": "Manufacture of clay building materials",
+    "group_code": "239"
+  },
+  {
+    "class_code": "2393",
+    "class_name": "Manufacture of other porcelain and ceramic products",
+    "group_code": "239"
+  },
+  {
+    "class_code": "2394",
+    "class_name": "Manufacture of cement, lime and plaster",
+    "group_code": "239"
+  },
+  {
+    "class_code": "2395",
+    "class_name": "Manufacture of articles of concrete, cement and plaster",
+    "group_code": "239"
+  },
+  {
+    "class_code": "2396",
+    "class_name": "Cutting, shaping and finishing of stone",
+    "group_code": "239"
+  },
+  {
+    "class_code": "2399",
+    "class_name": "Manufacture of other non-metallic mineral products n",
+    "group_code": "239"
+  },
+  {
+    "class_code": "2410",
+    "class_name": "Manufacture of basic iron and steel",
+    "group_code": "241"
+  },
+  {
+    "class_code": "2420",
+    "class_name": "Manufacture of basic precious and other non-ferrous metals",
+    "group_code": "242"
+  },
+  {
+    "class_code": "2431",
+    "class_name": "Casting of iron and steel",
+    "group_code": "243"
+  },
+  {
+    "class_code": "2432",
+    "class_name": "Casting of non-ferrous metals",
+    "group_code": "243"
+  },
+  {
+    "class_code": "2511",
+    "class_name": "Manufacture of structural metal products",
+    "group_code": "251"
+  },
+  {
+    "class_code": "2512",
+    "class_name": "Manufacture of tanks, reservoirs and containers of metal",
+    "group_code": "251"
+  },
+  {
+    "class_code": "2513",
+    "class_name": "Manufacture of steam generators, except central heating hot water boilers",
+    "group_code": "251"
+  },
+  {
+    "class_code": "2520",
+    "class_name": "Manufacture of weapons and ammunition",
+    "group_code": "252"
+  },
+  {
+    "class_code": "2591",
+    "class_name": "Forging, pressing, stamping and roll-forming of metal",
+    "group_code": "259"
+  },
+  {
+    "class_code": "2592",
+    "class_name": "Treatment and coating of metals",
+    "group_code": "259"
+  },
+  {
+    "class_code": "2593",
+    "class_name": "Manufacture of cutlery, hand tools and general hardware",
+    "group_code": "259"
+  },
+  {
+    "class_code": "2599",
+    "class_name": "Manufacture of other fabricated metal products n",
+    "group_code": "259"
+  },
+  {
+    "class_code": "2611",
+    "class_name": "Manufacture of solar cells, solar panels and photovoltaic inverters",
+    "group_code": "261"
+  },
+  {
+    "class_code": "2619",
+    "class_name": "Manufacture of other electronic components and boards",
+    "group_code": "261"
+  },
+  {
+    "class_code": "2620",
+    "class_name": "Manufacture of computers and peripheral equipment",
+    "group_code": "262"
+  },
+  {
+    "class_code": "2630",
+    "class_name": "Manufacture of communication equipment",
+    "group_code": "263"
+  },
+  {
+    "class_code": "2640",
+    "class_name": "Manufacture of consumer electronics",
+    "group_code": "264"
+  },
+  {
+    "class_code": "2651",
+    "class_name": "Manufacture of measuring, testing, navigating and control equipment",
+    "group_code": "265"
+  },
+  {
+    "class_code": "2652",
+    "class_name": "Manufacture of watches and clocks",
+    "group_code": "265"
+  },
+  {
+    "class_code": "2660",
+    "class_name": "Manufacture of irradiation, electromedical and electrotherapeutic equipment",
+    "group_code": "266"
+  },
+  {
+    "class_code": "2670",
+    "class_name": "Manufacture of optical instruments and photographic equipment",
+    "group_code": "267"
+  },
+  {
+    "class_code": "2680",
+    "class_name": "Manufacture of magnetic and optical media",
+    "group_code": "268"
+  },
+  {
+    "class_code": "2710",
+    "class_name": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus",
+    "group_code": "271"
+  },
+  {
+    "class_code": "2720",
+    "class_name": "Manufacture of batteries and accumulators",
+    "group_code": "272"
+  },
+  {
+    "class_code": "2731",
+    "class_name": "Manufacture of fibre optic cables",
+    "group_code": "273"
+  },
+  {
+    "class_code": "2732",
+    "class_name": "Manufacture of other electronic and electric wires and cables",
+    "group_code": "273"
+  },
+  {
+    "class_code": "2733",
+    "class_name": "Manufacture of wiring devices",
+    "group_code": "273"
+  },
+  {
+    "class_code": "2740",
+    "class_name": "Manufacture of lighting equipment",
+    "group_code": "274"
+  },
+  {
+    "class_code": "2750",
+    "class_name": "Manufacture of domestic appliances",
+    "group_code": "275"
+  },
+  {
+    "class_code": "2790",
+    "class_name": "Manufacture of other electrical equipment",
+    "group_code": "279"
+  },
+  {
+    "class_code": "2811",
+    "class_name": "Manufacture of engines and turbines, except aircraft, vehicle and cycle engines",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2812",
+    "class_name": "Manufacture of fluid power equipment",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2813",
+    "class_name": "Manufacture of other pumps, compressors, taps and valves",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2814",
+    "class_name": "Manufacture of bearings, gears, gearing and driving elements",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2815",
+    "class_name": "Manufacture of ovens, furnaces and permanent household heating equipment",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2816",
+    "class_name": "Manufacture of lifting and handling equipment",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2817",
+    "class_name": "Manufacture of office machinery and equipment (except computers and peripheral equipment)",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2818",
+    "class_name": "Manufacture of power-driven hand tools",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2819",
+    "class_name": "Manufacture of other general-purpose machinery",
+    "group_code": "281"
+  },
+  {
+    "class_code": "2821",
+    "class_name": "Manufacture of agricultural and forestry machinery",
+    "group_code": "282"
+  },
+  {
+    "class_code": "2822",
+    "class_name": "Manufacture of metal-forming machinery and machine tools",
+    "group_code": "282"
+  },
+  {
+    "class_code": "2823",
+    "class_name": "Manufacture of machinery for metallurgy",
+    "group_code": "282"
+  },
+  {
+    "class_code": "2824",
+    "class_name": "Manufacture of machinery for mining, quarrying and construction",
+    "group_code": "282"
+  },
+  {
+    "class_code": "2825",
+    "class_name": "Manufacture of machinery for food, beverage and tobacco processing",
+    "group_code": "282"
+  },
+  {
+    "class_code": "2826",
+    "class_name": "Manufacture of machinery for textile, apparel and leather production",
+    "group_code": "282"
+  },
+  {
+    "class_code": "2829",
+    "class_name": "Manufacture of other special-purpose machinery",
+    "group_code": "282"
+  },
+  {
+    "class_code": "2910",
+    "class_name": "Manufacture of motor vehicles",
+    "group_code": "291"
+  },
+  {
+    "class_code": "2920",
+    "class_name": "Manufacture of bodies (coachwork) for motor vehicles",
+    "group_code": "292"
+  },
+  {
+    "class_code": "2930",
+    "class_name": "Manufacture of parts and accessories for motor vehicles",
+    "group_code": "293"
+  },
+  {
+    "class_code": "3011",
+    "class_name": "Building of ships and floating structures",
+    "group_code": "301"
+  },
+  {
+    "class_code": "3012",
+    "class_name": "Building of pleasure and sporting boats",
+    "group_code": "301"
+  },
+  {
+    "class_code": "3020",
+    "class_name": "Manufacture of railway locomotives and rolling stock",
+    "group_code": "302"
+  },
+  {
+    "class_code": "3030",
+    "class_name": "Manufacture of air and spacecraft and related machinery",
+    "group_code": "303"
+  },
+  {
+    "class_code": "3040",
+    "class_name": "Manufacture of military fighting vehicles",
+    "group_code": "304"
+  },
+  {
+    "class_code": "3091",
+    "class_name": "Manufacture of motorcycles",
+    "group_code": "309"
+  },
+  {
+    "class_code": "3092",
+    "class_name": "Manufacture of bicycles and invalid carriages",
+    "group_code": "309"
+  },
+  {
+    "class_code": "3099",
+    "class_name": "Manufacture of other transport equipment n",
+    "group_code": "309"
+  },
+  {
+    "class_code": "3101",
+    "class_name": "Manufacture of wooden furniture",
+    "group_code": "310"
+  },
+  {
+    "class_code": "3102",
+    "class_name": "Manufacture of other furniture",
+    "group_code": "310"
+  },
+  {
+    "class_code": "3211",
+    "class_name": "Manufacture of jewellery and related articles",
+    "group_code": "321"
+  },
+  {
+    "class_code": "3212",
+    "class_name": "Manufacture of imitation jewellery and related articles",
+    "group_code": "321"
+  },
+  {
+    "class_code": "3220",
+    "class_name": "Manufacture of musical instruments",
+    "group_code": "322"
+  },
+  {
+    "class_code": "3230",
+    "class_name": "Manufacture of sports goods",
+    "group_code": "323"
+  },
+  {
+    "class_code": "3240",
+    "class_name": "Manufacture of games and toys",
+    "group_code": "324"
+  },
+  {
+    "class_code": "3250",
+    "class_name": "Manufacture of medical and dental instruments and supplies",
+    "group_code": "325"
+  },
+  {
+    "class_code": "3290",
+    "class_name": "Other manufacturing n",
+    "group_code": "329"
+  },
+  {
+    "class_code": "3311",
+    "class_name": "Repair and maintenance of fabricated metal products",
+    "group_code": "331"
+  },
+  {
+    "class_code": "3312",
+    "class_name": "Repair and maintenance of machinery",
+    "group_code": "331"
+  },
+  {
+    "class_code": "3313",
+    "class_name": "Repair and maintenance of electronic and optical equipment",
+    "group_code": "331"
+  },
+  {
+    "class_code": "3314",
+    "class_name": "Repair and maintenance of electrical equipment",
+    "group_code": "331"
+  },
+  {
+    "class_code": "3315",
+    "class_name": "Repair and maintenance of transport equipment, except motor vehicles",
+    "group_code": "331"
+  },
+  {
+    "class_code": "3319",
+    "class_name": "Repair and maintenance of other equipment",
+    "group_code": "331"
+  },
+  {
+    "class_code": "3320",
+    "class_name": "Installation of industrial machinery and equipment",
+    "group_code": "332"
+  },
+  {
+    "class_code": "3511",
+    "class_name": "Electric power generation activities from non-renewable sources",
+    "group_code": "351"
+  },
+  {
+    "class_code": "3512",
+    "class_name": "Electric power generation activities from renewable sources",
+    "group_code": "351"
+  },
+  {
+    "class_code": "3513",
+    "class_name": "Electric power transmission and distribution activities",
+    "group_code": "351"
+  },
+  {
+    "class_code": "3520",
+    "class_name": "Manufacture of gas",
+    "group_code": "352"
+  },
+  {
+    "class_code": "3530",
+    "class_name": "Steam and air conditioning supply",
+    "group_code": "353"
+  },
+  {
+    "class_code": "3540",
+    "class_name": "Activities of brokers and agents for electric power and natural gas",
+    "group_code": "354"
+  },
+  {
+    "class_code": "3600",
+    "class_name": "Water collection, treatment and supply",
+    "group_code": "360"
+  },
+  {
+    "class_code": "3700",
+    "class_name": "Sewerage",
+    "group_code": "370"
+  },
+  {
+    "class_code": "3811",
+    "class_name": "Collection of non-hazardous waste",
+    "group_code": "381"
+  },
+  {
+    "class_code": "3812",
+    "class_name": "Collection of hazardous waste",
+    "group_code": "381"
+  },
+  {
+    "class_code": "3821",
+    "class_name": "Treatment and disposal of non-hazardous waste",
+    "group_code": "382"
+  },
+  {
+    "class_code": "3822",
+    "class_name": "Treatment and disposal of hazardous waste",
+    "group_code": "382"
+  },
+  {
+    "class_code": "3830",
+    "class_name": "Materials and other waste recovery",
+    "group_code": "383"
+  },
+  {
+    "class_code": "3900",
+    "class_name": "Remediation and other waste management service activities",
+    "group_code": "390"
+  },
+  {
+    "class_code": "4100",
+    "class_name": "Construction of residential and non-residential buildings",
+    "group_code": "410"
+  },
+  {
+    "class_code": "4210",
+    "class_name": "Construction of roads and railways",
+    "group_code": "421"
+  },
+  {
+    "class_code": "4220",
+    "class_name": "Construction of utility projects",
+    "group_code": "422"
+  },
+  {
+    "class_code": "4290",
+    "class_name": "Construction of other civil engineering projects",
+    "group_code": "429"
+  },
+  {
+    "class_code": "4311",
+    "class_name": "Demolition",
+    "group_code": "431"
+  },
+  {
+    "class_code": "4321",
+    "class_name": "Electrical installation",
+    "group_code": "432"
+  },
+  {
+    "class_code": "4322",
+    "class_name": "Plumbing, heat and air-conditioning installation",
+    "group_code": "432"
+  },
+  {
+    "class_code": "4329",
+    "class_name": "Other construction installation",
+    "group_code": "432"
+  },
+  {
+    "class_code": "4330",
+    "class_name": "Building completion and finishing",
+    "group_code": "433"
+  },
+  {
+    "class_code": "4340",
+    "class_name": "Intermediation service activities for specialized construction",
+    "group_code": "434"
+  },
+  {
+    "class_code": "4390",
+    "class_name": "Other specialized construction activities",
+    "group_code": "439"
+  },
+  {
+    "class_code": "4610",
+    "class_name": "Wholesale on a fee or contract basis",
+    "group_code": "461"
+  },
+  {
+    "class_code": "4620",
+    "class_name": "Wholesale of agricultural raw materials and live animals",
+    "group_code": "462"
+  },
+  {
+    "class_code": "4630",
+    "class_name": "Wholesale of food, beverages and tobacco",
+    "group_code": "463"
+  },
+  {
+    "class_code": "4641",
+    "class_name": "Wholesale of textiles, clothing and footwear",
+    "group_code": "464"
+  },
+  {
+    "class_code": "4642",
+    "class_name": "Wholesale of household, office and shop furniture, carpets and lighting equipment",
+    "group_code": "464"
+  },
+  {
+    "class_code": "4649",
+    "class_name": "Wholesale of other household goods",
+    "group_code": "464"
+  },
+  {
+    "class_code": "4651",
+    "class_name": "Wholesale of computers, computer peripheral equipment and software",
+    "group_code": "465"
+  },
+  {
+    "class_code": "4652",
+    "class_name": "Wholesale of electronic and telecommunications equipment and parts",
+    "group_code": "465"
+  },
+  {
+    "class_code": "4653",
+    "class_name": "Wholesale of agricultural machinery, equipment and supplies",
+    "group_code": "465"
+  },
+  {
+    "class_code": "4659",
+    "class_name": "Wholesale of other machinery and equipment",
+    "group_code": "465"
+  },
+  {
+    "class_code": "4661",
+    "class_name": "Wholesale of motor vehicles",
+    "group_code": "466"
+  },
+  {
+    "class_code": "4662",
+    "class_name": "Wholesale of motor vehicle parts and accessories",
+    "group_code": "466"
+  },
+  {
+    "class_code": "4663",
+    "class_name": "Wholesale of motorcycles, motorcycle parts and accessories",
+    "group_code": "466"
+  },
+  {
+    "class_code": "4671",
+    "class_name": "Wholesale of solid, liquid and gaseous fuels and related products",
+    "group_code": "467"
+  },
+  {
+    "class_code": "4672",
+    "class_name": "Wholesale of metals and metal ores",
+    "group_code": "467"
+  },
+  {
+    "class_code": "4673",
+    "class_name": "Wholesale of construction materials, hardware, plumbing and heating equipment and supplies",
+    "group_code": "467"
+  },
+  {
+    "class_code": "4679",
+    "class_name": "Wholesale of chemicals, waste and scrap and other products n",
+    "group_code": "467"
+  },
+  {
+    "class_code": "4690",
+    "class_name": "Non-specialized wholesale trade",
+    "group_code": "469"
+  },
+  {
+    "class_code": "4711",
+    "class_name": "Non-specialized retail sale with food, beverages or tobacco predominating",
+    "group_code": "471"
+  },
+  {
+    "class_code": "4719",
+    "class_name": "Other non-specialized retail sale",
+    "group_code": "471"
+  },
+  {
+    "class_code": "4721",
+    "class_name": "Retail sale of food",
+    "group_code": "472"
+  },
+  {
+    "class_code": "4722",
+    "class_name": "Retail sale of beverages",
+    "group_code": "472"
+  },
+  {
+    "class_code": "4723",
+    "class_name": "Retail sale of tobacco products",
+    "group_code": "472"
+  },
+  {
+    "class_code": "4740",
+    "class_name": "Retail sale of information and communication equipment",
+    "group_code": "474"
+  },
+  {
+    "class_code": "4751",
+    "class_name": "Retail sale of textiles",
+    "group_code": "475"
+  },
+  {
+    "class_code": "4752",
+    "class_name": "Retail sale of hardware, building materials, paints and glass",
+    "group_code": "475"
+  },
+  {
+    "class_code": "4753",
+    "class_name": "Retail sale of carpets, rugs, wall and floor coverings",
+    "group_code": "475"
+  },
+  {
+    "class_code": "4759",
+    "class_name": "Retail sale of electrical household appliances, furniture, lighting equipment and other household articles",
+    "group_code": "475"
+  },
+  {
+    "class_code": "4761",
+    "class_name": "Retail sale of books, newspapers, stationery and office supplies",
+    "group_code": "476"
+  },
+  {
+    "class_code": "4762",
+    "class_name": "Retail sale of sporting equipment",
+    "group_code": "476"
+  },
+  {
+    "class_code": "4763",
+    "class_name": "Retail sale of games and toys",
+    "group_code": "476"
+  },
+  {
+    "class_code": "4769",
+    "class_name": "Retail sale of cultural and recreational goods n",
+    "group_code": "476"
+  },
+  {
+    "class_code": "4771",
+    "class_name": "Retail sale of clothing, footwear and leather articles",
+    "group_code": "477"
+  },
+  {
+    "class_code": "4772",
+    "class_name": "Retail sale of pharmaceutical and medical goods, cosmetic and toilet articles",
+    "group_code": "477"
+  },
+  {
+    "class_code": "4774",
+    "class_name": "Retail sale of second-hand goods",
+    "group_code": "477"
+  },
+  {
+    "class_code": "4781",
+    "class_name": "Retail sale of motor vehicles",
+    "group_code": "478"
+  },
+  {
+    "class_code": "4782",
+    "class_name": "Retail sale of motor vehicle parts and accessories",
+    "group_code": "478"
+  },
+  {
+    "class_code": "4783",
+    "class_name": "Retail sale of motorcycles, motorcycle parts and accessories",
+    "group_code": "478"
+  },
+  {
+    "class_code": "4911",
+    "class_name": "Passenger rail transport, interurban",
+    "group_code": "491"
+  },
+  {
+    "class_code": "4912",
+    "class_name": "Freight rail transport",
+    "group_code": "491"
+  },
+  {
+    "class_code": "4921",
+    "class_name": "Urban and suburban passenger land transport",
+    "group_code": "492"
+  },
+  {
+    "class_code": "4922",
+    "class_name": "Other passenger land transport",
+    "group_code": "492"
+  },
+  {
+    "class_code": "4923",
+    "class_name": "Freight transport by road",
+    "group_code": "492"
+  },
+  {
+    "class_code": "4930",
+    "class_name": "Transport via pipeline",
+    "group_code": "493"
+  },
+  {
+    "class_code": "5011",
+    "class_name": "Sea and coastal passenger water transport",
+    "group_code": "501"
+  },
+  {
+    "class_code": "5012",
+    "class_name": "Sea and coastal freight water transport",
+    "group_code": "501"
+  },
+  {
+    "class_code": "5021",
+    "class_name": "Inland passenger water transport",
+    "group_code": "502"
+  },
+  {
+    "class_code": "5022",
+    "class_name": "Inland freight water transport",
+    "group_code": "502"
+  },
+  {
+    "class_code": "5110",
+    "class_name": "Passenger air transport",
+    "group_code": "511"
+  },
+  {
+    "class_code": "5120",
+    "class_name": "Freight air transport",
+    "group_code": "512"
+  },
+  {
+    "class_code": "5210",
+    "class_name": "Warehousing and storage",
+    "group_code": "521"
+  },
+  {
+    "class_code": "5221",
+    "class_name": "Service activities incidental to land transportation",
+    "group_code": "522"
+  },
+  {
+    "class_code": "5222",
+    "class_name": "Service activities incidental to water transportation",
+    "group_code": "522"
+  },
+  {
+    "class_code": "5223",
+    "class_name": "Service activities incidental to air transportation",
+    "group_code": "522"
+  },
+  {
+    "class_code": "5224",
+    "class_name": "Cargo handling",
+    "group_code": "522"
+  },
+  {
+    "class_code": "5229",
+    "class_name": "Other support activities for transportation",
+    "group_code": "522"
+  },
+  {
+    "class_code": "5231",
+    "class_name": "Intermediation service activities for freight transportation",
+    "group_code": "523"
+  },
+  {
+    "class_code": "5232",
+    "class_name": "Intermediation service activities for passenger transportation",
+    "group_code": "523"
+  },
+  {
+    "class_code": "5310",
+    "class_name": "Postal activities",
+    "group_code": "531"
+  },
+  {
+    "class_code": "5320",
+    "class_name": "Courier activities",
+    "group_code": "532"
+  },
+  {
+    "class_code": "5330",
+    "class_name": "Intermediation service activities for postal and courier activities",
+    "group_code": "533"
+  },
+  {
+    "class_code": "5510",
+    "class_name": "Hotels and similar accommodation activities",
+    "group_code": "551"
+  },
+  {
+    "class_code": "5520",
+    "class_name": "Other short-term accommodation activities",
+    "group_code": "552"
+  },
+  {
+    "class_code": "5530",
+    "class_name": "Camping grounds, recreational vehicle parks and trailer parks",
+    "group_code": "553"
+  },
+  {
+    "class_code": "5540",
+    "class_name": "Intermediation service activities for accommodation",
+    "group_code": "554"
+  },
+  {
+    "class_code": "5590",
+    "class_name": "Other accommodation n",
+    "group_code": "559"
+  },
+  {
+    "class_code": "5610",
+    "class_name": "Restaurants and mobile food service activities",
+    "group_code": "561"
+  },
+  {
+    "class_code": "5621",
+    "class_name": "Event catering activities",
+    "group_code": "562"
+  },
+  {
+    "class_code": "5629",
+    "class_name": "Other food service activities",
+    "group_code": "562"
+  },
+  {
+    "class_code": "5630",
+    "class_name": "Beverage serving activities",
+    "group_code": "563"
+  },
+  {
+    "class_code": "5640",
+    "class_name": "Intermediation service activities for food and beverage services activities",
+    "group_code": "564"
+  },
+  {
+    "class_code": "5811",
+    "class_name": "Publishing of books",
+    "group_code": "581"
+  },
+  {
+    "class_code": "5812",
+    "class_name": "Publishing of newspapers",
+    "group_code": "581"
+  },
+  {
+    "class_code": "5813",
+    "class_name": "Publishing of journals and periodicals",
+    "group_code": "581"
+  },
+  {
+    "class_code": "5819",
+    "class_name": "Other publishing activities",
+    "group_code": "581"
+  },
+  {
+    "class_code": "5821",
+    "class_name": "Publishing of video games",
+    "group_code": "582"
+  },
+  {
+    "class_code": "5829",
+    "class_name": "Other software publishing",
+    "group_code": "582"
+  },
+  {
+    "class_code": "5911",
+    "class_name": "Motion picture, video and television programme production activities",
+    "group_code": "591"
+  },
+  {
+    "class_code": "5912",
+    "class_name": "Motion picture, video and television programme post-production activities",
+    "group_code": "591"
+  },
+  {
+    "class_code": "5913",
+    "class_name": "Motion picture, video and television programme distribution activities",
+    "group_code": "591"
+  },
+  {
+    "class_code": "5914",
+    "class_name": "Motion picture projection activities",
+    "group_code": "591"
+  },
+  {
+    "class_code": "6010",
+    "class_name": "Radio broadcasting and audio distribution activities",
+    "group_code": "601"
+  },
+  {
+    "class_code": "6020",
+    "class_name": "Television programming, broadcasting and video distribution activities",
+    "group_code": "602"
+  },
+  {
+    "class_code": "6031",
+    "class_name": "News agency activities",
+    "group_code": "603"
+  },
+  {
+    "class_code": "6039",
+    "class_name": "Social network sites and other content distribution activities",
+    "group_code": "603"
+  },
+  {
+    "class_code": "6110",
+    "class_name": "Wired, wireless, and satellite telecommunication activities",
+    "group_code": "611"
+  },
+  {
+    "class_code": "6120",
+    "class_name": "Telecommunication reselling activities and intermediation service activities for telecommunication",
+    "group_code": "612"
+  },
+  {
+    "class_code": "6190",
+    "class_name": "Other telecommunication activities",
+    "group_code": "619"
+  },
+  {
+    "class_code": "6211",
+    "class_name": "Development of video games, video game software, and video game software tools",
+    "group_code": "621"
+  },
+  {
+    "class_code": "6219",
+    "class_name": "Other computer programming activities",
+    "group_code": "621"
+  },
+  {
+    "class_code": "6220",
+    "class_name": "Computer consultancy and computer facilities management activities",
+    "group_code": "622"
+  },
+  {
+    "class_code": "6290",
+    "class_name": "Other information technology and computer service activities",
+    "group_code": "629"
+  },
+  {
+    "class_code": "6310",
+    "class_name": "Computing infrastructure, data processing, hosting and related activities",
+    "group_code": "631"
+  },
+  {
+    "class_code": "6390",
+    "class_name": "Web search portals activities and other information service activities",
+    "group_code": "639"
+  },
+  {
+    "class_code": "6411",
+    "class_name": "Central banking",
+    "group_code": "641"
+  },
+  {
+    "class_code": "6419",
+    "class_name": "Other monetary intermediation",
+    "group_code": "641"
+  },
+  {
+    "class_code": "6421",
+    "class_name": "Activities of holding companies",
+    "group_code": "642"
+  },
+  {
+    "class_code": "6422",
+    "class_name": "Activities of financing conduits",
+    "group_code": "642"
+  },
+  {
+    "class_code": "6431",
+    "class_name": "Activities of money market funds",
+    "group_code": "643"
+  },
+  {
+    "class_code": "6432",
+    "class_name": "Activities of non- money market funds",
+    "group_code": "643"
+  },
+  {
+    "class_code": "6433",
+    "class_name": "Activities of trust, estate and agency accounts",
+    "group_code": "643"
+  },
+  {
+    "class_code": "6491",
+    "class_name": "Financial Leasing",
+    "group_code": "649"
+  },
+  {
+    "class_code": "6492",
+    "class_name": "International trade financing activities",
+    "group_code": "649"
+  },
+  {
+    "class_code": "6493",
+    "class_name": "Factoring Activities",
+    "group_code": "649"
+  },
+  {
+    "class_code": "6494",
+    "class_name": "Securitisation",
+    "group_code": "649"
+  },
+  {
+    "class_code": "6495",
+    "class_name": "Other credit granting activities",
+    "group_code": "649"
+  },
+  {
+    "class_code": "6499",
+    "class_name": "Other financial service activities n",
+    "group_code": "649"
+  },
+  {
+    "class_code": "6511",
+    "class_name": "Life insurance",
+    "group_code": "651"
+  },
+  {
+    "class_code": "6512",
+    "class_name": "Non-life insurance",
+    "group_code": "651"
+  },
+  {
+    "class_code": "6520",
+    "class_name": "Reinsurance",
+    "group_code": "652"
+  },
+  {
+    "class_code": "6530",
+    "class_name": "Pension funding",
+    "group_code": "653"
+  },
+  {
+    "class_code": "6611",
+    "class_name": "Administration of financial markets",
+    "group_code": "661"
+  },
+  {
+    "class_code": "6612",
+    "class_name": "Security and commodity contracts brokerage",
+    "group_code": "661"
+  },
+  {
+    "class_code": "6619",
+    "class_name": "Other activities auxiliary to financial service activities, except insurance and pension funding",
+    "group_code": "661"
+  },
+  {
+    "class_code": "6621",
+    "class_name": "Risk and damage evaluation",
+    "group_code": "662"
+  },
+  {
+    "class_code": "6622",
+    "class_name": "Activities of insurance agents and brokers",
+    "group_code": "662"
+  },
+  {
+    "class_code": "6629",
+    "class_name": "Other activities auxiliary to insurance and pension funding",
+    "group_code": "662"
+  },
+  {
+    "class_code": "6630",
+    "class_name": "Fund management activities",
+    "group_code": "663"
+  },
+  {
+    "class_code": "6810",
+    "class_name": "Real estate activities with own or leased property",
+    "group_code": "681"
+  },
+  {
+    "class_code": "6821",
+    "class_name": "Intermediation service activities for real estate",
+    "group_code": "682"
+  },
+  {
+    "class_code": "6829",
+    "class_name": "Other real estate activities on a fee or contract basis",
+    "group_code": "682"
+  },
+  {
+    "class_code": "6910",
+    "class_name": "Legal activities",
+    "group_code": "691"
+  },
+  {
+    "class_code": "6920",
+    "class_name": "Accounting, bookkeeping and auditing activities",
+    "group_code": "692"
+  },
+  {
+    "class_code": "7010",
+    "class_name": "Activities of head offices",
+    "group_code": "701"
+  },
+  {
+    "class_code": "7020",
+    "class_name": "Business and other management consultancy activities",
+    "group_code": "702"
+  },
+  {
+    "class_code": "7110",
+    "class_name": "Architectural and engineering, and related technical consultancy activities",
+    "group_code": "711"
+  },
+  {
+    "class_code": "7120",
+    "class_name": "Technical testing and analysis",
+    "group_code": "712"
+  },
+  {
+    "class_code": "7210",
+    "class_name": "Research and experimental development on natural sciences and engineering",
+    "group_code": "721"
+  },
+  {
+    "class_code": "7220",
+    "class_name": "Research and experimental development on social sciences and humanities",
+    "group_code": "722"
+  },
+  {
+    "class_code": "7310",
+    "class_name": "Advertising activities",
+    "group_code": "731"
+  },
+  {
+    "class_code": "7320",
+    "class_name": "Market research and public opinion polling activities",
+    "group_code": "732"
+  },
+  {
+    "class_code": "7330",
+    "class_name": "Public relations activities",
+    "group_code": "733"
+  },
+  {
+    "class_code": "7410",
+    "class_name": "Specialized design activities",
+    "group_code": "741"
+  },
+  {
+    "class_code": "7420",
+    "class_name": "Photographic activities",
+    "group_code": "742"
+  },
+  {
+    "class_code": "7430",
+    "class_name": "Translation and interpretation activities",
+    "group_code": "743"
+  },
+  {
+    "class_code": "7491",
+    "class_name": "Patent brokering and marketing service activities",
+    "group_code": "749"
+  },
+  {
+    "class_code": "7499",
+    "class_name": "All other professional, scientific and technical activities n",
+    "group_code": "749"
+  },
+  {
+    "class_code": "7500",
+    "class_name": "Veterinary activities",
+    "group_code": "750"
+  },
+  {
+    "class_code": "7710",
+    "class_name": "Rental and leasing of motor vehicles",
+    "group_code": "771"
+  },
+  {
+    "class_code": "7721",
+    "class_name": "Rental and leasing of recreational and sports goods",
+    "group_code": "772"
+  },
+  {
+    "class_code": "7729",
+    "class_name": "Rental and leasing of other personal and household goods",
+    "group_code": "772"
+  },
+  {
+    "class_code": "7730",
+    "class_name": "Rental and leasing of other machinery, equipment and tangible goods",
+    "group_code": "773"
+  },
+  {
+    "class_code": "7740",
+    "class_name": "Leasing of intellectual property and similar products, except copyrighted works",
+    "group_code": "774"
+  },
+  {
+    "class_code": "7751",
+    "class_name": "Intermediation service activities for rental and leasing of cars, motorhomes and trailers",
+    "group_code": "775"
+  },
+  {
+    "class_code": "7752",
+    "class_name": "Intermediation service activities for rental and leasing of other tangible goods and non-financial intangible assets",
+    "group_code": "775"
+  },
+  {
+    "class_code": "7810",
+    "class_name": "Activities of employment placement agencies",
+    "group_code": "781"
+  },
+  {
+    "class_code": "7820",
+    "class_name": "Temporary employment agency activities and other human resource provisions",
+    "group_code": "782"
+  },
+  {
+    "class_code": "7911",
+    "class_name": "Travel agency activities",
+    "group_code": "791"
+  },
+  {
+    "class_code": "7912",
+    "class_name": "Tour operator activities",
+    "group_code": "791"
+  },
+  {
+    "class_code": "7990",
+    "class_name": "Other travel related activities",
+    "group_code": "799"
+  },
+  {
+    "class_code": "8011",
+    "class_name": "Investigation and private security activities",
+    "group_code": "801"
+  },
+  {
+    "class_code": "8019",
+    "class_name": "Security activities n",
+    "group_code": "801"
+  },
+  {
+    "class_code": "8110",
+    "class_name": "Combined facilities support activities",
+    "group_code": "811"
+  },
+  {
+    "class_code": "8121",
+    "class_name": "General cleaning of buildings",
+    "group_code": "812"
+  },
+  {
+    "class_code": "8129",
+    "class_name": "Other Cleaning activities",
+    "group_code": "812"
+  },
+  {
+    "class_code": "8130",
+    "class_name": "Landscape service activities",
+    "group_code": "813"
+  },
+  {
+    "class_code": "8210",
+    "class_name": "Office administrative and support activities",
+    "group_code": "821"
+  },
+  {
+    "class_code": "8220",
+    "class_name": "Activities of call centres",
+    "group_code": "822"
+  },
+  {
+    "class_code": "8230",
+    "class_name": "Organization of conventions and trade shows",
+    "group_code": "823"
+  },
+  {
+    "class_code": "8240",
+    "class_name": "Intermediation service activities for business support activities n",
+    "group_code": "824"
+  },
+  {
+    "class_code": "8291",
+    "class_name": "Activities of collection agencies and credit bureaus",
+    "group_code": "829"
+  },
+  {
+    "class_code": "8292",
+    "class_name": "Packaging Activities",
+    "group_code": "829"
+  },
+  {
+    "class_code": "8299",
+    "class_name": "Other business support activities n",
+    "group_code": "829"
+  },
+  {
+    "class_code": "8411",
+    "class_name": "General public administration activities",
+    "group_code": "841"
+  },
+  {
+    "class_code": "8412",
+    "class_name": "Regulation of the activities of providing health care, education, cultural services and other social services, excluding social security and environment",
+    "group_code": "841"
+  },
+  {
+    "class_code": "8413",
+    "class_name": "Regulation of the activities of providing environmental services",
+    "group_code": "841"
+  },
+  {
+    "class_code": "8414",
+    "class_name": "Regulation of and contribution to more efficient operation of businesses",
+    "group_code": "841"
+  },
+  {
+    "class_code": "8421",
+    "class_name": "Foreign affairs",
+    "group_code": "842"
+  },
+  {
+    "class_code": "8422",
+    "class_name": "Defence activities",
+    "group_code": "842"
+  },
+  {
+    "class_code": "8423",
+    "class_name": "Public order and safety activities",
+    "group_code": "842"
+  },
+  {
+    "class_code": "8430",
+    "class_name": "Compulsory social security activities",
+    "group_code": "843"
+  },
+  {
+    "class_code": "8510",
+    "class_name": "Pre-primary education",
+    "group_code": "851"
+  },
+  {
+    "class_code": "8520",
+    "class_name": "Primary Education",
+    "group_code": "852"
+  },
+  {
+    "class_code": "8531",
+    "class_name": "General Secondary Education",
+    "group_code": "853"
+  },
+  {
+    "class_code": "8532",
+    "class_name": "Vocational Secondary Education",
+    "group_code": "853"
+  },
+  {
+    "class_code": "8533",
+    "class_name": "Post-secondary non-tertiary education",
+    "group_code": "853"
+  },
+  {
+    "class_code": "8540",
+    "class_name": "Tertiary Education",
+    "group_code": "854"
+  },
+  {
+    "class_code": "8551",
+    "class_name": "Sports and Recreation Education",
+    "group_code": "855"
+  },
+  {
+    "class_code": "8552",
+    "class_name": "Cultural Education",
+    "group_code": "855"
+  },
+  {
+    "class_code": "8553",
+    "class_name": "Driving School Activities",
+    "group_code": "855"
+  },
+  {
+    "class_code": "8559",
+    "class_name": "Other education n",
+    "group_code": "855"
+  },
+  {
+    "class_code": "8561",
+    "class_name": "Intermediation service activities for courses and tutors",
+    "group_code": "856"
+  },
+  {
+    "class_code": "8569",
+    "class_name": "Other educational support activities",
+    "group_code": "856"
+  },
+  {
+    "class_code": "8610",
+    "class_name": "Hospital activities",
+    "group_code": "861"
+  },
+  {
+    "class_code": "8620",
+    "class_name": "Medical and dental practice activities",
+    "group_code": "862"
+  },
+  {
+    "class_code": "8691",
+    "class_name": "Intermediation service activities for medical, dental, and other human health services",
+    "group_code": "869"
+  },
+  {
+    "class_code": "8699",
+    "class_name": "Other human health activities n",
+    "group_code": "869"
+  },
+  {
+    "class_code": "8710",
+    "class_name": "Residential nursing care activities",
+    "group_code": "871"
+  },
+  {
+    "class_code": "8720",
+    "class_name": "Residential care activities for persons living with or having a diagnosis of a mental illness or substance abuse",
+    "group_code": "872"
+  },
+  {
+    "class_code": "8730",
+    "class_name": "Residential care activities for older persons or persons with physical disabilities",
+    "group_code": "873"
+  },
+  {
+    "class_code": "8791",
+    "class_name": "Intermediation service activities for residential care activities",
+    "group_code": "879"
+  },
+  {
+    "class_code": "8799",
+    "class_name": "Other residential care activities n",
+    "group_code": "879"
+  },
+  {
+    "class_code": "8810",
+    "class_name": "Social work activities without accommodation for older persons or persons with disabilities",
+    "group_code": "881"
+  },
+  {
+    "class_code": "8890",
+    "class_name": "Other social work activities without accommodation",
+    "group_code": "889"
+  },
+  {
+    "class_code": "9011",
+    "class_name": "Literary creation and musical composition activities",
+    "group_code": "901"
+  },
+  {
+    "class_code": "9012",
+    "class_name": "Visual arts creation activities",
+    "group_code": "901"
+  },
+  {
+    "class_code": "9013",
+    "class_name": "Other arts creation activities",
+    "group_code": "901"
+  },
+  {
+    "class_code": "9020",
+    "class_name": "Activities of performing arts",
+    "group_code": "902"
+  },
+  {
+    "class_code": "9031",
+    "class_name": "Operation of arts facilities and sites",
+    "group_code": "903"
+  },
+  {
+    "class_code": "9039",
+    "class_name": "Other support activities to arts creation and performing arts",
+    "group_code": "903"
+  },
+  {
+    "class_code": "9111",
+    "class_name": "Library activities",
+    "group_code": "911"
+  },
+  {
+    "class_code": "9112",
+    "class_name": "Archive activities",
+    "group_code": "911"
+  },
+  {
+    "class_code": "9121",
+    "class_name": "Museum and collection activities",
+    "group_code": "912"
+  },
+  {
+    "class_code": "9122",
+    "class_name": "Historical site and monument activities",
+    "group_code": "912"
+  },
+  {
+    "class_code": "9130",
+    "class_name": "Conservation, restoration and other support activities for cultural heritage",
+    "group_code": "913"
+  },
+  {
+    "class_code": "9141",
+    "class_name": "Botanical and zoological garden activities",
+    "group_code": "914"
+  },
+  {
+    "class_code": "9200",
+    "class_name": "Gambling and betting activities",
+    "group_code": "920"
+  },
+  {
+    "class_code": "9311",
+    "class_name": "Operation of sports facilities",
+    "group_code": "931"
+  },
+  {
+    "class_code": "9312",
+    "class_name": "Activities of sports clubs",
+    "group_code": "931"
+  },
+  {
+    "class_code": "9319",
+    "class_name": "Other sports activities",
+    "group_code": "931"
+  },
+  {
+    "class_code": "9321",
+    "class_name": "Activities of amusement parks and theme parks",
+    "group_code": "932"
+  },
+  {
+    "class_code": "9329",
+    "class_name": "Other amusement and recreation activities",
+    "group_code": "932"
+  },
+  {
+    "class_code": "9411",
+    "class_name": "Activities of business and employers membership organizations",
+    "group_code": "941"
+  },
+  {
+    "class_code": "9412",
+    "class_name": "Activities of professional membership organisations",
+    "group_code": "941"
+  },
+  {
+    "class_code": "9420",
+    "class_name": "Activities of trade unions",
+    "group_code": "942"
+  },
+  {
+    "class_code": "9491",
+    "class_name": "Activities of religious organizations",
+    "group_code": "949"
+  },
+  {
+    "class_code": "9492",
+    "class_name": "Activities of political organizations",
+    "group_code": "949"
+  },
+  {
+    "class_code": "9499",
+    "class_name": "Activities of other membership organizations n",
+    "group_code": "949"
+  },
+  {
+    "class_code": "9510",
+    "class_name": "Repair and maintenance of computers and communication equipment",
+    "group_code": "951"
+  },
+  {
+    "class_code": "9521",
+    "class_name": "Repair and maintenance of consumer electronics",
+    "group_code": "952"
+  },
+  {
+    "class_code": "9523",
+    "class_name": "Repair and maintenance of footwear and leather goods",
+    "group_code": "952"
+  },
+  {
+    "class_code": "9524",
+    "class_name": "Repair and maintenance of furniture and home furnishings",
+    "group_code": "952"
+  },
+  {
+    "class_code": "9531",
+    "class_name": "Repair and maintenance of motor vehicles",
+    "group_code": "953"
+  },
+  {
+    "class_code": "9540",
+    "class_name": "Intermediation service activities for repair and maintenance of computers, personal and household goods, and motor vehicles and motorcycles",
+    "group_code": "954"
+  },
+  {
+    "class_code": "9610",
+    "class_name": "Washing and cleaning of textile and fur products",
+    "group_code": "961"
+  },
+  {
+    "class_code": "9621",
+    "class_name": "Hairdressing and barber activities",
+    "group_code": "962"
+  },
+  {
+    "class_code": "9622",
+    "class_name": "Beauty care and other beauty treatment activities",
+    "group_code": "962"
+  },
+  {
+    "class_code": "9623",
+    "class_name": "Day spa, sauna and steam bath activities",
+    "group_code": "962"
+  },
+  {
+    "class_code": "9630",
+    "class_name": "Funeral and related activities",
+    "group_code": "963"
+  },
+  {
+    "class_code": "9640",
+    "class_name": "Intermediation service activities for personal services",
+    "group_code": "964"
+  },
+  {
+    "class_code": "9690",
+    "class_name": "Other personal service activities n",
+    "group_code": "969"
+  },
+  {
+    "class_code": "9700",
+    "class_name": "Activities of households as employers of domestic personnel",
+    "group_code": "970"
+  },
+  {
+    "class_code": "9810",
+    "class_name": "Undifferentiated goods-producing activities of private households for own use",
+    "group_code": "981"
+  },
+  {
+    "class_code": "9820",
+    "class_name": "Undifferentiated service-producing activities of private households for own use",
+    "group_code": "982"
+  },
+  {
+    "class_code": "9900",
+    "class_name": "Activities of extraterritorial organizations and bodies",
+    "group_code": "990"
+  }
+]

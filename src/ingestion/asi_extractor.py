@@ -594,7 +594,7 @@ class ASIExtractor:
         for k, v in cls.CENSUS_STATE_BASELINE.items():
             if k.lower() in clean_name.lower() or clean_name.lower() in k.lower():
                 return v
-        return cls.CENSUS_STATE_BASELINE["Gujarat"]
+        return {}
 
     @classmethod
     def get_sector_multiplier(cls, nic_code: str) -> float:

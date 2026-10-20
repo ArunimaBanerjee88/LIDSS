@@ -1,0 +1,1138 @@
+version: NIC-2025-Official
+provenance: Ministry of Statistics and Programme Implementation (MoSPI) Gazette
+sections:
+- code: A
+  name: Agriculture, forestry and fishing
+  divisions:
+  - '01'
+  - '02'
+  - '03'
+- code: B
+  name: Mining and quarrying
+  divisions:
+  - '05'
+  - '06'
+  - '07'
+  - 08
+  - 09
+- code: C
+  name: Manufacturing
+  divisions:
+  - '10'
+  - '11'
+  - '12'
+  - '13'
+  - '14'
+  - '15'
+  - '16'
+  - '17'
+  - '18'
+  - '19'
+  - '20'
+  - '21'
+  - '22'
+  - '23'
+  - '24'
+  - '25'
+  - '26'
+  - '27'
+  - '28'
+  - '29'
+  - '30'
+  - '31'
+  - '32'
+  - '33'
+- code: D
+  name: Electricity, gas, steam and air conditioning supply
+  divisions:
+  - '35'
+- code: E
+  name: Water supply; sewerage, waste management and remediation activities
+  divisions:
+  - '36'
+  - '37'
+  - '38'
+  - '39'
+- code: F
+  name: Construction
+  divisions:
+  - '41'
+  - '42'
+  - '43'
+- code: G
+  name: Wholesale and retail trade
+  divisions:
+  - '46'
+  - '47'
+- code: H
+  name: Transportation and storage
+  divisions:
+  - '49'
+  - '50'
+  - '51'
+  - '52'
+  - '53'
+- code: I
+  name: Accommodation and Food service activities
+  divisions:
+  - '55'
+  - '56'
+- code: J
+  name: Publishing, broadcasting, content production and distribution activities
+  divisions:
+  - '58'
+  - '59'
+  - '60'
+- code: K
+  name: Telecommunications, computer programming, consultancy, computing infrastructure
+  divisions:
+  - '61'
+  - '62'
+  - '63'
+- code: L
+  name: Financial and insurance activities
+  divisions:
+  - '64'
+  - '65'
+  - '66'
+- code: M
+  name: Real estate activities
+  divisions:
+  - '68'
+- code: N
+  name: Professional, scientific and technical activities
+  divisions:
+  - '69'
+  - '70'
+  - '71'
+  - '72'
+  - '73'
+  - '74'
+  - '75'
+- code: O
+  name: Administrative and support service activities
+  divisions:
+  - '77'
+  - '78'
+  - '79'
+  - '80'
+  - '81'
+  - '82'
+- code: P
+  name: Public administration and defence; compulsory social security
+  divisions:
+  - '84'
+- code: Q
+  name: Education
+  divisions:
+  - '85'
+- code: R
+  name: Human health and social work activities
+  divisions:
+  - '86'
+  - '87'
+  - '88'
+- code: S
+  name: Arts, sports and recreation
+  divisions:
+  - '90'
+  - '91'
+  - '92'
+  - '93'
+- code: T
+  name: Other service activities; repair and maintenance of computers & vehicles
+  divisions:
+  - '94'
+  - '95'
+  - '96'
+- code: U
+  name: Activities of households as employers
+  divisions:
+  - '97'
+  - '98'
+- code: V
+  name: Activities of extraterritorial organizations and bodies
+  divisions:
+  - '99'
+divisions:
+- code: '01'
+  name: Crop and animal production, hunting and related service activities
+  section: A
+  sector_family: agriculture
+  groups:
+  - code: '011'
+    name: Growing of non-perennial crops
+  - code: '012'
+    name: Growing of perennial crops
+  - code: '013'
+    name: Plant propagation
+  - code: '014'
+    name: Animal production
+  - code: '015'
+    name: Mixed farming
+  - code: '016'
+    name: Support activities to agriculture and post-harvest crop activities
+  - code: '017'
+    name: Hunting, trapping and related service activities
+- code: '02'
+  name: Forestry and logging
+  section: A
+  sector_family: agriculture
+  groups:
+  - code: '021'
+    name: Silviculture and other forestry activities
+  - code: '022'
+    name: Logging
+  - code: '023'
+    name: Gathering of non-wood forest products
+  - code: '024'
+    name: Support services to forestry
+- code: '03'
+  name: Fishing and aquaculture
+  section: A
+  sector_family: agriculture
+  groups:
+  - code: '031'
+    name: Fishing
+  - code: '032'
+    name: Aquaculture
+  - code: '033'
+    name: Support activities for fishing and aquaculture
+- code: '05'
+  name: Mining of coal and lignite
+  section: B
+  sector_family: mining
+  groups:
+  - code: '051'
+    name: Mining of hard coal
+  - code: '052'
+    name: Mining of lignite
+- code: '06'
+  name: Extraction of crude petroleum and natural gas
+  section: B
+  sector_family: mining
+  groups:
+  - code: '061'
+    name: Extraction of crude petroleum
+  - code: '062'
+    name: Extraction of natural gas
+- code: '07'
+  name: Mining of metal ores
+  section: B
+  sector_family: mining
+  groups:
+  - code: '071'
+    name: Mining of iron ores
+  - code: '072'
+    name: Mining of non-ferrous metal ores
+- code: 08
+  name: Other mining and quarrying
+  section: B
+  sector_family: mining
+  groups:
+  - code: 081
+    name: Quarrying of stone, sand and clay
+  - code: 089
+    name: Mining and quarrying n.e.c.
+- code: 09
+  name: Mining support service activities
+  section: B
+  sector_family: mining
+  groups:
+  - code: 091
+    name: Support activities for petroleum and natural gas extraction
+  - code: 099
+    name: Support activities for other mining and quarrying
+- code: '10'
+  name: Manufacture of food products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '101'
+    name: Processing and preserving of meat
+  - code: '102'
+    name: Processing and preserving of fish, crustaceans and molluscs
+  - code: '103'
+    name: Processing and preserving of fruit and vegetables
+  - code: '104'
+    name: Manufacture of vegetable and animal oils and fats
+  - code: '105'
+    name: Manufacture of dairy products
+  - code: '106'
+    name: Manufacture of grain mill products, starches and starch products
+  - code: '107'
+    name: Manufacture of other food products
+  - code: '108'
+    name: Manufacture of prepared animal feed
+- code: '11'
+  name: Manufacture of beverages
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '110'
+    name: Manufacture of beverages
+- code: '12'
+  name: Manufacture of tobacco products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '120'
+    name: Manufacture of tobacco products
+- code: '13'
+  name: Manufacture of textiles
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '131'
+    name: Spinning, weaving and finishing of textiles
+  - code: '139'
+    name: Manufacture of other textiles
+- code: '14'
+  name: Manufacture of wearing apparel
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '141'
+    name: Manufacture of wearing apparel, except fur apparel
+  - code: '142'
+    name: Manufacture of articles of fur
+  - code: '143'
+    name: Manufacture of knitted and crocheted apparel
+- code: '15'
+  name: Manufacture of leather and related products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '151'
+    name: Tanning, dyeing, dressing of leather and fur; manufacture of luggage, handbags,
+      saddlery and harness
+  - code: '152'
+    name: Manufacture of footwear
+- code: '16'
+  name: Manufacture of wood and products of wood and cork, except furniture
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '161'
+    name: Sawmilling and planing of wood
+  - code: '162'
+    name: Manufacture of products of wood, cork, straw and plaiting materials
+- code: '17'
+  name: Manufacture of paper and paper products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '170'
+    name: Manufacture of paper and paper products
+- code: '18'
+  name: Printing and reproduction of recorded media
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '181'
+    name: Printing and service activities related to printing
+  - code: '182'
+    name: Reproduction of recorded media
+- code: '19'
+  name: Manufacture of coke and refined petroleum products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '191'
+    name: Manufacture of coke oven products
+  - code: '192'
+    name: Manufacture of refined petroleum products; manufacture of fossil fuel products
+- code: '20'
+  name: Manufacture of chemicals and chemical products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '201'
+    name: Manufacture of basic chemicals, fertilizers and nitrogen compounds, plastics
+      and synthetic rubber in primary forms
+  - code: '202'
+    name: Manufacture of other chemical products
+  - code: '203'
+    name: Manufacture of man-made fibres
+- code: '21'
+  name: Manufacture of pharmaceuticals, medicinal chemical and botanical products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '210'
+    name: Manufacture of pharmaceuticals, medicinal chemical and botanical products
+      18
+- code: '22'
+  name: Manufacture of rubber and plastics products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '221'
+    name: Manufacture of rubber products
+  - code: '222'
+    name: Manufacture of plastic products
+- code: '23'
+  name: Manufacture of other non-metallic mineral products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '231'
+    name: Manufacture of glass and glass products
+  - code: '239'
+    name: Manufacture of non-metallic mineral products n.e.c.
+- code: '24'
+  name: Manufacture of basic metals
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '241'
+    name: Manufacture of basic iron and steel
+  - code: '242'
+    name: Manufacture of basic precious and other non-ferrous metals
+  - code: '243'
+    name: Casting of metals
+- code: '25'
+  name: Manufacture of fabricated metal products, except machinery and equipment
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '251'
+    name: Manufacture of structural metal products, tanks, reservoirs and steam generators
+  - code: '252'
+    name: Manufacture of weapons and ammunition
+  - code: '259'
+    name: Manufacture of other fabricated metal products; metalworking service activities
+- code: '26'
+  name: Manufacture of computer, electronic and optical products
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '261'
+    name: Manufacture of electronic components and boards
+  - code: '262'
+    name: Manufacture of computers and peripheral equipment
+  - code: '263'
+    name: Manufacture of communication equipment
+  - code: '264'
+    name: Manufacture of consumer electronics
+  - code: '265'
+    name: Manufacture of measuring, testing, navigating and control equipment; watches
+      and clocks
+  - code: '266'
+    name: Manufacture of irradiation, electromedical and electrotherapeutic equipment
+  - code: '267'
+    name: Manufacture of optical instruments and photographic equipment
+  - code: '268'
+    name: Manufacture of magnetic and optical media
+- code: '27'
+  name: Manufacture of electrical equipment
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '271'
+    name: Manufacture of electric motors, generators, transformers and electricity
+      distribution and control apparatus 19
+  - code: '272'
+    name: Manufacture of batteries and accumulators
+  - code: '273'
+    name: Manufacture of wiring and wiring devices
+  - code: '274'
+    name: Manufacture of lighting equipment
+  - code: '275'
+    name: Manufacture of domestic appliances
+  - code: '279'
+    name: Manufacture of other electrical equipment
+- code: '28'
+  name: Manufacture of machinery and equipment n.e.c.
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '281'
+    name: Manufacture of general-purpose machinery
+  - code: '282'
+    name: Manufacture of special-purpose machinery
+- code: '29'
+  name: Manufacture of motor vehicles, trailers and semi-trailers
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '291'
+    name: Manufacture of motor vehicles
+  - code: '292'
+    name: Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers
+      and semi-trailers
+  - code: '293'
+    name: Manufacture of parts and accessories for motor vehicles
+- code: '30'
+  name: Manufacture of other transport equipment
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '301'
+    name: Building of ships and boats
+  - code: '302'
+    name: Manufacture of railway locomotives and rolling stock
+  - code: '303'
+    name: Manufacture of air and spacecraft and related machinery
+  - code: '304'
+    name: Manufacture of military fighting vehicles
+  - code: '309'
+    name: Manufacture of transport equipment n.e.c.
+- code: '31'
+  name: Manufacture of furniture
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '310'
+    name: Manufacture of furniture
+- code: '32'
+  name: Other manufacturing
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '321'
+    name: Manufacture of jewellery, bijouterie and related articles
+  - code: '322'
+    name: Manufacture of musical instruments
+  - code: '323'
+    name: Manufacture of sports goods
+  - code: '324'
+    name: Manufacture of games and toys
+  - code: '325'
+    name: Manufacture of medical and dental instruments and supplies
+  - code: '329'
+    name: Other manufacturing n.e.c. 20
+- code: '33'
+  name: Repair and installation of machinery and equipment
+  section: C
+  sector_family: manufacturing
+  groups:
+  - code: '331'
+    name: Repair and maintenance of fabricated metal products, machinery and equipment
+  - code: '332'
+    name: Installation of industrial machinery and equipment
+- code: '35'
+  name: Electricity, gas, steam and air conditioning supply
+  section: D
+  sector_family: energy
+  groups:
+  - code: '351'
+    name: Electric power generation, transmission and distribution activities
+  - code: '352'
+    name: Manufacture of gas; distribution of gaseous fuels through mains
+  - code: '353'
+    name: Steam and air conditioning supply
+  - code: '354'
+    name: Activities of brokers and agents for electric power and natural gas
+- code: '36'
+  name: Water collection, treatment and supply
+  section: E
+  sector_family: utilities
+  groups:
+  - code: '360'
+    name: Water collection, treatment and supply
+- code: '37'
+  name: Sewerage
+  section: E
+  sector_family: utilities
+  groups:
+  - code: '370'
+    name: Sewerage
+- code: '38'
+  name: Waste collection, treatment and disposal activities; materials recovery
+  section: E
+  sector_family: utilities
+  groups:
+  - code: '381'
+    name: Waste collection activities
+  - code: '382'
+    name: Waste treatment and disposal
+  - code: '383'
+    name: Materials and other waste recovery
+- code: '39'
+  name: Remediation activities and other waste management services
+  section: E
+  sector_family: utilities
+  groups:
+  - code: '390'
+    name: Remediation and other waste management service activities
+- code: '41'
+  name: Construction of buildings
+  section: F
+  sector_family: construction
+  groups:
+  - code: '410'
+    name: Construction of residential and non-residential buildings
+- code: '42'
+  name: Civil engineering
+  section: F
+  sector_family: construction
+  groups:
+  - code: '421'
+    name: Construction of roads and railways
+  - code: '422'
+    name: Construction of utility projects 21
+  - code: '429'
+    name: Construction of other civil engineering projects
+- code: '43'
+  name: Specialized construction activities
+  section: F
+  sector_family: construction
+  groups:
+  - code: '431'
+    name: Demolition and site preparation
+  - code: '432'
+    name: Electrical, plumbing and other construction installation activities
+  - code: '433'
+    name: Building completion and finishing
+  - code: '434'
+    name: Intermediation service activities for specialized construction services
+  - code: '439'
+    name: Other specialized construction activities
+- code: '45'
+  name: Wholesale and retail trade and repair of motor vehicles and motorcycles
+  section: G
+  sector_family: trade
+  groups:
+  - code: '450'
+    name: General activities of Wholesale and retail trade and repair of motor vehicles
+      and motorcycles
+- code: '46'
+  name: Wholesale trade, except of motor vehicles and motorcycles
+  section: G
+  sector_family: trade
+  groups:
+  - code: '461'
+    name: Wholesale on a fee or contract basis
+  - code: '462'
+    name: Wholesale of agricultural raw materials and live animals
+  - code: '463'
+    name: Wholesale of food, beverages and tobacco
+  - code: '464'
+    name: Wholesale of household goods
+  - code: '465'
+    name: Wholesale of machinery, equipment and supplies
+  - code: '466'
+    name: Wholesale of motor vehicles, motorcycles and related parts and accessories
+  - code: '467'
+    name: Other specialized wholesale
+  - code: '469'
+    name: Non-specialized wholesale trade
+- code: '47'
+  name: Retail trade, except of motor vehicles and motorcycles
+  section: G
+  sector_family: trade
+  groups:
+  - code: '471'
+    name: Non-specialized retail sale
+  - code: '472'
+    name: Retail sale of food, beverages and tobacco
+  - code: '473'
+    name: Retail sale of automotive fuel
+  - code: '474'
+    name: Retail sale of information and communication equipment
+  - code: '475'
+    name: Retail sale of other household equipment
+  - code: '476'
+    name: Retail sale of cultural and recreational goods
+  - code: '477'
+    name: Retail sale of other goods, except motor vehicles and motorcycles
+  - code: '478'
+    name: Retail sale of motor vehicles, motorcycles and related parts and accessories
+  - code: '479'
+    name: Intermediation service activities for retail sale
+- code: '49'
+  name: Land transport and transport via pipelines
+  section: H
+  sector_family: logistics
+  groups:
+  - code: '491'
+    name: Transport via railways
+  - code: '492'
+    name: Other land transport
+  - code: '493'
+    name: Transport via pipeline
+- code: '50'
+  name: Water transport
+  section: H
+  sector_family: logistics
+  groups:
+  - code: '501'
+    name: Sea and coastal water transport
+  - code: '502'
+    name: Inland water transport
+- code: '51'
+  name: Air transport
+  section: H
+  sector_family: logistics
+  groups:
+  - code: '511'
+    name: Passenger air transport
+  - code: '512'
+    name: Freight air transport
+- code: '52'
+  name: Warehousing and support activities for transportation
+  section: H
+  sector_family: logistics
+  groups:
+  - code: '521'
+    name: Warehousing and storage
+  - code: '522'
+    name: Support activities for transportation
+  - code: '523'
+    name: Intermediation service activities for transportation
+- code: '53'
+  name: Postal and courier activities
+  section: H
+  sector_family: logistics
+  groups:
+  - code: '531'
+    name: Postal activities
+  - code: '532'
+    name: Courier activities
+  - code: '533'
+    name: Intermediation service activities for postal and courier activities
+- code: '55'
+  name: Accommodation
+  section: I
+  sector_family: hospitality
+  groups:
+  - code: '551'
+    name: Hotels and similar accommodation activities
+  - code: '552'
+    name: Other short term accommodation activities
+  - code: '553'
+    name: Camping grounds, recreational vehicle parks and trailer parks
+  - code: '554'
+    name: Intermediation service activities for accommodation
+  - code: '559'
+    name: Other accommodation n.e.c.
+- code: '56'
+  name: Food and beverage service activities
+  section: I
+  sector_family: hospitality
+  groups:
+  - code: '561'
+    name: Restaurants and mobile food service activities
+  - code: '562'
+    name: Event catering and other food service activities
+  - code: '563'
+    name: Beverage serving activities 23
+  - code: '564'
+    name: Intermediation service activities for food and beverage services
+- code: '58'
+  name: Publishing activities
+  section: J
+  sector_family: media
+  groups:
+  - code: '581'
+    name: Publishing of books, newspapers, periodicals and other publishing
+  - code: '582'
+    name: Software publishing
+- code: '59'
+  name: Motion picture, video and television programme production, sound recording
+    and music publishing activities
+  section: J
+  sector_family: media
+  groups:
+  - code: '591'
+    name: Motion picture, video and television programme activities
+  - code: '592'
+    name: Sound recording and music publishing activities
+- code: '60'
+  name: Broadcasting and programming activities
+  section: J
+  sector_family: media
+  groups:
+  - code: '601'
+    name: Radio broadcasting and audio distribution activities
+  - code: '602'
+    name: Television programming, broadcasting and video distribution
+  - code: '603'
+    name: News agency and other content distribution activities
+- code: '61'
+  name: Telecommunications
+  section: K
+  sector_family: it
+  groups:
+  - code: '611'
+    name: Wired, wireless, and satellite telecommunication activities
+  - code: '612'
+    name: Telecommunication reselling activities and intermediation service activities
+      for telecommunication
+  - code: '619'
+    name: Other telecommunication activities
+- code: '62'
+  name: Computer programming, consultancy and related activities
+  section: K
+  sector_family: it
+  groups:
+  - code: '621'
+    name: Computer programming activities
+  - code: '622'
+    name: Computer consultancy and computer facilities management activities
+  - code: '629'
+    name: Other information technology and computer service activities
+- code: '63'
+  name: Information service activities
+  section: K
+  sector_family: it
+  groups:
+  - code: '631'
+    name: Computing infrastructure, data processing, hosting and related activities
+      24
+  - code: '639'
+    name: Web search portals activities and other information service activities
+- code: '64'
+  name: Financial service activities, except insurance and pension funding
+  section: L
+  sector_family: finance
+  groups:
+  - code: '641'
+    name: Monetary intermediation
+  - code: '642'
+    name: Activities of holding companies and financing conduits
+  - code: '643'
+    name: Activities of trusts, funds and similar financial entities
+  - code: '649'
+    name: Other financial service activities, except insurance and pension funding
+      activities
+- code: '65'
+  name: Insurance, reinsurance and pension funding, except compulsory social security
+  section: L
+  sector_family: finance
+  groups:
+  - code: '651'
+    name: Insurance
+  - code: '652'
+    name: Reinsurance
+  - code: '653'
+    name: Pension funding
+- code: '66'
+  name: Activities auxiliary to financial service and insurance activities
+  section: L
+  sector_family: finance
+  groups:
+  - code: '661'
+    name: Activities auxiliary to financial services, except insurance and pension
+      funding
+  - code: '662'
+    name: Activities auxiliary to insurance and pension funding
+  - code: '663'
+    name: Fund management activities
+- code: '68'
+  name: Real estate activities
+  section: M
+  sector_family: realestate
+  groups:
+  - code: '681'
+    name: Real estate activities with own or leased property
+  - code: '682'
+    name: Real estate activities on a fee or contract basis
+- code: '69'
+  name: Legal and accounting activities
+  section: N
+  sector_family: professional
+  groups:
+  - code: '691'
+    name: Legal activities
+  - code: '692'
+    name: Accounting, bookkeeping and auditing activities; tax consultancy
+- code: '70'
+  name: Activities of head offices; management consultancy activities
+  section: N
+  sector_family: professional
+  groups:
+  - code: '701'
+    name: Activities of head offices
+  - code: '702'
+    name: Business and other management consultancy activities 25
+- code: '71'
+  name: Architectural and engineering activities; technical testing and analysis
+  section: N
+  sector_family: professional
+  groups:
+  - code: '711'
+    name: Architectural and engineering, and related technical consultancy activities
+  - code: '712'
+    name: Technical testing and analysis
+- code: '72'
+  name: Scientific research and development
+  section: N
+  sector_family: professional
+  groups:
+  - code: '721'
+    name: Research and experimental development on natural sciences and engineering
+  - code: '722'
+    name: Research and experimental development on social sciences and humanities
+- code: '73'
+  name: Advertising and market research
+  section: N
+  sector_family: professional
+  groups:
+  - code: '731'
+    name: Advertising activities
+  - code: '732'
+    name: Market research and public opinion polling activities
+  - code: '733'
+    name: Public relations activities
+- code: '74'
+  name: Other professional, scientific and technical activities
+  section: N
+  sector_family: professional
+  groups:
+  - code: '741'
+    name: Specialized design activities
+  - code: '742'
+    name: Photographic activities
+  - code: '743'
+    name: Translation and interpretation activities
+  - code: '749'
+    name: Other professional, scientific and technical activities n.e.c.
+- code: '75'
+  name: Veterinary activities
+  section: N
+  sector_family: professional
+  groups:
+  - code: '750'
+    name: Veterinary activities
+- code: '77'
+  name: Rental and leasing activities
+  section: O
+  sector_family: admin
+  groups:
+  - code: '771'
+    name: Rental and leasing of motor vehicles
+  - code: '772'
+    name: Rental and leasing of personal and household goods
+  - code: '773'
+    name: Rental and leasing of other machinery, equipment and tangible goods
+  - code: '774'
+    name: Leasing of intellectual property and similar products, except copyrighted
+      works
+  - code: '775'
+    name: Intermediation service activities for rental and leasing of tangible goods
+      and non-financial intangible assets
+- code: '78'
+  name: Employment activities
+  section: O
+  sector_family: admin
+  groups:
+  - code: '781'
+    name: Activities of employment placement agencies 26
+  - code: '782'
+    name: Temporary employment agency activities and other human resource provisions
+- code: '79'
+  name: Travel agency, tour operator and other reservation service and related activities
+  section: O
+  sector_family: admin
+  groups:
+  - code: '791'
+    name: Travel agency and tour operator activities
+  - code: '799'
+    name: Other travel related activities
+- code: '80'
+  name: Security and investigation activities
+  section: O
+  sector_family: admin
+  groups:
+  - code: '801'
+    name: Investigation and security activities
+- code: '81'
+  name: Services to buildings and landscape activities
+  section: O
+  sector_family: admin
+  groups:
+  - code: '811'
+    name: Combined facilities support activities
+  - code: '812'
+    name: Cleaning activities
+  - code: '813'
+    name: Landscape service activities
+- code: '82'
+  name: Office administrative, office support and other business support activities
+  section: O
+  sector_family: admin
+  groups:
+  - code: '821'
+    name: Office administrative and support activities
+  - code: '822'
+    name: Activities of call centres
+  - code: '823'
+    name: Organization of conventions and trade shows
+  - code: '824'
+    name: Intermediation service activities for business support activities n.e.c.,
+      except financial intermediation
+  - code: '829'
+    name: Business support activities n.e.c
+- code: '84'
+  name: Public administration and defence; compulsory social security
+  section: P
+  sector_family: government
+  groups:
+  - code: '841'
+    name: Administration of the State and the economic, social and environmental policies
+      of the community
+  - code: '842'
+    name: Provision of services to the community as a whole
+  - code: '843'
+    name: Compulsory social security activities
+- code: '85'
+  name: Education
+  section: Q
+  sector_family: education
+  groups:
+  - code: '851'
+    name: Pre-primary education
+  - code: '852'
+    name: Primary Education 27
+  - code: '853'
+    name: Secondary and post-secondary non-tertiary education
+  - code: '854'
+    name: Tertiary Education
+  - code: '855'
+    name: Other Education
+  - code: '856'
+    name: Educational Support Activities
+- code: '86'
+  name: Human health activities
+  section: R
+  sector_family: healthcare
+  groups:
+  - code: '861'
+    name: Hospital activities
+  - code: '862'
+    name: Medical and dental practice activities
+  - code: '869'
+    name: Other human health activities
+- code: '87'
+  name: Residential care activities
+  section: R
+  sector_family: healthcare
+  groups:
+  - code: '871'
+    name: Residential nursing care activities
+  - code: '872'
+    name: Residential care activities for persons living with or having a diagnosis
+      of a mental illness or substance abuse
+  - code: '873'
+    name: Residential care activities for older persons or persons with physical disabilities
+  - code: '879'
+    name: Other residential care activities
+- code: '88'
+  name: Social work activities without accommodation
+  section: R
+  sector_family: healthcare
+  groups:
+  - code: '881'
+    name: Social work activities without accommodation for older persons or persons
+      with disabilities
+  - code: '889'
+    name: Other social work activities without accommodation
+- code: '90'
+  name: Creative, arts and entertainment activities
+  section: S
+  sector_family: arts
+  groups:
+  - code: '901'
+    name: Arts creation activities
+  - code: '902'
+    name: Activities of performing arts
+  - code: '903'
+    name: Support activities to arts creation and performing arts
+- code: '91'
+  name: Libraries, archives, museums and other cultural activities
+  section: S
+  sector_family: arts
+  groups:
+  - code: '911'
+    name: Library and archive activities
+  - code: '912'
+    name: Museum, collection, historical site and monument activities
+  - code: '913'
+    name: Conservation, restoration and other support activities for cultural heritage
+      28
+  - code: '914'
+    name: Botanical and zoological garden and nature reserve activities
+- code: '92'
+  name: Gambling and betting activities
+  section: S
+  sector_family: arts
+  groups:
+  - code: '920'
+    name: Gambling and betting activities
+- code: '93'
+  name: Sports activities and amusement and recreation activities
+  section: S
+  sector_family: arts
+  groups:
+  - code: '931'
+    name: Sports activities
+  - code: '932'
+    name: Amusement and recreation activities
+- code: '94'
+  name: Activities of membership organizations
+  section: T
+  sector_family: services
+  groups:
+  - code: '941'
+    name: Activities of business, employers and professional membership organisations
+  - code: '942'
+    name: Activities of trade unions
+  - code: '949'
+    name: Activities of other membership organizations
+- code: '95'
+  name: Repair of computers and personal and household goods
+  section: T
+  sector_family: services
+  groups:
+  - code: '951'
+    name: Repair and maintenance of computers and communication equipment
+  - code: '952'
+    name: Repair and maintenance of personal and household goods
+  - code: '953'
+    name: Repair and maintenance of motor vehicles and motorcycles
+  - code: '954'
+    name: Intermediation service activities for repair and maintenance of computers,
+      personal and household goods, and motor vehicles and motorcycles
+- code: '96'
+  name: Other personal service activities
+  section: T
+  sector_family: services
+  groups:
+  - code: '961'
+    name: Washing and cleaning of textile and fur products
+  - code: '962'
+    name: Hairdressing, beauty treatment, day spa and similar activities
+  - code: '963'
+    name: Funeral and related activities
+  - code: '964'
+    name: Intermediation service activities for personal services
+  - code: '969'
+    name: Other personal service activities n.e.c.
+- code: '97'
+  name: Activities of households as employers of domestic personnel
+  section: U
+  sector_family: households
+  groups:
+  - code: '970'
+    name: Activities of households as employers of domestic personnel
+- code: '98'
+  name: Undifferentiated goods- and services-producing activities of private households
+    for own use
+  section: U
+  sector_family: households
+  groups:
+  - code: '981'
+    name: Undifferentiated goods-producing activities of private households for own
+      use
+  - code: '982'
+    name: Undifferentiated service-producing activities of private households for
+      own use
+- code: '99'
+  name: Activities of extraterritorial organizations and bodies
+  section: V
+  sector_family: extraterritorial
+  groups:
+  - code: '990'
+    name: Activities of extraterritorial organizations and bodies

@@ -23,7 +23,7 @@ from src.extraction.parameter_registry import ParameterRegistry, global_paramete
 from src.scoring.scoring_engine import ScoringEngine
 from src.scoring.ranking import LocationRanker
 from src.reporting.ppt_generator import PPTReportGenerator
-from src.reporting.powerbi_exporter import PowerBIExporter, global_powerbi_exporter
+from src.reporting.pdf_generator import PDFReportGenerator
 
 
 class TestBackendEngine(unittest.TestCase):
@@ -123,22 +123,34 @@ class TestBackendEngine(unittest.TestCase):
         ])
         locations_df = get_all_locations()
         params_df = get_all_parameters()
-        nic_df = get_all_nic_nodes()
-
-        paths = global_powerbi_exporter.export_powerbi_package(
-            project=proj,
-            scored_df=scored_df,
-            summary_df=summary_df,
-            locations_df=locations_df,
-            params_df=params_df,
-            nic_df=nic_df
+    def test_ey_pdf_presentation_generation(self):
+        """Test generating professional EY-themed assessment PDF."""
+        summary_df = pd.DataFrame([
+            {"Rank": 1, "Location": "Gujarat", "Composite Score (0-10)": 8.85, "Top Category": "Logistics", "Avg Confidence": "95.0%", "Data Issues": "0 missing"}
+        ])
+        category_df = pd.DataFrame(
+            {"Logistics": [1.4], "Utilities": [2.2]},
+            index=["Gujarat"]
         )
+        scored_df = pd.DataFrame([
+            {"location_name": "Gujarat", "category_code": "LOG", "category_name": "Logistics", "metric_name": "Highway Density", "raw_value": 156.4, "unit": "km", "normalized_score": 9.5, "metric_weight": 0.05, "confidence_score": 0.95, "source_document": "MoRTH Report", "provenance": "MoRTH Gazette"}
+        ])
+        _, _, rank_results = LocationRanker.rank_locations(pd.DataFrame([
+            {"location_name": "Gujarat", "category_name": "Logistics", "metric_name": "Highways", "normalized_score": 9.5, "weighted_score": 4.75, "raw_value": 156.4, "unit": "km", "confidence_score": 0.95, "extraction_status": "extracted"}
+        ]))
 
-        self.assertIn("Dim_Project", paths)
-        self.assertIn("Fact_Scorecard", paths)
-        self.assertIn("EY_PowerBI_Theme", paths)
-        self.assertIn("DAX_Measures", paths)
-        self.assertTrue(Path(paths["EY_PowerBI_Theme"]).exists())
+        pdf_buffer = PDFReportGenerator.generate_pdf(
+            project_name="EY Strategic Location Assessment 2026",
+            sector_name="Manufacture of glass and glass products",
+            nic_code="2310",
+            summary_df=summary_df,
+            category_df=category_df,
+            scored_df=scored_df,
+            rank_results=rank_results,
+            project_id="PRJ-EY-2026"
+        )
+        self.assertIsInstance(pdf_buffer, io.BytesIO)
+        self.assertGreater(len(pdf_buffer.getvalue()), 1000)
 
     def test_ey_powerpoint_presentation_generation(self):
         """Test generating professional 11-slide EY-themed PowerPoint presentation (.pptx)."""

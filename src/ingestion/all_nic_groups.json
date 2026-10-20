@@ -1,0 +1,1550 @@
+[
+  {
+    "section": "SEC-A",
+    "division": "DIV-01",
+    "group_code": "011",
+    "group_name": "Growing of non-perennial crops"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-01",
+    "group_code": "012",
+    "group_name": "Growing of perennial crops"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-01",
+    "group_code": "013",
+    "group_name": "Plant propagation"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-01",
+    "group_code": "014",
+    "group_name": "Animal production"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-01",
+    "group_code": "015",
+    "group_name": "Mixed farming"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-01",
+    "group_code": "016",
+    "group_name": "Support activities to agriculture and post-harvest crop activities"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-01",
+    "group_code": "017",
+    "group_name": "Hunting, trapping and related service activities"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-02",
+    "group_code": "021",
+    "group_name": "Silviculture and other forestry activities"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-02",
+    "group_code": "022",
+    "group_name": "Logging"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-02",
+    "group_code": "023",
+    "group_name": "Gathering of non-wood forest products"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-02",
+    "group_code": "024",
+    "group_name": "Support services to forestry"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-03",
+    "group_code": "031",
+    "group_name": "Fishing"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-03",
+    "group_code": "032",
+    "group_name": "Aquaculture"
+  },
+  {
+    "section": "SEC-A",
+    "division": "DIV-03",
+    "group_code": "033",
+    "group_name": "Support activities for fishing and aquaculture"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-05",
+    "group_code": "051",
+    "group_name": "Mining of hard coal"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-05",
+    "group_code": "052",
+    "group_name": "Mining of lignite"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-06",
+    "group_code": "061",
+    "group_name": "Extraction of crude petroleum"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-06",
+    "group_code": "062",
+    "group_name": "Extraction of natural gas"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-07",
+    "group_code": "071",
+    "group_name": "Mining of iron ores"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-07",
+    "group_code": "072",
+    "group_name": "Mining of non-ferrous metal ores"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-08",
+    "group_code": "081",
+    "group_name": "Quarrying of stone, sand and clay"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-08",
+    "group_code": "089",
+    "group_name": "Mining and quarrying n.e.c."
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-09",
+    "group_code": "091",
+    "group_name": "Support activities for petroleum and natural gas extraction"
+  },
+  {
+    "section": "SEC-B",
+    "division": "DIV-09",
+    "group_code": "099",
+    "group_name": "Support activities for other mining and quarrying"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "101",
+    "group_name": "Processing and preserving of meat"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "102",
+    "group_name": "Processing and preserving of fish, crustaceans and molluscs"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "103",
+    "group_name": "Processing and preserving of fruit and vegetables"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "104",
+    "group_name": "Manufacture of vegetable and animal oils and fats"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "105",
+    "group_name": "Manufacture of dairy products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "106",
+    "group_name": "Manufacture of grain mill products, starches and starch products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "107",
+    "group_name": "Manufacture of other food products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-10",
+    "group_code": "108",
+    "group_name": "Manufacture of prepared animal feed"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-11",
+    "group_code": "110",
+    "group_name": "Manufacture of beverages"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-12",
+    "group_code": "120",
+    "group_name": "Manufacture of tobacco products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-13",
+    "group_code": "131",
+    "group_name": "Spinning, weaving and finishing of textiles"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-13",
+    "group_code": "139",
+    "group_name": "Manufacture of other textiles"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-14",
+    "group_code": "141",
+    "group_name": "Manufacture of wearing apparel, except fur apparel"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-14",
+    "group_code": "142",
+    "group_name": "Manufacture of articles of fur"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-14",
+    "group_code": "143",
+    "group_name": "Manufacture of knitted and crocheted apparel"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-15",
+    "group_code": "151",
+    "group_name": "Tanning, dyeing, dressing of leather and fur; manufacture of luggage, handbags, saddlery and harness"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-15",
+    "group_code": "152",
+    "group_name": "Manufacture of footwear"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-16",
+    "group_code": "161",
+    "group_name": "Sawmilling and planing of wood"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-16",
+    "group_code": "162",
+    "group_name": "Manufacture of products of wood, cork, straw and plaiting materials"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-17",
+    "group_code": "170",
+    "group_name": "Manufacture of paper and paper products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-18",
+    "group_code": "181",
+    "group_name": "Printing and service activities related to printing"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-18",
+    "group_code": "182",
+    "group_name": "Reproduction of recorded media"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-19",
+    "group_code": "191",
+    "group_name": "Manufacture of coke oven products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-19",
+    "group_code": "192",
+    "group_name": "Manufacture of refined petroleum products; manufacture of fossil fuel products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-20",
+    "group_code": "201",
+    "group_name": "Manufacture of basic chemicals, fertilizers and nitrogen compounds, plastics and synthetic rubber in primary forms"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-20",
+    "group_code": "202",
+    "group_name": "Manufacture of other chemical products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-20",
+    "group_code": "203",
+    "group_name": "Manufacture of man-made fibres"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-21",
+    "group_code": "210",
+    "group_name": "Manufacture of pharmaceuticals, medicinal chemical and botanical products 18"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-22",
+    "group_code": "221",
+    "group_name": "Manufacture of rubber products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-22",
+    "group_code": "222",
+    "group_name": "Manufacture of plastic products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-23",
+    "group_code": "231",
+    "group_name": "Manufacture of glass and glass products"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-23",
+    "group_code": "239",
+    "group_name": "Manufacture of non-metallic mineral products n.e.c."
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-24",
+    "group_code": "241",
+    "group_name": "Manufacture of basic iron and steel"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-24",
+    "group_code": "242",
+    "group_name": "Manufacture of basic precious and other non-ferrous metals"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-24",
+    "group_code": "243",
+    "group_name": "Casting of metals"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-25",
+    "group_code": "251",
+    "group_name": "Manufacture of structural metal products, tanks, reservoirs and steam generators"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-25",
+    "group_code": "252",
+    "group_name": "Manufacture of weapons and ammunition"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-25",
+    "group_code": "259",
+    "group_name": "Manufacture of other fabricated metal products; metalworking service activities"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "261",
+    "group_name": "Manufacture of electronic components and boards"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "262",
+    "group_name": "Manufacture of computers and peripheral equipment"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "263",
+    "group_name": "Manufacture of communication equipment"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "264",
+    "group_name": "Manufacture of consumer electronics"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "265",
+    "group_name": "Manufacture of measuring, testing, navigating and control equipment; watches and clocks"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "266",
+    "group_name": "Manufacture of irradiation, electromedical and electrotherapeutic equipment"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "267",
+    "group_name": "Manufacture of optical instruments and photographic equipment"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-26",
+    "group_code": "268",
+    "group_name": "Manufacture of magnetic and optical media"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-27",
+    "group_code": "271",
+    "group_name": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus 19"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-27",
+    "group_code": "272",
+    "group_name": "Manufacture of batteries and accumulators"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-27",
+    "group_code": "273",
+    "group_name": "Manufacture of wiring and wiring devices"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-27",
+    "group_code": "274",
+    "group_name": "Manufacture of lighting equipment"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-27",
+    "group_code": "275",
+    "group_name": "Manufacture of domestic appliances"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-27",
+    "group_code": "279",
+    "group_name": "Manufacture of other electrical equipment"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-28",
+    "group_code": "281",
+    "group_name": "Manufacture of general-purpose machinery"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-28",
+    "group_code": "282",
+    "group_name": "Manufacture of special-purpose machinery"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-29",
+    "group_code": "291",
+    "group_name": "Manufacture of motor vehicles"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-29",
+    "group_code": "292",
+    "group_name": "Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-29",
+    "group_code": "293",
+    "group_name": "Manufacture of parts and accessories for motor vehicles"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-30",
+    "group_code": "301",
+    "group_name": "Building of ships and boats"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-30",
+    "group_code": "302",
+    "group_name": "Manufacture of railway locomotives and rolling stock"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-30",
+    "group_code": "303",
+    "group_name": "Manufacture of air and spacecraft and related machinery"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-30",
+    "group_code": "304",
+    "group_name": "Manufacture of military fighting vehicles"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-30",
+    "group_code": "309",
+    "group_name": "Manufacture of transport equipment n.e.c."
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-31",
+    "group_code": "310",
+    "group_name": "Manufacture of furniture"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-32",
+    "group_code": "321",
+    "group_name": "Manufacture of jewellery, bijouterie and related articles"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-32",
+    "group_code": "322",
+    "group_name": "Manufacture of musical instruments"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-32",
+    "group_code": "323",
+    "group_name": "Manufacture of sports goods"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-32",
+    "group_code": "324",
+    "group_name": "Manufacture of games and toys"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-32",
+    "group_code": "325",
+    "group_name": "Manufacture of medical and dental instruments and supplies"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-32",
+    "group_code": "329",
+    "group_name": "Other manufacturing n.e.c. 20"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-33",
+    "group_code": "331",
+    "group_name": "Repair and maintenance of fabricated metal products, machinery and equipment"
+  },
+  {
+    "section": "SEC-C",
+    "division": "DIV-33",
+    "group_code": "332",
+    "group_name": "Installation of industrial machinery and equipment"
+  },
+  {
+    "section": "SEC-D",
+    "division": "DIV-35",
+    "group_code": "351",
+    "group_name": "Electric power generation, transmission and distribution activities"
+  },
+  {
+    "section": "SEC-D",
+    "division": "DIV-35",
+    "group_code": "352",
+    "group_name": "Manufacture of gas; distribution of gaseous fuels through mains"
+  },
+  {
+    "section": "SEC-D",
+    "division": "DIV-35",
+    "group_code": "353",
+    "group_name": "Steam and air conditioning supply"
+  },
+  {
+    "section": "SEC-D",
+    "division": "DIV-35",
+    "group_code": "354",
+    "group_name": "Activities of brokers and agents for electric power and natural gas"
+  },
+  {
+    "section": "SEC-E",
+    "division": "DIV-36",
+    "group_code": "360",
+    "group_name": "Water collection, treatment and supply"
+  },
+  {
+    "section": "SEC-E",
+    "division": "DIV-37",
+    "group_code": "370",
+    "group_name": "Sewerage"
+  },
+  {
+    "section": "SEC-E",
+    "division": "DIV-38",
+    "group_code": "381",
+    "group_name": "Waste collection activities"
+  },
+  {
+    "section": "SEC-E",
+    "division": "DIV-38",
+    "group_code": "382",
+    "group_name": "Waste treatment and disposal"
+  },
+  {
+    "section": "SEC-E",
+    "division": "DIV-38",
+    "group_code": "383",
+    "group_name": "Materials and other waste recovery"
+  },
+  {
+    "section": "SEC-E",
+    "division": "DIV-39",
+    "group_code": "390",
+    "group_name": "Remediation and other waste management service activities"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-41",
+    "group_code": "410",
+    "group_name": "Construction of residential and non-residential buildings"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-42",
+    "group_code": "421",
+    "group_name": "Construction of roads and railways"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-42",
+    "group_code": "422",
+    "group_name": "Construction of utility projects 21"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-42",
+    "group_code": "429",
+    "group_name": "Construction of other civil engineering projects"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-43",
+    "group_code": "431",
+    "group_name": "Demolition and site preparation"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-43",
+    "group_code": "432",
+    "group_name": "Electrical, plumbing and other construction installation activities"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-43",
+    "group_code": "433",
+    "group_name": "Building completion and finishing"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-43",
+    "group_code": "434",
+    "group_name": "Intermediation service activities for specialized construction services"
+  },
+  {
+    "section": "SEC-F",
+    "division": "DIV-43",
+    "group_code": "439",
+    "group_name": "Other specialized construction activities"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "461",
+    "group_name": "Wholesale on a fee or contract basis"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "462",
+    "group_name": "Wholesale of agricultural raw materials and live animals"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "463",
+    "group_name": "Wholesale of food, beverages and tobacco"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "464",
+    "group_name": "Wholesale of household goods"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "465",
+    "group_name": "Wholesale of machinery, equipment and supplies"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "466",
+    "group_name": "Wholesale of motor vehicles, motorcycles and related parts and accessories"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "467",
+    "group_name": "Other specialized wholesale"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-46",
+    "group_code": "469",
+    "group_name": "Non-specialized wholesale trade"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "471",
+    "group_name": "Non-specialized retail sale"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "472",
+    "group_name": "Retail sale of food, beverages and tobacco"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "473",
+    "group_name": "Retail sale of automotive fuel"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "474",
+    "group_name": "Retail sale of information and communication equipment"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "475",
+    "group_name": "Retail sale of other household equipment"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "476",
+    "group_name": "Retail sale of cultural and recreational goods"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "477",
+    "group_name": "Retail sale of other goods, except motor vehicles and motorcycles"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "478",
+    "group_name": "Retail sale of motor vehicles, motorcycles and related parts and accessories"
+  },
+  {
+    "section": "SEC-G",
+    "division": "DIV-47",
+    "group_code": "479",
+    "group_name": "Intermediation service activities for retail sale"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-49",
+    "group_code": "491",
+    "group_name": "Transport via railways"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-49",
+    "group_code": "492",
+    "group_name": "Other land transport"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-49",
+    "group_code": "493",
+    "group_name": "Transport via pipeline"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-50",
+    "group_code": "501",
+    "group_name": "Sea and coastal water transport"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-50",
+    "group_code": "502",
+    "group_name": "Inland water transport"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-51",
+    "group_code": "511",
+    "group_name": "Passenger air transport"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-51",
+    "group_code": "512",
+    "group_name": "Freight air transport"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-52",
+    "group_code": "521",
+    "group_name": "Warehousing and storage"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-52",
+    "group_code": "522",
+    "group_name": "Support activities for transportation"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-52",
+    "group_code": "523",
+    "group_name": "Intermediation service activities for transportation"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-53",
+    "group_code": "531",
+    "group_name": "Postal activities"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-53",
+    "group_code": "532",
+    "group_name": "Courier activities"
+  },
+  {
+    "section": "SEC-H",
+    "division": "DIV-53",
+    "group_code": "533",
+    "group_name": "Intermediation service activities for postal and courier activities"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-55",
+    "group_code": "551",
+    "group_name": "Hotels and similar accommodation activities"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-55",
+    "group_code": "552",
+    "group_name": "Other short term accommodation activities"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-55",
+    "group_code": "553",
+    "group_name": "Camping grounds, recreational vehicle parks and trailer parks"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-55",
+    "group_code": "554",
+    "group_name": "Intermediation service activities for accommodation"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-55",
+    "group_code": "559",
+    "group_name": "Other accommodation n.e.c."
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-56",
+    "group_code": "561",
+    "group_name": "Restaurants and mobile food service activities"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-56",
+    "group_code": "562",
+    "group_name": "Event catering and other food service activities"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-56",
+    "group_code": "563",
+    "group_name": "Beverage serving activities 23"
+  },
+  {
+    "section": "SEC-I",
+    "division": "DIV-56",
+    "group_code": "564",
+    "group_name": "Intermediation service activities for food and beverage services"
+  },
+  {
+    "section": "SEC-J",
+    "division": "DIV-58",
+    "group_code": "581",
+    "group_name": "Publishing of books, newspapers, periodicals and other publishing"
+  },
+  {
+    "section": "SEC-J",
+    "division": "DIV-58",
+    "group_code": "582",
+    "group_name": "Software publishing"
+  },
+  {
+    "section": "SEC-J",
+    "division": "DIV-59",
+    "group_code": "591",
+    "group_name": "Motion picture, video and television programme activities"
+  },
+  {
+    "section": "SEC-J",
+    "division": "DIV-59",
+    "group_code": "592",
+    "group_name": "Sound recording and music publishing activities"
+  },
+  {
+    "section": "SEC-J",
+    "division": "DIV-60",
+    "group_code": "601",
+    "group_name": "Radio broadcasting and audio distribution activities"
+  },
+  {
+    "section": "SEC-J",
+    "division": "DIV-60",
+    "group_code": "602",
+    "group_name": "Television programming, broadcasting and video distribution"
+  },
+  {
+    "section": "SEC-J",
+    "division": "DIV-60",
+    "group_code": "603",
+    "group_name": "News agency and other content distribution activities"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-61",
+    "group_code": "611",
+    "group_name": "Wired, wireless, and satellite telecommunication activities"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-61",
+    "group_code": "612",
+    "group_name": "Telecommunication reselling activities and intermediation service activities for telecommunication"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-61",
+    "group_code": "619",
+    "group_name": "Other telecommunication activities"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-62",
+    "group_code": "621",
+    "group_name": "Computer programming activities"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-62",
+    "group_code": "622",
+    "group_name": "Computer consultancy and computer facilities management activities"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-62",
+    "group_code": "629",
+    "group_name": "Other information technology and computer service activities"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-63",
+    "group_code": "631",
+    "group_name": "Computing infrastructure, data processing, hosting and related activities 24"
+  },
+  {
+    "section": "SEC-K",
+    "division": "DIV-63",
+    "group_code": "639",
+    "group_name": "Web search portals activities and other information service activities"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-64",
+    "group_code": "641",
+    "group_name": "Monetary intermediation"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-64",
+    "group_code": "642",
+    "group_name": "Activities of holding companies and financing conduits"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-64",
+    "group_code": "643",
+    "group_name": "Activities of trusts, funds and similar financial entities"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-64",
+    "group_code": "649",
+    "group_name": "Other financial service activities, except insurance and pension funding activities"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-65",
+    "group_code": "651",
+    "group_name": "Insurance"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-65",
+    "group_code": "652",
+    "group_name": "Reinsurance"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-65",
+    "group_code": "653",
+    "group_name": "Pension funding"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-66",
+    "group_code": "661",
+    "group_name": "Activities auxiliary to financial services, except insurance and pension funding"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-66",
+    "group_code": "662",
+    "group_name": "Activities auxiliary to insurance and pension funding"
+  },
+  {
+    "section": "SEC-L",
+    "division": "DIV-66",
+    "group_code": "663",
+    "group_name": "Fund management activities"
+  },
+  {
+    "section": "SEC-M",
+    "division": "DIV-68",
+    "group_code": "681",
+    "group_name": "Real estate activities with own or leased property"
+  },
+  {
+    "section": "SEC-M",
+    "division": "DIV-68",
+    "group_code": "682",
+    "group_name": "Real estate activities on a fee or contract basis"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-69",
+    "group_code": "691",
+    "group_name": "Legal activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-69",
+    "group_code": "692",
+    "group_name": "Accounting, bookkeeping and auditing activities; tax consultancy"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-70",
+    "group_code": "701",
+    "group_name": "Activities of head offices"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-70",
+    "group_code": "702",
+    "group_name": "Business and other management consultancy activities 25"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-71",
+    "group_code": "711",
+    "group_name": "Architectural and engineering, and related technical consultancy activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-71",
+    "group_code": "712",
+    "group_name": "Technical testing and analysis"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-72",
+    "group_code": "721",
+    "group_name": "Research and experimental development on natural sciences and engineering"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-72",
+    "group_code": "722",
+    "group_name": "Research and experimental development on social sciences and humanities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-73",
+    "group_code": "731",
+    "group_name": "Advertising activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-73",
+    "group_code": "732",
+    "group_name": "Market research and public opinion polling activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-73",
+    "group_code": "733",
+    "group_name": "Public relations activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-74",
+    "group_code": "741",
+    "group_name": "Specialized design activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-74",
+    "group_code": "742",
+    "group_name": "Photographic activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-74",
+    "group_code": "743",
+    "group_name": "Translation and interpretation activities"
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-74",
+    "group_code": "749",
+    "group_name": "Other professional, scientific and technical activities n.e.c."
+  },
+  {
+    "section": "SEC-N",
+    "division": "DIV-75",
+    "group_code": "750",
+    "group_name": "Veterinary activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-77",
+    "group_code": "771",
+    "group_name": "Rental and leasing of motor vehicles"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-77",
+    "group_code": "772",
+    "group_name": "Rental and leasing of personal and household goods"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-77",
+    "group_code": "773",
+    "group_name": "Rental and leasing of other machinery, equipment and tangible goods"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-77",
+    "group_code": "774",
+    "group_name": "Leasing of intellectual property and similar products, except copyrighted works"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-77",
+    "group_code": "775",
+    "group_name": "Intermediation service activities for rental and leasing of tangible goods and non-financial intangible assets"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-78",
+    "group_code": "781",
+    "group_name": "Activities of employment placement agencies 26"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-78",
+    "group_code": "782",
+    "group_name": "Temporary employment agency activities and other human resource provisions"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-79",
+    "group_code": "791",
+    "group_name": "Travel agency and tour operator activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-79",
+    "group_code": "799",
+    "group_name": "Other travel related activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-80",
+    "group_code": "801",
+    "group_name": "Investigation and security activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-81",
+    "group_code": "811",
+    "group_name": "Combined facilities support activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-81",
+    "group_code": "812",
+    "group_name": "Cleaning activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-81",
+    "group_code": "813",
+    "group_name": "Landscape service activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-82",
+    "group_code": "821",
+    "group_name": "Office administrative and support activities"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-82",
+    "group_code": "822",
+    "group_name": "Activities of call centres"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-82",
+    "group_code": "823",
+    "group_name": "Organization of conventions and trade shows"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-82",
+    "group_code": "824",
+    "group_name": "Intermediation service activities for business support activities n.e.c., except financial intermediation"
+  },
+  {
+    "section": "SEC-O",
+    "division": "DIV-82",
+    "group_code": "829",
+    "group_name": "Business support activities n.e.c"
+  },
+  {
+    "section": "SEC-P",
+    "division": "DIV-84",
+    "group_code": "841",
+    "group_name": "Administration of the State and the economic, social and environmental policies of the community"
+  },
+  {
+    "section": "SEC-P",
+    "division": "DIV-84",
+    "group_code": "842",
+    "group_name": "Provision of services to the community as a whole"
+  },
+  {
+    "section": "SEC-P",
+    "division": "DIV-84",
+    "group_code": "843",
+    "group_name": "Compulsory social security activities"
+  },
+  {
+    "section": "SEC-Q",
+    "division": "DIV-85",
+    "group_code": "851",
+    "group_name": "Pre-primary education"
+  },
+  {
+    "section": "SEC-Q",
+    "division": "DIV-85",
+    "group_code": "852",
+    "group_name": "Primary Education 27"
+  },
+  {
+    "section": "SEC-Q",
+    "division": "DIV-85",
+    "group_code": "853",
+    "group_name": "Secondary and post-secondary non-tertiary education"
+  },
+  {
+    "section": "SEC-Q",
+    "division": "DIV-85",
+    "group_code": "854",
+    "group_name": "Tertiary Education"
+  },
+  {
+    "section": "SEC-Q",
+    "division": "DIV-85",
+    "group_code": "855",
+    "group_name": "Other Education"
+  },
+  {
+    "section": "SEC-Q",
+    "division": "DIV-85",
+    "group_code": "856",
+    "group_name": "Educational Support Activities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-86",
+    "group_code": "861",
+    "group_name": "Hospital activities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-86",
+    "group_code": "862",
+    "group_name": "Medical and dental practice activities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-86",
+    "group_code": "869",
+    "group_name": "Other human health activities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-87",
+    "group_code": "871",
+    "group_name": "Residential nursing care activities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-87",
+    "group_code": "872",
+    "group_name": "Residential care activities for persons living with or having a diagnosis of a mental illness or substance abuse"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-87",
+    "group_code": "873",
+    "group_name": "Residential care activities for older persons or persons with physical disabilities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-87",
+    "group_code": "879",
+    "group_name": "Other residential care activities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-88",
+    "group_code": "881",
+    "group_name": "Social work activities without accommodation for older persons or persons with disabilities"
+  },
+  {
+    "section": "SEC-R",
+    "division": "DIV-88",
+    "group_code": "889",
+    "group_name": "Other social work activities without accommodation"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-90",
+    "group_code": "901",
+    "group_name": "Arts creation activities"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-90",
+    "group_code": "902",
+    "group_name": "Activities of performing arts"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-90",
+    "group_code": "903",
+    "group_name": "Support activities to arts creation and performing arts"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-91",
+    "group_code": "911",
+    "group_name": "Library and archive activities"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-91",
+    "group_code": "912",
+    "group_name": "Museum, collection, historical site and monument activities"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-91",
+    "group_code": "913",
+    "group_name": "Conservation, restoration and other support activities for cultural heritage 28"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-91",
+    "group_code": "914",
+    "group_name": "Botanical and zoological garden and nature reserve activities"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-92",
+    "group_code": "920",
+    "group_name": "Gambling and betting activities"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-93",
+    "group_code": "931",
+    "group_name": "Sports activities"
+  },
+  {
+    "section": "SEC-S",
+    "division": "DIV-93",
+    "group_code": "932",
+    "group_name": "Amusement and recreation activities"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-94",
+    "group_code": "941",
+    "group_name": "Activities of business, employers and professional membership organisations"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-94",
+    "group_code": "942",
+    "group_name": "Activities of trade unions"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-94",
+    "group_code": "949",
+    "group_name": "Activities of other membership organizations"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-95",
+    "group_code": "951",
+    "group_name": "Repair and maintenance of computers and communication equipment"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-95",
+    "group_code": "952",
+    "group_name": "Repair and maintenance of personal and household goods"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-95",
+    "group_code": "953",
+    "group_name": "Repair and maintenance of motor vehicles and motorcycles"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-95",
+    "group_code": "954",
+    "group_name": "Intermediation service activities for repair and maintenance of computers, personal and household goods, and motor vehicles and motorcycles"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-96",
+    "group_code": "961",
+    "group_name": "Washing and cleaning of textile and fur products"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-96",
+    "group_code": "962",
+    "group_name": "Hairdressing, beauty treatment, day spa and similar activities"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-96",
+    "group_code": "963",
+    "group_name": "Funeral and related activities"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-96",
+    "group_code": "964",
+    "group_name": "Intermediation service activities for personal services"
+  },
+  {
+    "section": "SEC-T",
+    "division": "DIV-96",
+    "group_code": "969",
+    "group_name": "Other personal service activities n.e.c."
+  },
+  {
+    "section": "SEC-U",
+    "division": "DIV-97",
+    "group_code": "970",
+    "group_name": "Activities of households as employers of domestic personnel"
+  },
+  {
+    "section": "SEC-U",
+    "division": "DIV-98",
+    "group_code": "981",
+    "group_name": "Undifferentiated goods-producing activities of private households for own use"
+  },
+  {
+    "section": "SEC-U",
+    "division": "DIV-98",
+    "group_code": "982",
+    "group_name": "Undifferentiated service-producing activities of private households for own use"
+  },
+  {
+    "section": "SEC-V",
+    "division": "DIV-99",
+    "group_code": "990",
+    "group_name": "Activities of extraterritorial organizations and bodies"
+  }
+]

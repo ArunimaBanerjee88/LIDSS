@@ -108,9 +108,9 @@ Source Page: Page 46, Section C
         self.assertIn("ASI-CAP-001", metric_codes)
         self.assertIn("ASI-OUT-001", metric_codes)
 
-        # Weight validation (sum == 1.0)
+        # Weight validation (defaults start at 0.0 per prompt requirements)
         total_w = sum(p.default_weight for p in params_glass)
-        self.assertAlmostEqual(total_w, 1.0, places=2)
+        self.assertAlmostEqual(total_w, 0.0, places=2)
 
     def test_hybrid_retrieval_nic_and_location(self):
         """Test hybrid retrieval returns relevant passages matching both NIC and Location."""

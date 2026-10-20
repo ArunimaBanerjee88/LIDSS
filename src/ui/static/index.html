@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EY LIDSS | Location Intelligence Decision Support System</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20260909_v1">
+  <!-- Plotly.js for Interactive Charts -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Top Enterprise Navbar -->
+  <header class="ey-navbar">
+    <div class="brand-container">
+      <button id="sidebar-toggle-btn" class="btn-sidebar-toggle" onclick="toggleSidebar()"
+        title="Toggle Navigation Sidebar">
+        ☰
+      </button>
+      <div class="ey-logo-badge">EY</div>
+      <div>
+        <div class="brand-title">LIDSS</div>
+        <div class="brand-subtitle">Location Intelligence Decision Support System</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <!-- Live Server Indicator -->
+      <button class="btn-live-badge" onclick="openGoLiveModal()" title="Click to view network and hosting access">
+        <span class="live-dot"></span>
+        <span id="live-status-text">LIVE SERVER</span>
+      </button>
+
+      <!-- Active Project Tag -->
+      <div class="active-project-tag" onclick="handleNavbarProjectClick()" style="cursor: pointer;"
+        title="Click to view project details">
+        <span>PROJECT:</span>
+        <b id="nav-project-name">Loading...</b>
+        <span id="nav-project-id" style="color: #94A3B8; font-family: monospace;">(PRJ-...)</span>
+      </div>
+
+      <!-- Reporting Actions -->
+      <button class="btn-ey-primary" onclick="downloadExecutivePPT()" title="Download 15+ Slide Executive PowerPoint">
+        <span> Download PPT</span>
+      </button>
+      <button class="btn-ey-secondary" onclick="downloadExecutivePDF()"
+        title="Download Executive Assessment PDF Report">
+        <span> Download PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="sidebar-heading">Project Setup</div>
+      <div class="nav-item" onclick="switchTab('tab-project')" id="nav-tab-project">
+        <span>Project Setup & History</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-project-detail')" id="nav-tab-project-detail">
+        <span id="sidebar-detail-label">Project Detail Page 🔒</span>
+      </div>
+
+      <div class="sidebar-heading" style="margin-top: 10px;">Assessment Stages</div>
+      <div class="nav-item active" onclick="switchTab('tab-sector')" id="nav-tab-sector">
+        <span>1. NIC Classification</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-locations')" id="nav-tab-locations">
+        <span>2. Location Selection</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-parameters')" id="nav-tab-parameters">
+        <span>3. Parameter Registry</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-extraction')" id="nav-tab-extraction">
+        <span>4. Extraction</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-calculate-score')" id="nav-tab-calculate-score">
+        <span>5. Calculate Score</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-leaderboard')" id="nav-tab-leaderboard">
+        <span>6. Benchmarking</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tab-recommendation')" id="nav-tab-recommendation">
+        <span>7. Recommendation</span>
+      </div>
+
+      <div class="sidebar-heading" style="margin-top: 10px;">Reporting</div>
+      <div class="nav-item" onclick="switchTab('tab-reports')" id="nav-tab-reports">
+        <span>Executive Report Hub</span>
+      </div>
+    </nav>
+
+    <!-- Adjustable Sidebar Resizer Handle -->
+    <div id="sidebar-resizer" class="sidebar-resizer" title="Drag to adjust navigation bar width">
+      <div class="resizer-handle-line"></div>
+    </div>
+
+    <!-- Content Area -->
+    <main class="main-content">
+
+      <!-- ============================================================= -->
+      <!-- TAB 1: PROJECT SETUP (MUTUAL EXCLUSIVITY: CREATE VS SWITCH) -->
+      <!-- ============================================================= -->
+      <section id="tab-project" class="tab-pane active">
+        <h1 class="page-title">Project Setup & Session Continuity</h1>
+        <p class="page-subtitle">Create a dedicated assessment project or switch to a previously saved session. All data
+          is persisted in SQLite.</p>
+        <div class="ey-divider"></div>
+
+        <div class="grid-2">
+          <!-- Option A: Create New Project -->
+          <div class="card" id="card-create-project">
+            <div class="card-header">
+              <label
+                style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ey-deep-blue);">
+                <input type="radio" name="project_mode" id="mode-create" value="create" checked
+                  onchange="toggleProjectMode()">
+                <span>Create New Project</span>
+              </label>
+              <span class="badge-info">New Session</span>
+            </div>
+            <p style="font-size: 12px; color: var(--ey-text-muted); margin-bottom: 14px;">
+              Start a new strategic location assessment with custom name and clean state.
+            </p>
+            <div class="form-group">
+              <label class="form-label">Project Name</label>
+              <input type="text" id="new-project-name" class="form-control"
+                placeholder="e.g. Higher Education Campus Assessment 2026">
+            </div>
+            <button class="btn-ey-primary" id="btn-create-project" onclick="handleCreateProject()">
+              Create Dedicated Project
+            </button>
+          </div>
+
+          <!-- Option B: Switch Saved Project -->
+          <div class="card" id="card-switch-project" style="opacity: 0.6;">
+            <div class="card-header">
+              <label
+                style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ey-deep-blue);">
+                <input type="radio" name="project_mode" id="mode-switch" value="switch" onchange="toggleProjectMode()">
+                <span>Switch Saved Projects</span>
+              </label>
+              <span class="badge-success">Saved History</span>
+            </div>
+            <p style="font-size: 12px; color: var(--ey-text-muted); margin-bottom: 14px;">
+              Select an existing assessment from history to resume where you left off.
+            </p>
+            <div class="form-group">
+              <label class="form-label">Select Saved Project</label>
+              <select id="saved-projects-select" class="form-control" disabled
+                onchange="handleSwitchProject(this.value)">
+                <option value="">-- Choose an Existing Project --</option>
+              </select>
+            </div>
+            <button class="btn-ey-secondary" id="btn-open-selected-project" disabled
+              onclick="handleOpenSelectedFromDropdown()">
+              Open Selected Project
+            </button>
+          </div>
+        </div>
+
+        <!-- Project History Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Project History & Saved Sessions</span>
+            <span class="badge-info" id="history-count-badge">0 Projects</span>
+          </div>
+          <div class="table-responsive">
+            <table class="ey-table" id="projects-history-table">
+              <thead>
+                <tr>
+                  <th>Project ID</th>
+                  <th>Project Name</th>
+                  <th>Sector NIC</th>
+                  <th>Sector Activity</th>
+                  <th>Last Updated</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="projects-history-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB: PROJECT DETAIL VIEW (OPENED VIA 'OPEN' BUTTON) -->
+      <!-- ============================================================= -->
+      <section id="tab-project-detail" class="tab-pane">
+        <!-- Complete Consolidated Assessment Dossier -->
+        <div id="detail-unlocked-container" style="display: block;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h1 class="page-title" id="detail-title-header">Project Detail</h1>
+              <p class="page-subtitle" id="detail-subtitle-header">Detailed session metadata, editable weights, and
+                re-scoring.</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="btn-ey-secondary" onclick="switchTab('tab-project')">← Back to Projects</button>
+              <button class="btn-ey-primary" onclick="recalculateAndSaveDetail()"> Re-Score & Save</button>
+            </div>
+          </div>
+          <div class="ey-divider"></div>
+
+          <div class="grid-2">
+            <!-- Metadata Card -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Project Metadata & Scope</span>
+                <span class="badge-success" id="detail-status-badge">Active</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Project Name (Editable)</label>
+                <input type="text" id="detail-name-input" class="form-control">
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Project ID</label>
+                  <input type="text" id="detail-id-input" class="form-control" disabled>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Sector NIC Code</label>
+                  <input type="text" id="detail-nic-input" class="form-control" disabled>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sector Activity Name</label>
+                <input type="text" id="detail-sector-input" class="form-control" disabled>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Selected Candidate Locations</label>
+                <div id="detail-locations-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                  <!-- Location tags -->
+                </div>
+              </div>
+              <button class="btn-ey-primary" onclick="saveDetailMetadata()">Save Metadata</button>
+            </div>
+
+            <!-- Quick Actions & Downloads -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Project Deliverables & Actions</span>
+              </div>
+              <p style="font-size: 13px; color: var(--ey-text-muted); margin-bottom: 16px;">
+                Generate and download comprehensive client-ready presentations and assessment reports directly for this
+                project.
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <button class="btn-ey-primary" onclick="downloadExecutivePPT()"
+                  style="justify-content: center; padding: 12px;">
+                  Download Executive PowerPoint (.pptx)
+                </button>
+                <button class="btn-ey-secondary" onclick="downloadExecutivePDF()"
+                  style="justify-content: center; padding: 12px;">
+                  Download Executive Assessment PDF (.pdf)
+                </button>
+                <button class="btn-ey-secondary" onclick="switchTab('tab-leaderboard')"
+                  style="justify-content: center; padding: 12px;">
+                  View Interactive Benchmark Leaderboard
+                </button>
+              </div>
+              <div id="detail-top-rank-callout"
+                style="margin-top: 18px; padding: 12px; background-color: #FEF9C3; border-left: 4px solid var(--ey-yellow); border-radius: 4px; font-size: 13px;">
+                <!-- Dynamic Top Recommendation info -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Parameters & Re-scoring Table -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Active Evaluation Parameters & Custom Weights</span>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-ey-secondary" style="padding: 4px 10px; font-size: 12px;"
+                  onclick="autoNormalizeDetailWeights()">️ Auto-Normalize to 100%</button>
+                <button class="btn-ey-primary" style="padding: 4px 10px; font-size: 12px;"
+                  onclick="recalculateAndSaveDetail()"> Re-Score Project</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="ey-table" id="detail-params-table">
+                <thead>
+                  <tr>
+                    <th>Metric Code</th>
+                    <th>Category</th>
+                    <th>Parameter Name</th>
+                    <th>Unit</th>
+                    <th>Type</th>
+                    <th>Benchmark Ref</th>
+                    <th>Weight Slider</th>
+                    <th>Allocated Weight</th>
+                  </tr>
+                </thead>
+                <tbody id="detail-params-tbody">
+                  <!-- Dynamically populated parameters with sliders -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB 2: NIC SECTOR SELECTION (4-TIER: SECTION -> DIVISION -> GROUP -> CLASS) -->
+      <!-- ============================================================= -->
+      <section id="tab-sector" class="tab-pane">
+        <h1 class="page-title">NIC-2025 Sector Classification</h1>
+        <p class="page-subtitle">Official 3-tier economic activity hierarchy dynamically referenced from the official
+          NIC-2025 Gazette (NIC_2025_Final.pdf) + YAML configuration.</p>
+        <div class="ey-divider"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">3-Tier Dynamic Cascading Selector (Section → Division → Group)</span>
+            <span class="badge-success" id="sector-family-badge">Family: Manufacturing</span>
+          </div>
+
+          <div class="grid-3">
+            <!-- Tier 1: Section -->
+            <div class="form-group">
+              <label class="form-label">1. Economic Section (A to V)</label>
+              <select id="nic-section-select" class="form-control" onchange="onSectionChange(this.value)">
+                <!-- Dynamically populated from YAML -->
+              </select>
+            </div>
+
+            <!-- Tier 2: Division -->
+            <div class="form-group">
+              <label class="form-label">2. NIC Division (01 to 99)</label>
+              <select id="nic-division-select" class="form-control" onchange="onDivisionChange(this.value)">
+                <option value="NULL">∅ [NULL / Stop at Section Level] - Analyze at Section Level</option>
+              </select>
+            </div>
+
+            <!-- Tier 3: Group -->
+            <div class="form-group">
+              <label class="form-label">3. NIC Group (3-Digit)</label>
+              <select id="nic-group-select" class="form-control" onchange="onGroupChange(this.value)">
+                <option value="NULL">∅ [NULL / Stop at Division Level] - Analyze at Division Level</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; align-items: center; margin-top: 8px;">
+            <button class="btn-ey-primary" onclick="confirmSectorSelectionAndProceed()">
+              Confirm Classification & Proceed to Stage 2: Location Selection ➔
+            </button>
+            <span id="sector-bind-status" style="font-size: 13px; color: var(--ey-text-muted);"></span>
+          </div>
+        </div>
+
+        <!-- Active Sector Card -->
+        <div id="active-sector-card" class="card"
+          style="background-color: var(--ey-deep-blue); color: #FFFFFF; border-left: 6px solid var(--ey-yellow);">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB 2: CANDIDATE LOCATIONS (STRICT STATE VS DISTRICT ISOLATION) -->
+      <!-- ============================================================= -->
+      <section id="tab-locations" class="tab-pane">
+        <h1 class="page-title">Stage 2: Location Selection & Geography Isolation</h1>
+        <p class="page-subtitle">Benchmarking strictly isolates State-wise vs District-wise analysis. Select states
+          first, then choose whether to benchmark states or districts belonging only to those selected states.</p>
+        <div class="ey-divider"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">1. Select States of Interest</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn-ey-secondary" style="padding: 2px 8px; font-size: 11px;"
+                onclick="selectAllStates()">Select All States</button>
+              <button class="btn-ey-secondary" style="padding: 2px 8px; font-size: 11px;"
+                onclick="selectTopIndustrialStates()">Top Industrial States</button>
+              <button class="btn-ey-secondary" style="padding: 2px 8px; font-size: 11px;"
+                onclick="clearAllStates()">Clear</button>
+              <span id="selected-states-counter" class="badge-info">0 States Selected</span>
+            </div>
+          </div>
+          <p style="font-size: 13px; color: var(--ey-text-muted); margin-bottom: 10px;">
+            Choose target states across India. When evaluating districts, only districts situated in these states will
+            appear.
+          </p>
+          <div id="states-checkbox-grid" class="grid-4"
+            style="max-height: 200px; overflow-y: auto; padding: 10px; border: 1px solid var(--ey-border); border-radius: 6px; background-color: #FAFAFA;">
+            <!-- Dynamically populated states checkboxes -->
+          </div>
+        </div>
+
+        <!-- Step 2: Select Candidate Districts belonging to Selected States -->
+        <div class="card" id="district-selection-card">
+          <div class="card-header">
+            <span class="card-title">2. Select Candidate Districts (Belonging to Selected States)</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn-ey-secondary" style="padding: 2px 8px; font-size: 11px;"
+                onclick="selectAllDistricts()">Select All Districts</button>
+              <button class="btn-ey-secondary" style="padding: 2px 8px; font-size: 11px;"
+                onclick="clearAllDistricts()">Clear</button>
+              <span id="selected-districts-counter" class="badge-info">0 Districts Selected</span>
+            </div>
+          </div>
+          <p style="font-size: 13px; color: var(--ey-text-muted); margin-bottom: 10px;">
+            Choose candidate industrial districts situated within your selected states.
+          </p>
+          <div id="districts-checkbox-grid" class="grid-3"
+            style="max-height: 200px; overflow-y: auto; padding: 10px; border: 1px solid var(--ey-border); border-radius: 6px; background-color: #FAFAFA;">
+            <!-- Dynamically populated districts -->
+          </div>
+        </div>
+
+        <!-- Step 3: Choose Benchmark Analysis Level (3 Options) -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">3. Choose Benchmark Analysis Level</span>
+            <span id="active-geo-level-badge" class="badge-success">Level: State-wise</span>
+          </div>
+          <p style="font-size: 13px; color: var(--ey-text-muted); margin-bottom: 12px;">
+            Select how the candidate locations should be benchmarked:
+          </p>
+          <div
+            style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; background: #F8FAFC; padding: 14px; border-radius: 6px; border: 1px solid var(--ey-border);">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600;">
+              <input type="radio" name="geo_level_toggle" id="geo-level-state" value="State" checked
+                onchange="onGeoLevelChange('State')">
+              <span><b>Option 1: State-wise Benchmarking</b> — Compare selected States against States</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600;">
+              <input type="radio" name="geo_level_toggle" id="geo-level-district" value="District"
+                onchange="onGeoLevelChange('District')">
+              <span><b>Option 2: District-wise Benchmarking</b> — Compare selected Districts against Districts</span>
+            </label>
+            <label
+              style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; color: #002B49;">
+              <input type="radio" name="geo_level_toggle" id="geo-level-both" value="Both"
+                onchange="onGeoLevelChange('Both')">
+              <span><b>Option 3: Hierarchical Benchmarking (State vs State & District vs District)</b> — Benchmark
+                States among each other AND Districts among each other independently without mixing levels</span>
+            </label>
+          </div>
+
+          <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <span id="selected-loc-counter" class="badge-info" style="font-size: 13px;">4 Candidate Locations
+              Active</span>
+            <button class="btn-ey-primary" onclick="saveSelectedLocationsAndProceed()">
+              Save Locations & Proceed to Stage 3: Parameter Registry ➔
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Proceed to Stage 3 Navigation -->
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;" class="card">
+          <div>
+            <b style="color: var(--ey-deep-blue); font-size: 14px;">Next Analytical Step:</b>
+            <span style="font-size: 13px; color: var(--ey-text-muted); margin-left: 8px;">
+              Configure sector-adaptive evaluation metrics and assign percentage weights (must sum to 100.0%).
+            </span>
+          </div>
+          <button class="btn-ey-primary" onclick="saveSelectedLocationsAndProceed()"
+            style="padding: 12px 24px; font-size: 14px;">
+            Save Locations & Proceed to Stage 3: Parameter Registry ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB 3: PARAMETER REGISTRY (16 METADATA FIELDS & STRICT 100%) -->
+      <!-- ============================================================= -->
+      <section id="tab-parameters" class="tab-pane">
+        <h1 class="page-title">Stage 3: Parameter Registry</h1>
+        <p class="page-subtitle">Parameters adapt dynamically to chosen NIC code. All weights start at 0.0%, allow
+          decimals, and must sum to exactly 100.0% before applying.</p>
+        <div class="ey-divider"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Active Evaluation Parameters</span>
+              <span id="param-count-badge" class="badge-info">0 Parameters</span>
+            </div>
+            <div id="parameters-slider-list" style="max-height: 520px; overflow-y: auto; padding-right: 8px;">
+              <!-- Dynamically populated parameter cards with metadata, delete button, and weight slider -->
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Live Weight Allocation</span>
+                <span id="total-weight-badge" class="badge-warning" style="font-size: 14px;">Total Weight: 0.0 /
+                  100.0</span>
+              </div>
+              <p style="font-size: 12px; color: var(--ey-text-muted); margin-bottom: 12px;">
+                Total weight cannot exceed 100.0%. It must sum to exactly 100.0% to enable score calculation.
+              </p>
+              <div id="category-weights-breakdown" style="margin-bottom: 16px;">
+                <!-- Category breakdown -->
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn-ey-secondary" onclick="autoDistributeWeights()" style="flex: 1;">
+                  Distribute Evenly to 100%
+                </button>
+                <button class="btn-ey-primary" id="btn-apply-parameters"
+                  onclick="handleApplyParametersAndProceedToExtraction()" style="flex: 1.5;" disabled>
+                  Apply Parameters & Proceed to Stage 4: Data Extraction ➔
+                </button>
+              </div>
+              <div id="apply-param-feedback" style="margin-top: 10px; font-size: 12px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Add Custom Evaluation Factor</span>
+              </div>
+              <p style="font-size: 13px; color: var(--ey-text-muted); margin-bottom: 12px;">
+                Add project-specific criteria with definition, reference benchmark, and source documentation.
+              </p>
+              <button class="btn-ey-secondary" onclick="openCustomParamModal()">Add Custom Parameter</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+      <!-- ============================================================= -->
+      <!-- TAB 5: ASI CENSUS EXTRACTION WITH REAL-TIME PROGRESS METER -->
+      <!-- ============================================================= -->
+      <section id="tab-extraction" class="tab-pane">
+        <h1 class="page-title">Stage 4: ASI Vol I Census & Data Extraction</h1>
+        <p class="page-subtitle">Extract operating factory counts, fixed capital, gross output, wages, and
+          infrastructure attributes from MoSPI ASI Vol I 2023-24 & State Fact Sheets.</p>
+        <div class="ey-divider"></div>
+
+        <!-- Explanatory Callout: Why Extraction is Required & How it Drives Scoring -->
+        <div class="card"
+          style="background: linear-gradient(135deg, #1E2A38 0%, #2D3E50 100%); color: #FFFFFF; border-left: 6px solid var(--ey-yellow); margin-bottom: 20px;">
+          <div style="display: flex; align-items: flex-start; gap: 14px;">
+            <div style="font-size: 28px; line-height: 1;">ℹ️</div>
+            <div>
+              <h3 style="margin: 0 0 6px 0; color: var(--ey-yellow); font-size: 16px; font-weight: 700;">
+                Why is Data Extraction required after Parameter Registry?
+              </h3>
+              <p style="font-size: 13px; color: #E2E8F0; margin: 0 0 8px 0; line-height: 1.5;">
+                <b>Parameter Registry (Stage 3)</b> established the evaluation criteria and weights — defining <i>what
+                  metrics matter</i>, their scoring directions (<i>Higher is Better [H]</i> vs <i>Lower is Better
+                  [L]</i>), and corporate importance.
+                However, weights alone cannot evaluate a site without <b>empirical evidence</b>.
+              </p>
+              <p style="font-size: 13px; color: #E2E8F0; margin: 0 0 8px 0; line-height: 1.5;">
+                <b>Data Extraction (Stage 4)</b> retrieves factual, audited empirical values for each candidate location
+                directly from official government censuses:
+                <b>MoSPI ASI Vol I 2023-24</b> (working factories, capital stock, gross output), <b>MoRTH</b> (highway
+                density), <b>DFCCIL</b> (rail freight distances), <b>IPA</b> (seaport nautical distances), and <b>CEA /
+                  NITI Aayog SECI</b> (power reliability & AT&C losses).
+              </p>
+              <p style="font-size: 13px; color: #CBD5E1; margin: 0; line-height: 1.5;">
+                <b>How Extraction directly powers Scoring:</b> Each raw extracted value (<i>Actual</i>) is passed to
+                <b>Stage 5 (Calculate Score)</b>, where deterministic formulas normalize it against the reference
+                benchmark (<i>Ref</i>) into a <b>0–10 scale</b>:
+                <br>
+                • Higher is Better (<b>H</b>): Actual &lt; Ref &rarr; 7.50 &times; (Actual / Ref) &nbsp;|&nbsp; Actual
+                &ge; Ref &rarr; 7.50 + 2.50 &times; ((Actual - Ref) / Actual)
+                <br>
+                • Lower is Better (<b>L</b>): Actual &le; Ref &rarr; 7.50 + 2.50 &times; ((Ref - Actual) / Ref)
+                &nbsp;|&nbsp; Actual &gt; Ref &rarr; 7.50 &times; (Ref / Actual)
+                <br>
+                Multiplying each normalized score by its assigned weight (<i>Effective Weight &times; Score</i>) yields
+                the final composite location rank. Every extracted figure in the audit table below includes an exact
+                table citation, page number, and clickable government source URL for full auditability.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extraction Launch Card -->
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div class="card-title">Self-Fetching Official Government Public Data Engine & Extraction Pipeline</div>
+            <p style="font-size: 13px; color: var(--ey-text-muted); margin-top: 4px;">Zero-hallucination official source
+              extraction (MoE/AISHE, UGC, NAAC, TRAI, AAI, MoRTH, CEA, MoSPI ASI, DPIIT BRAP) with real government
+              citations.</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn-ey-secondary" onclick="refreshOfficialSources()" id="btn-refresh-sources">
+              🔄 Check / Refresh Sources
+            </button>
+            <button class="btn-ey-primary" onclick="runExtractionWithProgressMeter()" id="btn-run-extraction">
+              ⚡ Run Official Extraction Pipeline
+            </button>
+          </div>
+        </div>
+
+        <!-- REAL-TIME PROGRESS METER -->
+        <div id="progress-meter-card" class="card" style="display: none; border-top: 4px solid var(--ey-yellow);">
+          <div class="card-header" style="margin-bottom: 8px;">
+            <span class="card-title" id="progress-status-title">Pipeline Running...</span>
+            <b id="progress-percentage-label" style="color: var(--ey-deep-blue); font-size: 16px;">0%</b>
+          </div>
+
+          <!-- Progress Bar Container -->
+          <div
+            style="background-color: #E2E8F0; border-radius: 8px; height: 16px; overflow: hidden; position: relative;">
+            <div id="progress-bar-fill"
+              style="background-color: var(--ey-yellow); width: 0%; height: 100%; transition: width 0.3s ease; background-image: linear-gradient(45deg, rgba(0,0,0,0.06) 25%, transparent 25%, transparent 50%, rgba(0,0,0,0.06) 50%, rgba(0,0,0,0.06) 75%, transparent 75%, transparent); background-size: 24px 24px;">
+            </div>
+          </div>
+
+          <!-- Step Indicators -->
+          <div class="grid-4" style="margin-top: 14px; font-size: 12px;" id="progress-steps-container">
+            <div id="step-init" style="color: #64748B;">1. Initializing Sources...</div>
+            <div id="step-retrieve" style="color: #64748B;">2. Connecting to Official Portals...</div>
+            <div id="step-extract" style="color: #64748B;">3. Ingesting Census Tables...</div>
+            <div id="step-score" style="color: #64748B;">4. Computing Audit Proofs...</div>
+          </div>
+        </div>
+
+        <!-- Extraction Audit Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Extracted Metrics & Structured Evidence Audit Trail</span>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <label style="font-size: 12px; font-weight: 600;">Filter Location:</label>
+              <select id="filter-extraction-loc" class="form-control" style="width: 180px; padding: 4px 8px;"
+                onchange="renderExtractionTable()">
+                <option value="All">All Locations</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="ey-table" id="extraction-audit-table">
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Metric Code & Name</th>
+                  <th>Extracted Value</th>
+                  <th>Unit</th>
+                  <th>Data Year</th>
+                  <th>Benchmark Ref</th>
+                  <th>Benchmark Source</th>
+                  <th>Confidence</th>
+                  <th>Status</th>
+                  <th>Source Agency & Document</th>
+                  <th>Page / Table</th>
+                  <th>Canonical Source URL</th>
+                </tr>
+              </thead>
+              <tbody id="extraction-audit-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Proceed to Stage 5 Navigation -->
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;" class="card">
+          <div>
+            <b style="color: var(--ey-deep-blue); font-size: 14px;">Next Analytical Step:</b>
+            <span style="font-size: 13px; color: var(--ey-text-muted); margin-left: 8px;">
+              Apply deterministic scoring formulas to the extracted empirical evidence and inspect mathematical proof of
+              integrity.
+            </span>
+          </div>
+          <button class="btn-ey-primary" onclick="proceedToCalculateScore()" id="btn-proceed-to-stage5"
+            style="padding: 12px 24px; font-size: 14px;">
+            Proceed to Stage 5: Calculate Score & Audit ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB 5: CALCULATE SCORE -->
+      <!-- ============================================================= -->
+      <section id="tab-calculate-score" class="tab-pane">
+        <h1 class="page-title">Stage 5: Calculate Score</h1>
+        <p class="page-subtitle">Execute deterministic multi-criteria scoring across selected candidate locations with
+          strict geography isolation.</p>
+        <div class="ey-divider"></div>
+
+        <div class="grid-2">
+          <!-- Evaluation Scope Card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Candidate Evaluation Scope</span>
+              <span id="calc-geo-badge" class="badge-info">Level: State-wise</span>
+            </div>
+            <p style="font-size: 13px; color: var(--ey-text-muted); margin-bottom: 12px;">
+              Scoring strictly benchmarks locations at the same geography level. States are compared with States;
+              Districts with Districts.
+            </p>
+            <div class="form-group">
+              <label class="form-label">Active Candidate Locations:</label>
+              <div id="calc-candidate-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                <!-- Candidate tags -->
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 14px;">
+              <label class="form-label">Missing Data Treatment Policy:</label>
+              <p
+                style="font-size: 12px; color: #475569; background: #F8FAFC; padding: 10px; border-radius: 6px; border: 1px solid var(--ey-border);">
+                Zero synthetic multipliers or artificial 8.5/7.8 scores. Missing data points are marked N/A with 0
+                contribution and flagged in audit reports.
+              </p>
+            </div>
+          </div>
+
+          <!-- Execute Scoring Card -->
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <span class="card-title">Deterministic Scoring Formulas</span>
+              </div>
+              <ul
+                style="font-size: 12px; color: var(--ey-text-main); margin-left: 18px; margin-bottom: 16px; line-height: 1.6;">
+                <li><b>Higher is Better (H):</b> Actual &lt; Ref &rarr; 7.50 &times; (A/R) &nbsp;|&nbsp; Actual &ge; Ref
+                  &rarr; 7.50 + 2.50 &times; ((A-R)/A)</li>
+                <li><b>Lower is Better (L):</b> Actual &le; Ref &rarr; 7.50 + 2.50 &times; ((R-A)/R) &nbsp;|&nbsp;
+                  Actual &gt; Ref &rarr; 7.50 &times; (R/A)</li>
+                <li><b>Qualitative (QUAL):</b> Bounded score = min(10.0, max(0.0, Actual))</li>
+                <li><b>Composite Score:</b> Sum of (Normalized Score &times; Effective Weight) across all valid
+                  parameters.</li>
+              </ul>
+            </div>
+            <div>
+              <button class="btn-ey-primary" id="btn-calc-stage5" onclick="calculateScoresAndRank(false)"
+                style="width: 100%; justify-content: center; padding: 14px; font-size: 15px;">
+                Calculate Scores & Rank Locations
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 5 DETAILED CALCULATION BREAKDOWN CONTAINER -->
+        <div id="calc-score-details-container" style="display: none; margin-top: 24px;">
+
+          <!-- 1A. Single-Level Ranking Leaderboard (State-only OR District-only) -->
+          <div id="stage5-single-rankings-container">
+            <div class="card" style="border-left: 6px solid var(--ey-yellow);">
+              <div class="card-header">
+                <span class="card-title" id="stage5-single-rankings-title">Computed Candidate Rankings & Composite
+                  Scores</span>
+                <span class="badge-success" id="stage5-ranking-badge">Evaluated</span>
+              </div>
+              <div class="table-responsive">
+                <table class="ey-table" id="stage5-rankings-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Candidate Location</th>
+                      <th>Geography Level</th>
+                      <th>Composite Score (0-10)</th>
+                      <th>Recommendation Tier</th>
+                      <th>Leading Victory Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stage5-rankings-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1B. Dual-Level Ranking Tables (State vs State AND District vs District) -->
+          <div id="stage5-dual-rankings-container" style="display: none;">
+            <!-- State vs State Table -->
+            <div class="card" style="border-left: 6px solid #0284C7; margin-bottom: 20px;">
+              <div class="card-header" style="background: #F0F9FF;">
+                <div>
+                  <span class="card-title" style="color: #0369A1;">🏛️ State-Level Benchmark Rankings (State vs
+                    State)</span>
+                  <span style="font-size: 12px; color: var(--ey-text-muted); margin-left: 10px;">Scored independently
+                    among candidate States</span>
+                </div>
+                <span class="badge-info">State-wise Evaluation</span>
+              </div>
+              <div class="table-responsive">
+                <table class="ey-table" id="stage5-state-rankings-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Candidate State</th>
+                      <th>Level</th>
+                      <th>Composite Score (0-10)</th>
+                      <th>Recommendation Tier</th>
+                      <th>State Victory Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stage5-state-rankings-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- District vs District Table -->
+            <div class="card" style="border-left: 6px solid #16A34A; margin-bottom: 20px;">
+              <div class="card-header" style="background: #F0FDF4;">
+                <div>
+                  <span class="card-title" style="color: #15803D;">🏙️ District-Level Benchmark Rankings (District vs
+                    District)</span>
+                  <span style="font-size: 12px; color: var(--ey-text-muted); margin-left: 10px;">Scored independently
+                    among candidate Districts</span>
+                </div>
+                <span class="badge-success">District-wise Evaluation</span>
+              </div>
+              <div class="table-responsive">
+                <table class="ey-table" id="stage5-district-rankings-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Candidate District</th>
+                      <th>Parent State</th>
+                      <th>Composite Score (0-10)</th>
+                      <th>Recommendation Tier</th>
+                      <th>District Victory Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stage5-district-rankings-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Dedicated Parameter-by-Parameter Comparative Ranking Impact Table -->
+          <div class="card" style="margin-top: 20px; border-left: 6px solid var(--ey-deep-blue);"
+            id="stage5-param-impact-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Parameter-by-Parameter Comparative Ranking Impact Table</span>
+                <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 2px;">
+                  Comprehensive comparison showing how each parameter performs across candidates, which location holds
+                  the advantage, and its exact weighted contribution determining rankings.
+                </div>
+              </div>
+              <div id="stage5-param-level-selector" style="display: none; gap: 8px;">
+                <button id="btn-param-impact-state" class="btn-ey-primary" style="padding: 4px 12px; font-size: 11px;"
+                  onclick="renderParameterImpactTable(appState.scoringResults, 'state')">
+                  🏛️ State Comparison
+                </button>
+                <button id="btn-param-impact-district" class="btn-ey-secondary"
+                  style="padding: 4px 12px; font-size: 11px;"
+                  onclick="renderParameterImpactTable(appState.scoringResults, 'district')">
+                  🏙️ District Comparison
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="ey-table" id="stage5-param-impact-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Parameter & Code</th>
+                    <th>Benchmark Target</th>
+                    <th>Candidate Comparison & Norm Scores</th>
+                    <th>Leading Performer & Margin</th>
+                    <th>Allocated Weight</th>
+                    <th>Score Delta (&Delta;)</th>
+                    <th>Ranking Impact Status</th>
+                  </tr>
+                </thead>
+                <tbody id="stage5-param-impact-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Metric-by-Metric Side-by-Side Head-to-Head Comparison -->
+          <div class="card" style="margin-top: 20px; border-left: 6px solid var(--ey-yellow);">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Candidate Head-to-Head Comparative Metric Matrix</span>
+                <span id="stage5-h2h-subtitle"
+                  style="font-size: 13px; color: var(--ey-text-muted); margin-left: 10px;"></span>
+              </div>
+              <span class="badge-info">Comparative Advantage Rationale</span>
+            </div>
+            <p style="font-size: 12px; color: var(--ey-text-muted); margin-bottom: 12px;">
+              Side-by-side metric comparison demonstrating exactly why Higher is Better (H) or Lower is Better (L) gave
+              the winning score.
+            </p>
+            <div class="table-responsive">
+              <table class="ey-table" id="stage5-h2h-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Metric Name</th>
+                    <th>Rule Direction</th>
+                    <th id="stage5-h2h-loc1">Rank #1</th>
+                    <th id="stage5-h2h-loc2">Rank #2</th>
+                    <th>Winning Advantage</th>
+                    <th>Comparative Rationale (Why H or L Won)</th>
+                  </tr>
+                </thead>
+                <tbody id="stage5-h2h-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Full Deterministic Formula Calculation Table (Every Metric for Every Location) -->
+          <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Complete Deterministic Scoring Calculation Audit Table</span>
+                <span style="font-size: 12px; color: var(--ey-text-muted); margin-left: 10px;">(Raw Extracted Value ×
+                  Formula Math → Norm Score × Weight → Weighted Score)</span>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <label style="font-size: 12px; font-weight: 600;">Filter Location:</label>
+                <select id="stage5-filter-loc" class="form-control" style="width: 180px; padding: 4px 8px;"
+                  onchange="renderStage5ScoredTable()">
+                  <option value="All">All Candidate Locations</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="ey-table" id="stage5-calc-audit-table">
+                <thead>
+                  <tr>
+                    <th>Location</th>
+                    <th>Category</th>
+                    <th>Metric Code & Name</th>
+                    <th>Rule</th>
+                    <th>Raw Extracted Value</th>
+                    <th>Benchmark Value</th>
+                    <th>Benchmark Source</th>
+                    <th>Final Extraction (0-10)</th>
+                    <th>Weight (%)</th>
+                    <th>Final Scoring Contribution</th>
+                  </tr>
+                </thead>
+                <tbody id="stage5-calc-audit-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4. Excluded Metrics & Weight Renormalization Proof -->
+          <div class="card" style="margin-top: 20px; border-left: 6px solid #DC2626;">
+            <div class="card-header">
+              <div>
+                <span class="card-title" style="color: #991B1B;">Excluded Metrics & Mathematical Proof of Ranking
+                  Integrity</span>
+                <span style="font-size: 12px; color: var(--ey-text-muted); margin-left: 10px;">(Zero Synthetic Guesswork
+                  — Unverified Data Strictly Excluded)</span>
+              </div>
+              <span class="badge-danger" id="stage5-excluded-badge" style="background-color: #FEE2E2; color: #DC2626;">0
+                Excluded</span>
+            </div>
+            <div id="stage5-math-proof-banner"
+              style="background: #F8FAFC; border: 1px solid var(--ey-border); border-radius: 6px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; line-height: 1.5; color: #1E293B;">
+              <b>Renormalization Theorem:</b> When an official parameter cannot be verified from authoritative records,
+              its effective weight is set to 0.00%. The remaining verified weights are dynamically renormalized:
+              W_eff(i) = W_base(i) / &Sigma; W_base_valid. This mathematically guarantees that no candidate location is
+              artificially penalized or advantaged, and composite scores reflect 100% verified evidence.
+            </div>
+            <div class="table-responsive">
+              <table class="ey-table" id="stage5-excluded-table">
+                <thead>
+                  <tr>
+                    <th>Candidate Location</th>
+                    <th>Category</th>
+                    <th>Metric Code & Name</th>
+                    <th>Configured Base Weight</th>
+                    <th>Effective Weight Applied</th>
+                    <th>Reason for Exclusion</th>
+                    <th>Mathematical Treatment & Proof</th>
+                    <th>Action / Resolve Source</th>
+                  </tr>
+                </thead>
+                <tbody id="stage5-excluded-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Excluded Metric Resolver Panel -->
+            <div id="metric-resolver-panel" class="card"
+              style="display: none; margin-top: 16px; border: 2px solid #0284C7; background: #F0F9FF; border-radius: 8px;">
+              <div class="card-header" style="background: #E0F2FE;">
+                <span class="card-title" style="color: #0369A1;" id="resolver-title">⚡ Ingest Official Source for
+                  Excluded Metric</span>
+                <button class="btn-ey-secondary" onclick="closeMetricResolver()"
+                  style="padding: 2px 8px; font-size: 11px;">✕ Close</button>
+              </div>
+              <div style="padding: 16px;">
+                <input type="hidden" id="resolve-location-input">
+                <input type="hidden" id="resolve-metric-code-input">
+                <div class="grid-3" style="margin-bottom: 12px;">
+                  <div>
+                    <label class="form-label">Location</label>
+                    <div id="resolve-location-label" style="font-weight: 700; color: #1E293B;"></div>
+                  </div>
+                  <div>
+                    <label class="form-label">Metric Code & Name</label>
+                    <div id="resolve-metric-label" style="font-weight: 700; color: #1E293B;"></div>
+                  </div>
+                  <div>
+                    <label class="form-label">Category</label>
+                    <div id="resolve-category-label" style="font-weight: 600; color: #0284C7;"></div>
+                  </div>
+                </div>
+
+                <div id="remembered-source-banner"
+                  style="display: none; margin-bottom: 12px; padding: 8px 12px; background: #DCFCE7; border-left: 4px solid #16A34A; border-radius: 4px; font-size: 12px; color: #166534;">
+                  <!-- Dynamic Memory Notice -->
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 14px;">
+                  <div>
+                    <label class="form-label">1. Upload Source Document (PDF, CSV, Excel, TXT)</label>
+                    <input type="file" id="resolve-file-input" class="form-input" accept=".pdf,.csv,.xlsx,.xls,.txt">
+                    <span style="font-size: 11px; color: #64748B;">Upload official government gazette, tariff order, or
+                      census release. Value will be extracted automatically.</span>
+                  </div>
+                  <div>
+                    <label class="form-label">2. Or Official Web Portal / Gazette URL</label>
+                    <input type="text" id="resolve-url-input" class="form-input"
+                      placeholder="https://e-gazette.gov.in/...">
+                    <span style="font-size: 11px; color: #64748B;">Provide URL to official page; system will parse and
+                      extract value.</span>
+                  </div>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                  <label class="form-label">3. Extracted / Verified Numeric Value (Optional - extracted automatically
+                    from document or URL)</label>
+                  <input type="number" step="any" id="resolve-value-input" class="form-input"
+                    placeholder="Auto-extracted or enter verified value (e.g. 13850 or 8.5)"
+                    style="max-width: 380px; font-weight: 700; font-size: 14px;">
+                  <span style="font-size: 11px; color: #64748B; display: block; margin-top: 4px;">Leave blank to
+                    auto-extract from the uploaded document/URL, or enter a verified number manually.</span>
+                </div>
+
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                  <button class="btn-ey-primary" id="btn-run-reextraction" onclick="submitMetricResolution()">
+                    ⚡ Run Extraction & Save to Memory
+                  </button>
+                  <button class="btn-ey-secondary" id="btn-rescore-after-resolve" onclick="calculateScoresAndRank()"
+                    style="display: none; background: #16A34A; color: white; border: none; font-weight: 700; padding: 10px 18px;">
+                    🔄 Re-Score Assessment & Update Leaderboard
+                  </button>
+                  <span id="resolve-status-msg" style="font-size: 13px; font-weight: 600;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation to Stage 6 -->
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <button class="btn-ey-primary" onclick="switchTab('tab-leaderboard')"
+              style="padding: 14px 24px; font-size: 14px;">
+              Proceed to Stage 6: Benchmarking Charts & Radar Profiles ➔
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB 6: BENCHMARK LEADERBOARD & COMPARATIVE ANALYTICS -->
+      <!-- ============================================================= -->
+      <section id="tab-leaderboard" class="tab-pane">
+        <h1 class="page-title">Stage 6: Candidate Benchmarking & Comparative Analytics</h1>
+        <p class="page-subtitle">Deterministic formula scoring, category profiles, metric-by-metric head-to-head
+          comparison, and comparative analytics explaining why the top location leads.</p>
+        <div class="ey-divider"></div>
+
+        <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <button class="btn-ey-primary" onclick="calculateScoresAndRank()" id="btn-calc-scores">
+              Calculate Score & Refresh Leaderboard
+            </button>
+            <span id="scoring-geo-badge" class="badge-info">Active Level: State-wise</span>
+          </div>
+          <span id="scoring-freeze-indicator" style="font-size: 13px; color: var(--ey-text-muted);">
+            Configuration frozen via Parameter Registry
+          </span>
+        </div>
+
+        <!-- Hierarchical Benchmarking View Switcher (State vs State & District vs District) -->
+        <div id="hierarchical-tab-bar"
+          style="display: none; margin-bottom: 20px; background: #F1F5F9; padding: 10px; border-radius: 8px; border: 1px solid var(--ey-border);">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <span style="font-size: 13px; font-weight: 700; color: #1E293B;">Dual Benchmarking View:</span>
+            <button class="btn-ey-primary" id="btn-view-districts-lb" onclick="switchHierarchicalView('District')"
+              style="padding: 6px 14px; font-size: 12px;">
+              📍 Candidate Districts Leaderboard
+            </button>
+            <button class="btn-ey-secondary" id="btn-view-states-lb" onclick="switchHierarchicalView('State')"
+              style="padding: 6px 14px; font-size: 12px;">
+              🏛️ Candidate States Leaderboard
+            </button>
+            <span id="hierarchical-view-indicator" class="badge-info" style="margin-left: auto;">Showing: District
+              Benchmarking</span>
+          </div>
+        </div>
+
+        <!-- Leaderboard KPI Cards -->
+        <div id="leaderboard-kpi-container" class="grid-4" style="margin-bottom: 24px;">
+          <!-- Dynamically populated KPI cards -->
+        </div>
+
+        <!-- Comparative Explanation Callout -->
+        <div id="comparative-analysis-box" class="card"
+          style="background-color: var(--ey-deep-blue); color: #FFFFFF; border-left: 6px solid var(--ey-yellow); display: none;">
+          <!-- Dynamically populated comparative narrative -->
+        </div>
+
+        <!-- Metric-by-Metric Head-to-Head Comparison Matrix (Location A vs Location B) -->
+        <div id="head-to-head-matrix-card" class="card"
+          style="display: none; border-left: 6px solid var(--ey-yellow); margin-bottom: 24px;">
+          <div class="card-header">
+            <div>
+              <span class="card-title">Metric-by-Metric Head-to-Head Comparison Matrix</span>
+              <span id="head-to-head-subtitle"
+                style="font-size: 13px; color: var(--ey-text-muted); margin-left: 10px;"></span>
+            </div>
+            <span class="badge-success">Deterministic Verification</span>
+          </div>
+          <p style="font-size: 12px; color: var(--ey-text-muted); margin-bottom: 12px;">
+            Comprehensive side-by-side comparison between leading candidate locations across Highway Density, Port
+            Proximity, Power Reliability, ASI Operating Factories, Gross Output, and Policy Incentives with explicit
+            winning rationale.
+          </p>
+          <div class="table-responsive">
+            <table class="ey-table" id="head-to-head-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Metric Name</th>
+                  <th>Criteria Rule</th>
+                  <th id="h2h-col-loc1">Rank #1</th>
+                  <th id="h2h-col-loc2">Rank #2</th>
+                  <th>Winner & Advantage</th>
+                  <th>Comparative Rationale & Impact</th>
+                </tr>
+              </thead>
+              <tbody id="head-to-head-tbody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Category Score Drill-down Modal/Container -->
+        <div id="category-drilldown-card" class="card"
+          style="display: none; border-top: 4px solid var(--ey-accent-blue);">
+          <div class="card-header">
+            <span class="card-title" id="drilldown-title">Category Breakdown & Formula Math</span>
+            <button class="btn-ey-secondary" style="padding: 2px 8px; font-size: 11px;"
+              onclick="closeCategoryDrilldown()">Close Drilldown</button>
+          </div>
+          <div id="drilldown-content"></div>
+        </div>
+
+        <!-- Interactive Plotly Visual Charts (Row 1: Overall Leaderboard & Category Comparison) -->
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">1. Overall Composite Score Leaderboard</span>
+            </div>
+            <div id="plotly-leaderboard-bar" style="height: 380px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">2. Category-Wise Performance Benchmark</span>
+            </div>
+            <div id="plotly-category-bar" style="height: 380px;"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Plotly Visual Charts (Row 2: Radar Profile & Multimodal Logistics) -->
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">3. Multi-Dimensional Radar Profile</span>
+            </div>
+            <div id="plotly-radar-chart" style="height: 380px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">4. Multimodal Logistics Benchmark (Distance in km)</span>
+            </div>
+            <div id="plotly-multimodal-logistics" style="height: 380px;"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Plotly Visual Charts (Row 3: Power vs Tariff & ASI Scale) -->
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">5. Power Reliability vs. Tariff Matrix</span>
+            </div>
+            <div id="plotly-power-tariff" style="height: 380px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">6. ASI Industrial Scale & Capital Investment</span>
+            </div>
+            <div id="plotly-asi-scale" style="height: 380px;"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Plotly Visual Charts (Row 4: Weight Contribution & Head-to-Head Delta) -->
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">7. Parameter Weight Contribution Analysis</span>
+            </div>
+            <div id="plotly-weight-contribution" style="height: 380px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">8. Head-to-Head Score Delta vs Rank #1</span>
+            </div>
+            <div id="plotly-head-to-head-delta" style="height: 380px;"></div>
+          </div>
+        </div>
+
+        <!-- Intermediate Score Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Deterministic Intermediate Scorecard Table</span>
+          </div>
+          <div class="table-responsive">
+            <table class="ey-table" id="scored-table">
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Category</th>
+                  <th>Metric Name</th>
+                  <th>Type</th>
+                  <th>Actual Value</th>
+                  <th>Reference</th>
+                  <th>Norm Score (0-10)</th>
+                  <th>Weight</th>
+                  <th>Weighted Contribution</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody id="scored-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Proceed to Stage 7 Navigation -->
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;" class="card">
+          <div>
+            <b style="color: var(--ey-deep-blue); font-size: 14px;">Next Analytical Step:</b>
+            <span style="font-size: 13px; color: var(--ey-text-muted); margin-left: 8px;">
+              Review Rank #1 strategic recommendation, key competitive drivers, and vulnerability risk mitigation.
+            </span>
+          </div>
+          <button class="btn-ey-primary" onclick="switchTab('tab-recommendation')" id="btn-proceed-to-stage7"
+            style="padding: 12px 24px; font-size: 14px;">
+            Proceed to Stage 7: Strategic Recommendation ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB 7: STRATEGIC LOCATION RECOMMENDATION -->
+      <!-- ============================================================= -->
+      <section id="tab-recommendation" class="tab-pane">
+        <h1 class="page-title">Stage 7: Strategic Location Recommendation</h1>
+        <p class="page-subtitle">Data-driven executive recommendation for Rank #1 candidate with dimensional strengths,
+          vulnerability analysis, and primary source provenance.</p>
+        <div class="ey-divider"></div>
+
+        <!-- Dual Level Recommendation Switcher for Option 3 -->
+        <div id="rec-hierarchical-switcher" style="display: none; margin-bottom: 20px;">
+          <div style="display: inline-flex; background: #E2E8F0; padding: 4px; border-radius: 8px; gap: 8px;">
+            <button id="btn-rec-state" class="btn-ey-primary"
+              style="padding: 10px 22px; font-size: 13px; font-weight: 700; border-radius: 6px;"
+              onclick="switchRecommendationLevel('state')">
+              🏛️ State Strategic Recommendation
+            </button>
+            <button id="btn-rec-district" class="btn-ey-secondary"
+              style="padding: 10px 22px; font-size: 13px; font-weight: 700; background: transparent; border: none; color: #475569; border-radius: 6px;"
+              onclick="switchRecommendationLevel('district')">
+              🏙️ District Strategic Recommendation
+            </button>
+          </div>
+        </div>
+
+        <!-- Recommendation Banner Card -->
+        <div id="rec-top-banner" class="card"
+          style="background-color: var(--ey-deep-blue); color: #FFFFFF; border-left: 6px solid var(--ey-yellow);">
+          <!-- Top recommendation details -->
+        </div>
+
+        <div class="grid-2">
+          <!-- Strengths Card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" style="color: #16A34A;">Key Competitive Strengths (Top Positive Drivers)</span>
+            </div>
+            <div id="rec-strengths-content" style="font-size: 13px; line-height: 1.6;">
+              <!-- Strengths list -->
+            </div>
+          </div>
+
+          <!-- Vulnerabilities & Due Diligence -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" style="color: #DC2626;">Vulnerability Areas & Risk Mitigation Focus</span>
+            </div>
+            <div id="rec-weaknesses-content" style="font-size: 13px; line-height: 1.6;">
+              <!-- Weaknesses list -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Audit & Deliverables Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Data Completeness & Official Deliverables</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div id="rec-audit-summary" style="font-size: 13px; color: var(--ey-text-muted);">
+              <!-- Audit summary -->
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="btn-ey-primary" onclick="downloadExecutivePPT()">Download PPT (.pptx)</button>
+              <button class="btn-ey-secondary" onclick="downloadExecutivePDF()">Download PDF (.pdf)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Open Executive Project Detail Dossier -->
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;" class="card">
+          <div>
+            <b style="color: var(--ey-deep-blue); font-size: 14px;">Assessment Complete — Executive Project Dossier
+              Unlocked</b>
+            <div style="font-size: 13px; color: var(--ey-text-muted); margin-top: 4px;">
+              Access the complete consolidated project record with candidate rankings, custom weights, and client
+              deliverables.
+            </div>
+          </div>
+          <button class="btn-ey-primary" onclick="openExecutiveDossier()" id="btn-open-dossier"
+            style="padding: 12px 24px; font-size: 14px;">
+            View Executive Project Detail Dossier ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- TAB 7: EXECUTIVE REPORT HUB (PPT & PDF DOWNLOADS) -->
+      <!-- ============================================================= -->
+      <section id="tab-reports" class="tab-pane">
+        <h1 class="page-title">Executive Report Hub</h1>
+        <p class="page-subtitle">Generate and download comprehensive, EY-branded client deliverables in PowerPoint
+          (.pptx) and PDF formats.</p>
+        <div class="ey-divider"></div>
+
+        <div class="card"
+          style="background-color: var(--ey-deep-blue); color: #FFFFFF; border-top: 5px solid var(--ey-yellow);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h2 style="color: var(--ey-yellow); margin-bottom: 8px;">Executive Client Deliverables</h2>
+              <p style="color: #CBD5E1; font-size: 14px;">Includes Executive Summary, Leaderboard, Logistics, Utilities,
+                ASI Census profiles, and multi-location comparative advantages.</p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <button class="btn-ey-primary" onclick="downloadExecutivePPT()"
+                style="font-size: 14px; padding: 12px 20px;">
+                Download PPT (.pptx)
+              </button>
+              <button class="btn-ey-secondary" onclick="downloadExecutivePDF()"
+                style="font-size: 14px; padding: 12px 20px;">
+                Download PDF (.pdf)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Presentation Slide Structure (Comprehensive 15+ Slide Deck)</span>
+          </div>
+          <div class="grid-3">
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 1: Title & Executive Scope</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">NIC classification, author
+                provenance, project title</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 2: Executive Summary & Recommendation
+              </div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;"> Recommended site with gold
+                badge & drivers</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 3: Methodology & Scoring Framework</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Deterministic normalization
+                formulas H, L, QUAL</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 4: Weight Allocation Hierarchy</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Category weighting breakdown
+                (100%)</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 5: Candidate Benchmark Leaderboard</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Rankings, composite scores,
+                and confidence</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 6: Category Dimension Benchmarks</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Normalized dimension matrix
+                (0-10)</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 7: Logistics & Connectivity Profile</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Highways, DFC rail sidings,
+                deepwater ports</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 8: Utilities & Power Reliability</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">HT industrial power, tariffs,
+                AT&C losses</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 9: MoSPI ASI Census Data Profile</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Operating factory counts,
+                capital stock, gross output</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 10: Manpower & Wage Economics</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Technical graduates, daily
+                wage rates, labor stability</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 11: Regulatory & Single Window Index
+              </div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Statutory turnaround days,
+                BRAP compliance</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 12: Incentives & Policy Subsidies</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Capital investment subsidies,
+                SGST refunds</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 13: Why Rank #1 Leads</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Comparative analysis
+                explaining advantages</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 14: Implementation Roadmap</div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Due diligence steps and
+                execution milestones</div>
+            </div>
+            <div class="kpi-card"
+              style="background-color: #F8FAFC; color: var(--ey-text-main); border: 1px solid var(--ey-border); border-top: 3px solid var(--ey-yellow);">
+              <div style="font-weight: 700; color: var(--ey-deep-blue);">Slide 15: Governance & Provenance Statement
+              </div>
+              <div style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">Audit trail of primary
+                government sources</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Custom Parameter Modal -->
+  <div id="custom-param-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="card-title" style="margin-bottom: 16px;">Add Custom Evaluation Factor</div>
+      <div class="form-group">
+        <label class="form-label">Parameter Name</label>
+        <input type="text" id="cust-param-name" class="form-control" placeholder="e.g. Student Hostels Availability">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="cust-param-cat" class="form-control">
+          <option value="Logistics & Connectivity">Logistics & Connectivity</option>
+          <option value="Utilities Infrastructure">Utilities Infrastructure</option>
+          <option value="Sector Ecosystem">Sector Ecosystem</option>
+          <option value="Manpower Ecosystem">Manpower Ecosystem</option>
+          <option value="Regulatory & Approvals">Regulatory & Approvals</option>
+          <option value="Incentives & Subsidies">Incentives & Subsidies</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Scoring Type</label>
+          <select id="cust-param-type" class="form-control">
+            <option value="QUAL">Qualitative (0-10)</option>
+            <option value="H">Higher is Better (H)</option>
+            <option value="L">Lower is Better (L)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Benchmark Reference Value</label>
+          <input type="number" id="cust-param-ref" class="form-control" value="10.0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Allocated Weight</label>
+        <input type="number" id="cust-param-weight" class="form-control" value="0.05" step="0.01" min="0.01" max="0.30">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button class="btn-ey-secondary" onclick="closeCustomParamModal()">Cancel</button>
+        <button class="btn-ey-primary" onclick="submitCustomParameter()">Save & Re-Score Instantly</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Go Live / Network Access Modal -->
+  <div id="go-live-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="card-title" style="margin-bottom: 8px;"> Live Server & Network Access</div>
+      <p style="font-size: 13px; color: var(--ey-text-muted); margin-bottom: 16px;">
+        The EY LIDSS Dashboard is running live. Colleagues on your local network or LAN can access it directly.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">Local Access URL (This Machine)</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="live-local-url" class="form-control" readonly value="http://127.0.0.1:8000">
+          <button class="btn-ey-secondary" onclick="copyToClipboard('live-local-url')"> Copy</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">LAN / Office Network URL (Other Devices)</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="live-lan-url" class="form-control" readonly value="http://localhost:8000">
+          <button class="btn-ey-secondary" onclick="copyToClipboard('live-lan-url')"> Copy</button>
+        </div>
+        <span style="font-size: 11px; color: #15803D; font-weight: 600; margin-top: 4px; display: block;">
+          Any laptop or tablet on the same Wi-Fi/Ethernet network can open this link.
+        </span>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button class="btn-ey-primary" onclick="closeGoLiveModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20260909_v1"></script>
+</body>
+
+</html>

@@ -1,0 +1,182 @@
+{
+  "1c3e61c7d0f500e52a47a4ce11a756cdccf6dee046965c395bd26d2750eb0fb8": {
+    "url": "https://aishe.gov.in",
+    "final_url": "https://aishe.gov.in/",
+    "retrieved_at": "2026-09-09 14:51:33",
+    "content_hash": "67958c8fe2243c391a49c7d71c98743016dcd0459162e220aacb600576c707f0",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "1c3e61c7d0f500e52a47a4ce11a756cdccf6dee046965c395bd26d2750eb0fb8.html",
+    "status_code": 200
+  },
+  "b16d24f8104239b11b20a8125059261661a351b071916aa73f4bcef056ed236f": {
+    "url": "https://www.naac.gov.in",
+    "final_url": "https://www.naac.gov.in/",
+    "retrieved_at": "2026-09-09 14:51:46",
+    "content_hash": "c17d3ab53d87de7e809218713f98fe7545f2875e1fe80edb748621851d52db16",
+    "content_type": "text/html",
+    "file_name": "b16d24f8104239b11b20a8125059261661a351b071916aa73f4bcef056ed236f.html",
+    "status_code": 200
+  },
+  "4a38d191436f15574a392bf656f6783ce8bc65f0736ac87eedf9c507b6b35ceb": {
+    "url": "https://www.ugc.gov.in",
+    "final_url": "https://www.ugc.gov.in/",
+    "retrieved_at": "2026-09-09 14:51:47",
+    "content_hash": "5c8bf05071e7ea2b6f2b7322836b6031500c3ebf8c8cb7cc63a3aeae0b5f24dd",
+    "content_type": "text/html; charset=utf-8",
+    "file_name": "4a38d191436f15574a392bf656f6783ce8bc65f0736ac87eedf9c507b6b35ceb.html",
+    "status_code": 200
+  },
+  "1c3e61c7d0f500e5": {
+    "url": "https://aishe.gov.in",
+    "final_url": "https://aishe.gov.in/",
+    "retrieved_at": "2026-09-10 21:11:38",
+    "content_hash": "a895b3a87c6fd7848d96ff35ddbd6666df6df7cdf4b0ba2eaa634de1fc624f55",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "1c3e61c7d0f500e5.html",
+    "status_code": 200
+  },
+  "b16d24f8104239b1": {
+    "url": "https://www.naac.gov.in",
+    "final_url": "https://www.naac.gov.in/",
+    "retrieved_at": "2026-09-10 21:11:39",
+    "content_hash": "c17d3ab53d87de7e809218713f98fe7545f2875e1fe80edb748621851d52db16",
+    "content_type": "text/html",
+    "file_name": "b16d24f8104239b1.html",
+    "status_code": 200
+  },
+  "4a38d191436f1557": {
+    "url": "https://www.ugc.gov.in",
+    "final_url": "https://www.ugc.gov.in/",
+    "retrieved_at": "2026-09-10 21:11:40",
+    "content_hash": "f9d5a4b6ba7dfb256a1001a96c745bca1ababd4c4906c7e2c5ccd3233399db94",
+    "content_type": "text/html; charset=utf-8",
+    "file_name": "4a38d191436f1557.html",
+    "status_code": 200
+  },
+  "37cb68c19e8a2197": {
+    "url": "https://shipmin.gov.in/sites/default/files/BPS%202024-25_compressed.pdf",
+    "final_url": "https://shipmin.gov.in/sites/default/files/BPS%202024-25_compressed.pdf",
+    "retrieved_at": "2026-09-28 11:43:53",
+    "content_hash": "c443531e8b7acd3d6912b25b99c97b2b2388fcba9d18d60123e2513fcd76e478",
+    "content_type": "application/pdf",
+    "file_name": "LOG-CMP-001-6.pdf",
+    "status_code": 200
+  },
+  "400507684e1b0af3": {
+    "url": "https://shipmin.gov.in/sites/default/files/BPS2020.pdf",
+    "final_url": "https://shipmin.gov.in/sites/default/files/BPS2020.pdf",
+    "retrieved_at": "2026-09-25 12:04:33",
+    "content_hash": "ad1af140a52c4280bcc33ebac439339485fe2ed2dfe25a1fada0ab74f2d053a8",
+    "content_type": "application/pdf",
+    "file_name": "LOG-CMP-001.pdf",
+    "status_code": 200
+  },
+  "bc2e953511dc62e0": {
+    "url": "https://www.nacfs.in/members.html",
+    "final_url": "https://www.nacfs.in/members.html",
+    "retrieved_at": "2026-09-28 16:11:30",
+    "content_hash": "d3fcbdde3200b3396ddcc43ab47815536d52124d0a0eb2f751a4322636b26fe2",
+    "content_type": "text/html",
+    "file_name": "bc2e953511dc62e0.html",
+    "status_code": 200
+  },
+  "f3d0828a4208ef01": {
+    "url": "https://aai.aero/sites/default/files/traffic-news/Mar2k26Annex6.pdf",
+    "final_url": "https://aai.aero/sites/default/files/traffic-news/Mar2k26Annex6.pdf",
+    "retrieved_at": "2026-09-28 16:52:13",
+    "content_hash": "5c70a1cb100df8c4d30e9655563c909743bc5fc57a62ff3122adff069b768b65",
+    "content_type": "application/pdf",
+    "file_name": "LOG-AIR-001-2.pdf",
+    "status_code": 200
+  },
+  "1f7124485da7063d": {
+    "url": "https://aai.aero/sites/default/files/traffic-news/Mar2k26Annex5.pdf",
+    "final_url": "https://aai.aero/sites/default/files/traffic-news/Mar2k26Annex5.pdf",
+    "retrieved_at": "2026-09-28 16:52:41",
+    "content_hash": "1d913ad4cdbb587644bd0532315aa7e9c9e5da144b100f433fe47de5584eb8aa",
+    "content_type": "application/pdf",
+    "file_name": "LOG-AIR-001-3.pdf",
+    "status_code": 200
+  },
+  "448d1af0c3b60123": {
+    "url": "https://cea.nic.in",
+    "final_url": "https://cea.nic.in/",
+    "retrieved_at": "2026-09-28 17:11:42",
+    "content_hash": "3f8b4061cf535a1d61575e56b51d26ebdc2c03f90b15e6ae4277ca453135c81b",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "448d1af0c3b60123.html",
+    "status_code": 200
+  },
+  "1b2b9a426b126ff5": {
+    "url": "https://cgwb.gov.in",
+    "final_url": "https://cgwb.gov.in/",
+    "retrieved_at": "2026-09-28 17:12:09",
+    "content_hash": "8b14556937c65eedc7112fd261a7141c502fd1c6062af1fe3c3f294f76ba3533",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "1b2b9a426b126ff5.html",
+    "status_code": 200
+  },
+  "cb6e2cf83c3d3044": {
+    "url": "https://cercind.gov.in",
+    "final_url": "https://cercind.gov.in/",
+    "retrieved_at": "2026-09-28 17:12:15",
+    "content_hash": "58d4a5d1c47f77bc2618cf29f9183fcb2ead3e74686467f6c06322e000c0a5ab",
+    "content_type": "text/html",
+    "file_name": "cb6e2cf83c3d3044.html",
+    "status_code": 200
+  },
+  "ec07672042b70c5f": {
+    "url": "https://mospi.gov.in",
+    "final_url": "https://mospi.gov.in/",
+    "retrieved_at": "2026-09-28 17:12:21",
+    "content_hash": "19243c696945693aad6798d62736d234005b1ce95fbeccb75abab2375deee275",
+    "content_type": "text/html; charset=utf-8",
+    "file_name": "ec07672042b70c5f.html",
+    "status_code": 200
+  },
+  "77202a36a44f8587": {
+    "url": "https://dpiit.gov.in",
+    "final_url": "https://www.dpiit.gov.in/",
+    "retrieved_at": "2026-09-28 17:12:38",
+    "content_hash": "69fc2958caa48cbe89d155f1c9eacf1132dd55b5d36c8061facd9e73f7984b2e",
+    "content_type": "text/html; charset=utf-8",
+    "file_name": "77202a36a44f8587.html",
+    "status_code": 200
+  },
+  "93b6197f09a5e169": {
+    "url": "https://aicte-india.org",
+    "final_url": "https://aicte.gov.in/",
+    "retrieved_at": "2026-09-28 17:12:44",
+    "content_hash": "ea3e701e5fd92419e19e0f36c8ae261fad16ce2f4b6460ff6fe574107287344a",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "93b6197f09a5e169.html",
+    "status_code": 200
+  },
+  "52f06c4e75078bb3": {
+    "url": "https://labourbureau.gov.in",
+    "final_url": "https://labourbureau.gov.in/",
+    "retrieved_at": "2026-09-28 17:12:51",
+    "content_hash": "029244f4fd59a4c3fcd872922ad91287617a445f2bdd8a2f4d1d9e23268a86f0",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "52f06c4e75078bb3.html",
+    "status_code": 200
+  },
+  "d9d9d5ce3ebb2606": {
+    "url": "https://nsws.gov.in",
+    "final_url": "https://www.nsws.gov.in:443/",
+    "retrieved_at": "2026-09-28 17:13:06",
+    "content_hash": "c27f8d792617c060220e5354976a849d1a96bc634a49e54cc76b5dbb4e50e7cc",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "d9d9d5ce3ebb2606.html",
+    "status_code": 200
+  },
+  "32e2d9483e905548": {
+    "url": "https://gstcouncil.gov.in",
+    "final_url": "https://gstcouncil.gov.in/",
+    "retrieved_at": "2026-10-05 14:14:54",
+    "content_hash": "ca174dbaa86754d6c486762de577166a2f7e7c447a3cc84af57be20265b53503",
+    "content_type": "text/html; charset=UTF-8",
+    "file_name": "32e2d9483e905548.html",
+    "status_code": 200
+  }
+}

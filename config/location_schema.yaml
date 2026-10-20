@@ -1,0 +1,84 @@
+version: 3.0.0
+description: Sector-Adaptive Location Table Attribute Schema for EY LIDSS
+default_columns:
+- name: location_name
+  label: Location / Hub
+  source_doc: Master Directory
+- name: state
+  label: State
+  source_doc: Master Directory
+- name: tier
+  label: Industrial Tier
+  source_doc: Master Directory
+- name: region
+  label: Region
+  source_doc: Master Directory
+sector_columns:
+  manufacturing:
+  - name: industrial_corridor
+    label: Industrial Corridor
+    source_doc: DPIIT Corridor Alignment
+  - name: major_port_access
+    label: Deepwater Port / Access
+    source_doc: State Maritime Board
+  - name: rail_connectivity
+    label: DFC Rail Siding
+    source_doc: DFCCIL Siding Network
+  - name: airport_proximity_km
+    label: Cargo Airport (km)
+    source_doc: State Industrial Profile
+  - name: power_reliability_rating
+    label: Power Rating (0-10)
+    source_doc: India Energy Outlook 2021
+  education:
+  - name: industrial_corridor
+    label: Education Hub / Corridor
+    source_doc: State Higher Education Roster
+  - name: airport_proximity_km
+    label: Airport Access (km)
+    source_doc: State Profile
+  - name: rail_connectivity
+    label: Inter-City Rail Hub
+    source_doc: Indian Railways Network
+  - name: power_reliability_rating
+    label: Campus Power & Fiber Rating
+    source_doc: State Fact Sheet 2024-25
+  healthcare:
+  - name: industrial_corridor
+    label: Medi-City / Health Cluster
+    source_doc: State Health Mission
+  - name: airport_proximity_km
+    label: Emergency Airport (km)
+    source_doc: AAI Air Ambulance Directory
+  - name: rail_connectivity
+    label: Patient Transit Rail Hub
+    source_doc: State Profile
+  - name: power_reliability_rating
+    label: Hospital Power Reliability
+    source_doc: State Fact Sheet 2024-25
+  it:
+  - name: industrial_corridor
+    label: IT / Tech Corridor
+    source_doc: State Electronics & IT Mission
+  - name: airport_proximity_km
+    label: Intl Airport Proximity (km)
+    source_doc: State Profile
+  - name: rail_connectivity
+    label: Metro / Urban Transit Line
+    source_doc: Urban Transport Directorate
+  - name: power_reliability_rating
+    label: Data Center Power Rating
+    source_doc: State Electricity Board
+  logistics:
+  - name: industrial_corridor
+    label: National Freight Corridor
+    source_doc: PM Gati Shakti NMP
+  - name: major_port_access
+    label: Port Terminal / Inland Depot
+    source_doc: Maritime Board / Concor
+  - name: rail_connectivity
+    label: Freight Yard / DFC Link
+    source_doc: DFCCIL Rail Network
+  - name: airport_proximity_km
+    label: Air Cargo Terminal (km)
+    source_doc: AAI Cargo Wing

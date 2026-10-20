@@ -4,6 +4,7 @@ pdf_sources:
   - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\Mar2k26Annex4.pdf"
   - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\India_Energy_Outlook_2021.pdf"
   - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\state_fact_sheet_2024_25.pdf"
+ 
 
 web_sources:
 
@@ -11,6 +12,10 @@ web_sources:
   - url: "https://facilities.aicte-india.org/dashboard/pages/angulardashboard.php#!/approved"
   - url: "https://iced.niti.gov.in/state-report/"
   - url: "https://www.niti.gov.in/"
+  - url: "https://shipmin.gov.in/en/division/transport-research"
+  - url: "https://teriin.org/"
+  - url: "https://facilities.aicte-india.org/"
+  - url: "https://mines.gov.in/webportal/statemineralscenario"
 
 excel_sources:
   - path: "C:\\Users\\Arunima Banerjee\\Downloads\\Location_assessment\\lidss_mvp\\documents\\uploads\\Exports at Principal Commodity Level_Sample_Data.csv"
