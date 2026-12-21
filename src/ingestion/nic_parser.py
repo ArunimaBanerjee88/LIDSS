@@ -428,6 +428,30 @@ class NICParser:
             return "utilities"
         elif norm.startswith("41") or norm.startswith("42") or norm.startswith("43") or norm == "F":
             return "construction"
+        elif norm.startswith("45") or norm.startswith("46") or norm.startswith("47") or norm == "G":
+            return "trade"
+        elif norm.startswith("55") or norm.startswith("56") or norm == "I":
+            return "hospitality"
+        elif norm.startswith("58") or norm.startswith("59") or norm.startswith("60"):
+            return "media"
+        elif norm.startswith("64") or norm.startswith("65") or norm.startswith("66"):
+            return "finance"
+        elif norm.startswith("68") or norm == "L":
+            return "realestate"
+        elif any(norm.startswith(str(value)) for value in range(69, 76)) or norm == "M":
+            return "professional"
+        elif any(norm.startswith(str(value)) for value in range(77, 83)) or norm == "N":
+            return "admin"
+        elif norm.startswith("84") or norm == "O":
+            return "government"
+        elif any(norm.startswith(str(value)) for value in range(90, 94)) or norm == "R":
+            return "arts"
+        elif any(norm.startswith(str(value)) for value in range(94, 97)) or norm == "S":
+            return "services"
+        elif norm.startswith("97") or norm.startswith("98") or norm == "T":
+            return "households"
+        elif norm.startswith("99") or norm == "U":
+            return "extraterritorial"
         return "manufacturing"
 
 

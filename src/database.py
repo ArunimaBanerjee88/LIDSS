@@ -33,6 +33,33 @@ def get_table_columns(cursor: sqlite3.Cursor, table_name: str) -> Set[str]:
     return {row["name"] if isinstance(row, sqlite3.Row) else row[1] for row in rows}
 
 
+def migrate_extraction_project_key(conn):
+    """Rebuild the legacy unique key atomically, preserving rows and indexes."""
+    import re
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='extracted_values'").fetchone()
+    if not row or not re.search(r"UNIQUE\s*\(\s*location_name\s*,\s*metric_code\s*\)", row[0], re.I):
+        return
+    sql = re.sub(r"UNIQUE\s*\(\s*location_name\s*,\s*metric_code\s*\)",
+                 "UNIQUE(project_id, location_name, metric_code)", row[0], flags=re.I)
+    sql = sql.replace("CREATE TABLE extracted_values", "CREATE TABLE extracted_values_new", 1)
+    sql = sql.replace('CREATE TABLE "extracted_values"', 'CREATE TABLE extracted_values_new', 1)
+    indexes = conn.execute("SELECT sql FROM sqlite_master WHERE tbl_name='extracted_values' AND type IN ('index','trigger') AND sql IS NOT NULL").fetchall()
+    conn.execute("SAVEPOINT project_key")
+    try:
+        conn.execute(sql)
+        conn.execute("INSERT INTO extracted_values_new SELECT * FROM extracted_values")
+        conn.execute("UPDATE extracted_values_new SET project_id='' WHERE project_id IS NULL")
+        conn.execute("DROP TABLE extracted_values")
+        conn.execute("ALTER TABLE extracted_values_new RENAME TO extracted_values")
+        for index in indexes:
+            conn.execute(index[0])
+        conn.execute("RELEASE project_key")
+    except Exception:
+        conn.execute("ROLLBACK TO project_key")
+        conn.execute("RELEASE project_key")
+        raise
+
+
 def migrate_schema(conn: sqlite3.Connection):
     """Safely migrate existing database schema by detecting and adding missing columns without data loss."""
     cursor = conn.cursor()
@@ -57,6 +84,12 @@ def migrate_schema(conn: sqlite3.Connection):
             cursor.execute("ALTER TABLE extracted_values ADD COLUMN benchmark_value REAL")
         if "benchmark_source" not in cols:
             cursor.execute("ALTER TABLE extracted_values ADD COLUMN benchmark_source TEXT DEFAULT ''")
+        if "recovered_by_agent" not in cols:
+            cursor.execute("ALTER TABLE extracted_values ADD COLUMN recovered_by_agent INTEGER DEFAULT 0")
+        if "recovery_agent" not in cols:
+            cursor.execute("ALTER TABLE extracted_values ADD COLUMN recovery_agent TEXT DEFAULT ''")
+        if "metric_name" not in cols:
+            cursor.execute("ALTER TABLE extracted_values ADD COLUMN metric_name TEXT DEFAULT ''")
 
     # 1b. Migrate evidence_store table
     cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='evidence_store'")
@@ -187,6 +220,7 @@ def migrate_schema(conn: sqlite3.Connection):
         if "outage_deficit_pct" not in cols:
             cursor.execute("ALTER TABLE locations ADD COLUMN outage_deficit_pct REAL DEFAULT 0.1")
 
+    migrate_extraction_project_key(conn)
     conn.commit()
 
 
@@ -279,6 +313,7 @@ def init_db(force_reload: bool = False, db_path: Optional[Path] = None):
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         location_name TEXT,
         metric_code TEXT,
+        metric_name TEXT DEFAULT '',
         source_type TEXT,
         source_name TEXT,
         file_path_or_url TEXT,
@@ -326,6 +361,7 @@ def init_db(force_reload: bool = False, db_path: Optional[Path] = None):
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         location_name TEXT,
         metric_code TEXT,
+        metric_name TEXT DEFAULT '',
         raw_value TEXT,
         unit TEXT,
         year INTEGER,
@@ -344,7 +380,9 @@ def init_db(force_reload: bool = False, db_path: Optional[Path] = None):
         project_id TEXT DEFAULT '',
         benchmark_value REAL,
         benchmark_source TEXT DEFAULT '',
-        UNIQUE(location_name, metric_code)
+        recovered_by_agent INTEGER DEFAULT 0,
+        recovery_agent TEXT DEFAULT '',
+        UNIQUE(project_id, location_name, metric_code)
     )
     """)
 
@@ -394,6 +432,78 @@ def init_db(force_reload: bool = False, db_path: Optional[Path] = None):
     # Apply safe column migrations on existing tables
     migrate_schema(conn)
 
+    # 8. Persistent Agent 1 recovery audit history
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS agent1_recovery_attempts (
+        attempt_id TEXT PRIMARY KEY,
+        project_id TEXT DEFAULT '',
+        location_name TEXT NOT NULL,
+        state_name TEXT DEFAULT '',
+        district_name TEXT DEFAULT '',
+        geography_level TEXT DEFAULT '',
+        metric_code TEXT NOT NULL,
+        metric_name TEXT DEFAULT '',
+        status TEXT NOT NULL,
+        recovered_value TEXT,
+        unit TEXT DEFAULT '',
+        year INTEGER,
+        confidence_score REAL,
+        source_url TEXT DEFAULT '',
+        source_title TEXT DEFAULT '',
+        source_type TEXT DEFAULT '',
+        evidence_quote TEXT DEFAULT '',
+        candidate_value TEXT,
+        candidate_unit TEXT DEFAULT '',
+        candidate_year INTEGER,
+        candidate_confidence_score REAL,
+        candidate_source_url TEXT DEFAULT '',
+        candidate_source_title TEXT DEFAULT '',
+        candidate_evidence_quote TEXT DEFAULT '',
+        candidate_geography_level TEXT DEFAULT '',
+        verification_status TEXT DEFAULT '',
+        search_queries_json TEXT DEFAULT '[]',
+        discovered_sources_json TEXT DEFAULT '[]',
+        fetched_sources_json TEXT DEFAULT '[]',
+        providers_json TEXT DEFAULT '[]',
+        diagnostic TEXT DEFAULT '',
+        started_at TEXT NOT NULL,
+        completed_at TEXT,
+        created_at TEXT NOT NULL
+    )
+    """)
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_agent1_project_created
+    ON agent1_recovery_attempts(project_id, created_at DESC)
+    """)
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_agent1_location_metric
+    ON agent1_recovery_attempts(location_name, metric_code, created_at DESC)
+    """)
+
+    # 9. Persistent Agent 2 industrial site due-diligence history
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS agent2_site_searches (
+        attempt_id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL,
+        winner_location TEXT NOT NULL,
+        geography_level TEXT NOT NULL,
+        sector_name TEXT NOT NULL,
+        nic_code TEXT DEFAULT '',
+        status TEXT NOT NULL,
+        result_json TEXT DEFAULT '{}',
+        search_queries_json TEXT DEFAULT '[]',
+        discovered_sources_json TEXT DEFAULT '[]',
+        diagnostic TEXT DEFAULT '',
+        started_at TEXT NOT NULL,
+        completed_at TEXT,
+        created_at TEXT NOT NULL
+    )
+    """)
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_agent2_project_created
+    ON agent2_site_searches(project_id, created_at DESC)
+    """)
+
     # Seed NIC Hierarchy
     cursor.execute("SELECT COUNT(*) FROM nic_hierarchy")
     nic_count = cursor.fetchone()[0]
@@ -430,6 +540,25 @@ def init_db(force_reload: bool = False, db_path: Optional[Path] = None):
                 feeder_uptime_pct, atc_loss_pct, outage_deficit_pct
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, loc_row)
+
+    # Bhopal is an approved selector district absent from the legacy master.
+    # Leave enrichment fields empty so extraction must obtain actual evidence.
+    cursor.execute("""
+        INSERT OR IGNORE INTO locations (
+            location_id, location_name, state, district, level,
+            tier, region, industrial_corridor, major_port_access, rail_connectivity,
+            airport_proximity_km, power_reliability_rating, land_availability_rating,
+            nearest_port_name, nearest_port_km, alternative_port_name, alternative_port_km,
+            port_comparison_summary, port_source_name, port_source_url,
+            power_rating_source, power_rating_description,
+            feeder_uptime_pct, atc_loss_pct, outage_deficit_pct
+        ) VALUES (
+            'LOC-MP-BHOPAL', 'Bhopal District', 'Madhya Pradesh', 'Bhopal', 'District',
+            NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+            NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+            NULL, NULL, NULL
+        )
+    """)
 
     # Seed Dynamic Parameters from the Manufacturing section without substituting a specific NIC class.
     cursor.execute("SELECT COUNT(*) FROM parameters")
@@ -624,6 +753,8 @@ def delete_project(project_id: str) -> bool:
     cursor.execute("DELETE FROM assessment_projects WHERE project_id = ?", (project_id,))
     cursor.execute("DELETE FROM extracted_values WHERE project_id = ?", (project_id,))
     cursor.execute("DELETE FROM evidence_store WHERE project_id = ?", (project_id,))
+    cursor.execute("DELETE FROM agent1_recovery_attempts WHERE project_id = ?", (project_id,))
+    cursor.execute("DELETE FROM agent2_site_searches WHERE project_id = ?", (project_id,))
     conn.commit()
     conn.close()
     return True
@@ -757,16 +888,33 @@ def save_parameters(df: pd.DataFrame):
     conn.close()
 
 
-def get_extracted_values(location_names: Optional[List[str]] = None, project_id: Optional[str] = None) -> pd.DataFrame:
-    """Fetch extracted metric values for specified locations and project."""
+def get_extracted_values(
+    location_names: Optional[List[str]] = None,
+    project_id: Optional[str] = None
+) -> pd.DataFrame:
+
     conn = get_db_connection()
+
+    conditions = []
+    params = []
+
+    if project_id:
+        conditions.append("project_id = ?")
+        params.append(project_id)
+
     if location_names:
         placeholders = ",".join(["?"] * len(location_names))
-        query = f"SELECT * FROM extracted_values WHERE location_name IN ({placeholders})"
-        df = pd.read_sql_query(query, conn, params=location_names)
-    else:
-        df = pd.read_sql_query("SELECT * FROM extracted_values", conn)
+        conditions.append(f"location_name IN ({placeholders})")
+        params.extend(location_names)
+
+    query = "SELECT * FROM extracted_values"
+
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+
+    df = pd.read_sql_query(query, conn, params=params)
     conn.close()
+
     return df
 
 
@@ -776,13 +924,15 @@ def upsert_extracted_value(val: ExtractedMetricValue):
     cursor = conn.cursor()
     cursor.execute("""
     INSERT INTO extracted_values (
-        location_name, metric_code, raw_value, unit, year,
+        location_name, metric_code, metric_name, raw_value, unit, year,
         source_agency, source_url, source_type, source_document, source_page_or_chunk, confidence_score,
         extraction_status, is_manual_override, explanation, timestamp,
-        nic_code, provenance, project_id, benchmark_value, benchmark_source
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(location_name, metric_code) DO UPDATE SET
+        nic_code, provenance, project_id, benchmark_value, benchmark_source,
+        recovered_by_agent, recovery_agent
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(project_id, location_name, metric_code) DO UPDATE SET
         raw_value = excluded.raw_value,
+        metric_name = excluded.metric_name,
         unit = excluded.unit,
         year = excluded.year,
         source_agency = excluded.source_agency,
@@ -799,10 +949,16 @@ def upsert_extracted_value(val: ExtractedMetricValue):
         provenance = excluded.provenance,
         project_id = excluded.project_id,
         benchmark_value = excluded.benchmark_value,
-        benchmark_source = excluded.benchmark_source
+        benchmark_source = excluded.benchmark_source,
+        recovered_by_agent = excluded.recovered_by_agent,
+        recovery_agent = excluded.recovery_agent
+    WHERE NOT (COALESCE(extracted_values.is_manual_override, 0) = 1
+               AND COALESCE(excluded.is_manual_override, 0) = 0
+               AND COALESCE(extracted_values.project_id, '') = COALESCE(excluded.project_id, ''))
     """, (
         val.location_name,
         val.metric_code,
+        val.metric_name,
         val.raw_value,
         val.unit,
         val.year,
@@ -820,7 +976,9 @@ def upsert_extracted_value(val: ExtractedMetricValue):
         val.provenance,
         val.project_id or "",
         val.benchmark_value,
-        val.benchmark_source
+        val.benchmark_source,
+        1 if getattr(val, "recovered_by_agent", False) else 0,
+        getattr(val, "recovery_agent", "") or ""
     ))
     conn.commit()
     conn.close()
@@ -847,3 +1005,211 @@ def save_evidence(ev: StructuredEvidence):
     ))
     conn.commit()
     conn.close()
+
+
+# -----------------------------------------------------------------------------
+# AGENT 1 — PERSISTENT RECOVERY AUDIT REPOSITORY
+# -----------------------------------------------------------------------------
+def _json_text(value: Any) -> str:
+    return json.dumps(value if value is not None else [], ensure_ascii=False, default=str)
+
+
+def create_agent1_attempt(payload: Dict[str, Any]) -> None:
+    """Persist a recovery attempt before discovery starts so failures are never lost."""
+    conn = get_db_connection()
+    try:
+        conn.execute("""
+            INSERT INTO agent1_recovery_attempts (
+                attempt_id, project_id, location_name, state_name, district_name,
+                geography_level, metric_code, metric_name, status, unit,
+                search_queries_json, discovered_sources_json, fetched_sources_json,
+                providers_json, diagnostic, started_at, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            payload["attempt_id"], payload.get("project_id") or "",
+            payload["location_name"], payload.get("state_name") or "",
+            payload.get("district_name") or "", payload.get("geography_level") or "",
+            payload["metric_code"], payload.get("metric_name") or "",
+            payload.get("status", "RECOVERING"), payload.get("unit") or "",
+            _json_text(payload.get("search_queries")),
+            _json_text(payload.get("discovered_sources")),
+            _json_text(payload.get("fetched_sources")),
+            _json_text(payload.get("providers")),
+            payload.get("diagnostic") or "",
+            payload["started_at"], payload["started_at"],
+        ))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def update_agent1_attempt(attempt_id: str, payload: Dict[str, Any]) -> None:
+    """Update the durable audit row with final evidence and recovery outcome."""
+    conn = get_db_connection()
+    try:
+        conn.execute("""
+            UPDATE agent1_recovery_attempts
+            SET state_name = ?, district_name = ?, geography_level = ?, status = ?,
+                recovered_value = ?, unit = ?, year = ?, confidence_score = ?,
+                source_url = ?, source_title = ?, source_type = ?, evidence_quote = ?,
+                candidate_value = ?, candidate_unit = ?, candidate_year = ?,
+                candidate_confidence_score = ?, candidate_source_url = ?, candidate_source_title = ?,
+                candidate_evidence_quote = ?, candidate_geography_level = ?, verification_status = ?,
+                search_queries_json = ?, discovered_sources_json = ?,
+                fetched_sources_json = ?, providers_json = ?, diagnostic = ?,
+                completed_at = ?
+            WHERE attempt_id = ?
+        """, (
+            payload.get("state_name") or "", payload.get("district_name") or "",
+            payload.get("geography_level") or "", payload.get("status", "FAILED"),
+            None if payload.get("recovered_value") is None else str(payload.get("recovered_value")),
+            payload.get("unit") or "", payload.get("year"),
+            payload.get("confidence_score"), payload.get("source_url") or "",
+            payload.get("source_title") or "", payload.get("source_type") or "",
+            payload.get("evidence_quote") or "",
+            None if payload.get("candidate_value") is None else str(payload.get("candidate_value")),
+            payload.get("candidate_unit") or "", payload.get("candidate_year"),
+            payload.get("candidate_confidence_score"), payload.get("candidate_source_url") or "",
+            payload.get("candidate_source_title") or "", payload.get("candidate_evidence_quote") or "",
+            payload.get("candidate_geography_level") or "",
+            "ACCEPTED" if payload.get("status") == "RECOVERED" else ("REJECTED" if payload.get("candidate_value") is not None else "NOT_RETURNED"),
+            _json_text(payload.get("search_queries")),
+            _json_text(payload.get("discovered_sources")),
+            _json_text(payload.get("fetched_sources")),
+            _json_text(payload.get("providers")),
+            payload.get("diagnostic") or "", payload.get("completed_at"),
+            attempt_id,
+        ))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_agent1_attempts(
+    project_id: Optional[str] = None,
+    location_name: Optional[str] = None,
+    metric_code: Optional[str] = None,
+    limit: int = 100,
+) -> List[Dict[str, Any]]:
+    """Return newest persistent Agent 1 attempts with decoded source/query metadata."""
+    conn = get_db_connection()
+    try:
+        clauses, params = [], []
+        if project_id:
+            clauses.append("project_id = ?")
+            params.append(project_id)
+        if location_name:
+            clauses.append("location_name = ?")
+            params.append(location_name)
+        if metric_code:
+            clauses.append("metric_code = ?")
+            params.append(metric_code)
+        query = "SELECT * FROM agent1_recovery_attempts"
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        query += " ORDER BY created_at DESC LIMIT ?"
+        params.append(max(1, min(int(limit), 500)))
+        rows = conn.execute(query, params).fetchall()
+        output = []
+        for row in rows:
+            item = dict(row)
+            for column, target in (
+                ("search_queries_json", "search_queries"),
+                ("discovered_sources_json", "discovered_sources"),
+                ("fetched_sources_json", "fetched_sources"),
+                ("providers_json", "providers"),
+            ):
+                try:
+                    item[target] = json.loads(item.pop(column) or "[]")
+                except (TypeError, json.JSONDecodeError):
+                    item[target] = []
+                    item.pop(column, None)
+            value = item.get("recovered_value")
+            if value is not None:
+                try:
+                    item["recovered_value"] = float(value)
+                except (TypeError, ValueError):
+                    pass
+            output.append(item)
+        return output
+    finally:
+        conn.close()
+
+
+# -----------------------------------------------------------------------------
+# AGENT 2 — INDUSTRIAL SITE DUE-DILIGENCE AUDIT REPOSITORY
+# -----------------------------------------------------------------------------
+def create_agent2_search(payload: Dict[str, Any]) -> None:
+    """Persist Agent 2 before web discovery begins."""
+    conn = get_db_connection()
+    try:
+        conn.execute("""
+            INSERT INTO agent2_site_searches (
+                attempt_id, project_id, winner_location, geography_level,
+                sector_name, nic_code, status, result_json, search_queries_json,
+                discovered_sources_json, diagnostic, started_at, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            payload["attempt_id"], payload["project_id"], payload["winner_location"],
+            payload["geography_level"], payload["sector_name"], payload.get("nic_code") or "",
+            payload.get("status", "SEARCHING"),
+            _json_text(payload.get("result", {})),
+            _json_text(payload.get("search_queries")),
+            _json_text(payload.get("discovered_sources")),
+            payload.get("diagnostic") or "", payload["started_at"], payload["started_at"],
+        ))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def update_agent2_search(attempt_id: str, payload: Dict[str, Any]) -> None:
+    """Finalize Agent 2 with the verified result or an explicit no-result state."""
+    conn = get_db_connection()
+    try:
+        conn.execute("""
+            UPDATE agent2_site_searches
+            SET status = ?, result_json = ?, search_queries_json = ?,
+                discovered_sources_json = ?, diagnostic = ?, completed_at = ?
+            WHERE attempt_id = ?
+        """, (
+            payload.get("status", "FAILED"), _json_text(payload.get("result", {})),
+            _json_text(payload.get("search_queries")),
+            _json_text(payload.get("discovered_sources")),
+            payload.get("diagnostic") or "", payload.get("completed_at"), attempt_id,
+        ))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_latest_agent2_search(
+    project_id: str,
+    geography_level: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """Return the newest Agent 2 result for a project and optional hierarchy level."""
+    conn = get_db_connection()
+    try:
+        params: List[Any] = [project_id]
+        query = "SELECT * FROM agent2_site_searches WHERE project_id = ?"
+        if geography_level:
+            query += " AND lower(geography_level) = lower(?)"
+            params.append(geography_level)
+        query += " ORDER BY created_at DESC LIMIT 1"
+        row = conn.execute(query, params).fetchone()
+        if not row:
+            return None
+        item = dict(row)
+        for column, target, empty in (
+            ("result_json", "result", {}),
+            ("search_queries_json", "search_queries", []),
+            ("discovered_sources_json", "discovered_sources", []),
+        ):
+            try:
+                item[target] = json.loads(item.pop(column) or json.dumps(empty))
+            except (TypeError, json.JSONDecodeError):
+                item[target] = empty
+                item.pop(column, None)
+        return item
+    finally:
+        conn.close()

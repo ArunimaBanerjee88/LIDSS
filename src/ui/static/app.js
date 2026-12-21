@@ -1,3 +1,23 @@
+function isIdentificationRow(r) {
+  return String(r.scoring_type || "").toUpperCase() === "NA" ||
+    String(r.unit || "").toLowerCase() === "name" ||
+    String(r.data_type || "").toLowerCase() === "string" ||
+    ["LOG-CMP-001", "LOG-AIR-001"].includes(r.metric_code);
+}
+
+function locationRiskParameters(location) {
+  return (location.top_negative_parameters || location.key_weaknesses || []).filter(p => {
+    const raw = p.raw_value;
+    const score = Number(p.normalized_score);
+    return raw !== null && raw !== undefined && String(raw).trim() !== "" &&
+      Number.isFinite(Number(raw)) && Number.isFinite(score) && score >= 0 && score < 5 &&
+      !["NA", "NAME", "STRING"].includes(String(p.scoring_type || "").toUpperCase()) &&
+      !["name", "string", "text"].includes(String(p.unit || "").toLowerCase()) &&
+      !["LOG-CMP-001", "LOG-AIR-001", "UTL-WARE-001", "UTL-WARE-002"].includes(p.metric_code) &&
+      !["missing", "unverified", "needs_review", "failed", "not_applicable"].includes(String(p.extraction_status || "").toLowerCase());
+  }).sort((a, b) => Number(a.normalized_score) - Number(b.normalized_score));
+}
+
 /**
  * EY LIDSS Enterprise Web Dashboard Client Application Logic (v3.0)
  * 100% dynamic, YAML-driven, ASI-grounded, with real-time progress meter,
@@ -23,17 +43,36 @@ let appState = {
   customWeights: {},
   isConfigurationApplied: false,
   extractionRecords: [],
+  agent1Attempts: [],
+  agent1CountdownTimers: {},
+  agent2Result: null,
+  agent2Stream: null,
+  agent2RecommendationLevel: null,
+  agent2Winner: null,
   scoringResults: null
 };
 
 // Colors for Charts (EY Brand Palette)
 const EY_PALETTE = ["#FFE600", "#1E2A38", "#0284C7", "#16A34A", "#9333EA", "#DC2626", "#F59E0B"];
 
+function resetAgent2State() {
+  if (appState.agent2Stream) appState.agent2Stream.close();
+  appState.agent2Stream = null;
+  appState.agent2Result = null;
+  appState.agent2RecommendationLevel = null;
+  appState.agent2Winner = null;
+}
+
 // -----------------------------------------------------------------------------
 // 1. INITIALIZATION & TAB SWITCHING
 // -----------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", async () => {
   initSidebarResizer();
+  appState.agent1Attempts = [];
+  appState.agent1Health = null;
+  renderAgent1RecoveredCard([]);
+  await refreshAgent1Health();
+  await refreshAgent1Attempts();
   await fetchSystemStatus();
   await loadLocations();      // 1. Load All-India states and candidate locations first
   await loadNICSections();    // 2. Load Sections, Divisions, and Groups
@@ -190,6 +229,73 @@ async function fetchSystemStatus() {
   }
 }
 
+
+async function refreshAgent1Health() {
+  const badge = document.getElementById("agent1-card-status-badge");
+  try {
+    const response = await fetch("/api/agent1/health", { cache: "no-store" });
+    const health = await response.json();
+    appState.agent1Health = health;
+  } catch (error) {
+    appState.agent1Health = {
+      service_status: "unknown",
+      model_installed: false,
+      message: "Agent 1 health endpoint is unavailable."
+    };
+  }
+  if (badge) {
+    const health = appState.agent1Health || {};
+    const active = (appState.agent1Attempts || []).some(a =>
+      String(a.status || "").toUpperCase() === "RECOVERING"
+    );
+    if (active) {
+      badge.textContent = "RECOVERY IN PROGRESS";
+      badge.title = "A recovery attempt is currently running.";
+      badge.style.background = "#FEF3C7";
+      badge.style.color = "#92400E";
+    } else if (health.service_status === "online" && health.model_installed) {
+      badge.textContent = "QWEN AVAILABLE";
+      badge.title = `${health.model_name} installed; this is a health check, not a running inference indicator.`;
+      badge.style.background = "#DCFCE7";
+      badge.style.color = "#166534";
+    } else if (health.service_status === "online") {
+      badge.textContent = "MODEL NOT INSTALLED";
+      badge.title = health.message || "Ollama is online but the configured model is not installed.";
+      badge.style.background = "#FEF3C7";
+      badge.style.color = "#92400E";
+    } else {
+      badge.textContent = "OLLAMA OFFLINE";
+      badge.title = health.message || "Ollama service could not be reached.";
+      badge.style.background = "#FEE2E2";
+      badge.style.color = "#991B1B";
+    }
+  }
+}
+
+async function refreshAgent1Attempts() {
+  const projectId = appState.currentProject?.project_id;
+  const params = new URLSearchParams({ limit: "150" });
+  if (projectId) params.set("project_id", projectId);
+  try {
+    const response = await fetch(`/api/agent1/attempts?${params.toString()}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Agent 1 audit request failed (${response.status})`);
+    const data = await response.json();
+    appState.agent1Attempts = Array.isArray(data.attempts) ? data.attempts : [];
+  } catch (error) {
+    console.error("Could not load persistent Agent 1 audit history:", error);
+    appState.agent1Attempts = appState.agent1Attempts || [];
+  }
+  renderAgent1RecoveredCard(appState.extractionRecords || []);
+  await refreshAgent1Health();
+}
+
+function escapeAgent1Html(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+
 function openGoLiveModal() {
   fetchSystemStatus();
   document.getElementById("go-live-modal").classList.add("active");
@@ -303,6 +409,7 @@ async function handleDeleteProject(projectId, projectName) {
     const data = await res.json();
     if (res.ok) {
       if (appState.currentProject && appState.currentProject.project_id === projectId) {
+        resetAgent2State();
         appState.currentProject = null;
       }
       await loadProjects();
@@ -335,6 +442,7 @@ async function handleCreateProjectDefault(pName, redirectToSector = true) {
     });
     const data = await res.json();
     if (data.project) {
+      resetAgent2State();
       appState.currentProject = data.project;
       appState.selectedLocations = [];
       appState.selectedStates = [];
@@ -343,6 +451,8 @@ async function handleCreateProjectDefault(pName, redirectToSector = true) {
       appState.parameters = [];
       appState.scoringResults = null;
       appState.extractionRecords = [];
+      appState.agent1Attempts = [];
+      await refreshAgent1Attempts();
 
       // Update Top Navbar
       const pNameEl = document.getElementById("nav-project-name");
@@ -380,21 +490,16 @@ async function loadProjectById(projectId) {
   try {
     const res = await fetch(`/api/projects/${projectId}`);
     const data = await res.json();
+    resetAgent2State();
     appState.currentProject = data.project;
 
     // Update Top Navbar
     document.getElementById("nav-project-name").textContent = appState.currentProject.project_name;
     document.getElementById("nav-project-id").textContent = `(${appState.currentProject.project_id})`;
 
-    if (appState.currentProject.selected_locations && appState.currentProject.selected_locations.length > 0) {
-      appState.selectedLocations = appState.currentProject.selected_locations;
-    }
-    if (appState.currentProject.selected_states && appState.currentProject.selected_states.length > 0) {
-      appState.selectedStates = appState.currentProject.selected_states;
-    }
-    if (appState.currentProject.selected_districts && appState.currentProject.selected_districts.length > 0) {
-      appState.selectedDistricts = appState.currentProject.selected_districts;
-    }
+    appState.selectedLocations = [...(appState.currentProject.selected_locations || [])];
+    appState.selectedStates = [...(appState.currentProject.selected_states || [])];
+    appState.selectedDistricts = [...(appState.currentProject.selected_districts || [])];
     if (appState.currentProject.geography_level) {
       appState.geographyLevel = appState.currentProject.geography_level;
       const rState = document.getElementById("geo-level-state");
@@ -419,6 +524,7 @@ async function loadProjectById(projectId) {
     renderStatesCheckboxes();
     renderDistrictsCheckboxes();
     updateProjectDetailLockStatus();
+    await refreshAgent1Attempts();
   } catch (err) {
     console.error("Error loading project by ID:", err);
   }
@@ -838,10 +944,13 @@ async function loadLocations() {
     const data = await res.json();
     appState.locations = data.locations || [];
     appState.locationSchemaCols = data.schema?.columns || [];
-
+    const allowedStates = new Set(appState.locations.filter(l => l.level === "State").map(l => l.state));
+    const allowedDistricts = new Set(appState.locations.filter(l => l.level === "District").map(l => l.location_name));
+    appState.selectedStates = appState.selectedStates.filter(state => allowedStates.has(state));
+    appState.selectedDistricts = appState.selectedDistricts.filter(district => allowedDistricts.has(district));
     renderStatesCheckboxes();
     renderDistrictsCheckboxes();
-    renderLocationInfraTable();
+    updateActiveCandidateSet();
   } catch (err) {
     console.error("Error loading locations:", err);
   }
@@ -893,7 +1002,7 @@ function renderStatesCheckboxes() {
   if (!container) return;
   container.innerHTML = "";
 
-  // Extract all unique states from locations master (28 States + 8 UTs)
+  // Show only states returned by the approved selector catalog.
   let states = Array.from(new Set(appState.locations.map(l => l.state).filter(Boolean))).sort();
 
   states.forEach(st => {
@@ -960,13 +1069,19 @@ function renderDistrictsCheckboxes() {
   if (!container) return;
   container.innerHTML = "";
 
+  const eligible = appState.locations.filter(l => l.level === "District" && appState.selectedStates.includes(l.state));
+  const eligibleNames = new Set(eligible.map(l => l.location_name));
+  appState.selectedDistricts = appState.selectedDistricts.filter(name => eligibleNames.has(name));
+  const counter = document.getElementById("selected-districts-counter");
+  if (counter) counter.textContent = `${appState.selectedDistricts.length} Districts Selected`;
+
   if (appState.selectedStates.length === 0) {
     container.innerHTML = `<span style="font-size: 12px; color: #94A3B8;">Please select at least one State above first to view and choose its candidate districts.</span>`;
     return;
   }
 
   // Filter districts belonging ONLY to selected states
-  const districts = appState.locations.filter(l => l.level === "District" && appState.selectedStates.includes(l.state));
+  const districts = eligible;
 
   if (districts.length === 0) {
     container.innerHTML = `<span style="font-size: 12px; color: #94A3B8;">No industrial districts recorded for the selected states. Please select additional states above.</span>`;
@@ -984,7 +1099,7 @@ function renderDistrictsCheckboxes() {
     div.innerHTML = `
       <input type="checkbox" id="chk-dist-${loc.location_id}" value="${loc.location_name}" ${isChecked ? "checked" : ""} onchange="onDistrictToggle(this)">
       <label for="chk-dist-${loc.location_id}" style="cursor: pointer; font-weight: ${isChecked ? "700" : "400"};">
-        ${loc.location_name} <span style="font-size: 10px; color: #64748B;">(${loc.state})</span>
+        ${loc.display_name || loc.location_name} <span style="font-size: 10px; color: #64748B;">(${loc.state})</span>
       </label>
     `;
     container.appendChild(div);
@@ -1719,6 +1834,23 @@ function renderRecommendationTab(results, selectedLevel = null) {
   if (!activeResults || !activeResults.rank_results || activeResults.rank_results.length === 0) return;
   const top = activeResults.rank_results[0];
   const geo = top.geography_level || activeResults.geography_level || (selectedLevel === "district" ? "District" : "State");
+  appState.agent2RecommendationLevel = String(geo || "State").toLowerCase() === "district" ? "District" : "State";
+  appState.agent2Winner = top.location_name;
+
+  const agent2Scope = document.getElementById("agent2-scope-label");
+  const agent2Button = document.getElementById("btn-agent2-activate");
+  if (agent2Scope) {
+    agent2Scope.textContent = `Research official industrial sites inside Rank #1 ${appState.agent2RecommendationLevel.toLowerCase()}: ${top.location_name}.`;
+  }
+  if (agent2Button) {
+    agent2Button.disabled = !!appState.agent2Stream;
+    agent2Button.textContent = appState.agent2Stream
+      ? "Agent 2 researching…"
+      : `Activate Agent 2 for ${top.location_name}`;
+  }
+  if (!appState.agent2Stream) {
+    loadLatestAgent2Result(appState.agent2RecommendationLevel, top.location_name);
+  }
 
   const banner = document.getElementById("rec-top-banner");
   if (banner) {
@@ -1781,7 +1913,7 @@ function renderRecommendationTab(results, selectedLevel = null) {
 
   const weaknessesContainer = document.getElementById("rec-weaknesses-content");
   if (weaknessesContainer) {
-    const neg = top.top_negative_parameters || top.key_weaknesses || [];
+    const neg = locationRiskParameters(top);
     if (neg.length > 0) {
       weaknessesContainer.innerHTML = neg.map(p => {
         const valText = (p.raw_value !== null && p.raw_value !== undefined) ? `${p.raw_value} ${p.unit || ''}` : 'N/A';
@@ -1800,7 +1932,7 @@ function renderRecommendationTab(results, selectedLevel = null) {
         `;
       }).join("");
     } else {
-      weaknessesContainer.innerHTML = `<p style="color: #64748B;">No critical bottlenecks identified across configured parameters.</p>`;
+      weaknessesContainer.innerHTML = `<p style="color: #64748B;">No measured weaknesses below 5/10 in the available evidence. Missing data requires verification.</p>`;
     }
   }
 
@@ -1813,7 +1945,7 @@ function renderRecommendationTab(results, selectedLevel = null) {
     auditSummary.innerHTML = `
       <div style="display: flex; gap: 16px; flex-wrap: wrap;">
         <div>Data Completeness: <b style="color: #16A34A;">${covPct}% Verified</b></div>
-        <div>Missing / N/A Parameters: <b>${missingCount}</b> (Excluded from Denominator)</div>
+        <div>Missing / N/A Parameters: <b>${missingCount}</b> (Zero score contribution)</div>
         <div>Mean Primary Confidence: <b>${avgConf}%</b></div>
       </div>
       <div style="font-size: 11px; color: #64748B; margin-top: 4px;">
@@ -1821,10 +1953,237 @@ function renderRecommendationTab(results, selectedLevel = null) {
       </div>
       ${top.mathematical_proof ? `
       <div style="margin-top: 10px; padding: 8px 12px; background: #F8FAFC; border: 1px solid var(--ey-border); border-radius: 4px; font-size: 12px; color: #1E293B;">
-        <b style="color: #0284C7;">Weight Renormalization Audit:</b> ${top.mathematical_proof}
+        <b style="color: #0284C7;">Scoring Audit:</b> ${top.mathematical_proof}
       </div>` : ''}
     `;
   }
+}
+
+function escapeAgent2Html(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function safeAgent2Url(value) {
+  try {
+    const url = new URL(String(value || ""));
+    return url.protocol === "https:" ? escapeAgent2Html(url.href) : "#";
+  } catch (_) {
+    return "#";
+  }
+}
+
+async function loadLatestAgent2Result(level, winner) {
+  const projectId = appState.currentProject?.project_id;
+  if (!projectId || !level || !winner) return;
+  try {
+    const response = await fetch(`/api/agent2/latest?project_id=${encodeURIComponent(projectId)}&geography_level=${encodeURIComponent(level)}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (appState.agent2RecommendationLevel !== level || appState.agent2Winner !== winner) return;
+    const search = data.search;
+    const currentSector = String(appState.currentProject?.sector_name || "").trim();
+    if (search?.result && search.winner_location === winner && String(search.sector_name || "").trim() === currentSector) {
+      appState.agent2Result = search.result;
+      renderAgent2Result(search.result, search.status);
+      const status = document.getElementById("agent2-status");
+      if (status) status.textContent = `Loaded saved Agent 2 audit from ${new Date(search.created_at).toLocaleString()}.`;
+    } else if (search?.winner_location && (
+      search.winner_location !== winner || String(search.sector_name || "").trim() !== currentSector
+    )) {
+      const results = document.getElementById("agent2-results");
+      if (results) results.innerHTML = `<div style="padding:16px;color:#92400E;background:#FFFBEB;border-radius:6px;font-size:12px;">The saved Agent 2 audit belongs to an earlier winner or industry selection. Activate Agent 2 to research the current recommendation.</div>`;
+    }
+  } catch (error) {
+    console.debug("Agent 2 saved result unavailable:", error);
+  }
+}
+
+function appendAgent2Log(message) {
+  const log = document.getElementById("agent2-live-log");
+  if (!log) return;
+  const item = document.createElement("li");
+  item.textContent = message;
+  log.appendChild(item);
+  while (log.children.length > 80) log.removeChild(log.firstChild);
+}
+
+function setAgent2Progress(percent, message) {
+  const progress = document.getElementById("agent2-progress");
+  const fill = document.getElementById("agent2-progress-fill");
+  const status = document.getElementById("agent2-status");
+  if (progress) progress.style.display = "block";
+  if (fill) fill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+  if (status && message) status.textContent = message;
+}
+
+async function activateAgent2() {
+  const projectId = appState.currentProject?.project_id;
+  const level = appState.agent2RecommendationLevel;
+  let expectedWinner = appState.agent2Winner;
+  const button = document.getElementById("btn-agent2-activate");
+  const details = document.getElementById("agent2-live-details");
+  const log = document.getElementById("agent2-live-log");
+  if (!projectId || !level || !expectedWinner || !appState.scoringResults) {
+    setAgent2Progress(0, "Calculate the ranking before activating Agent 2.");
+    return;
+  }
+  if (appState.agent2Stream) appState.agent2Stream.close();
+  try {
+    const eligibilityResponse = await fetch(
+      `/api/agent2/eligibility?project_id=${encodeURIComponent(projectId)}&geography_level=${encodeURIComponent(level)}`
+    );
+    const eligibility = await eligibilityResponse.json();
+    if (!eligibilityResponse.ok) throw new Error(eligibility.detail || "Agent 2 eligibility check failed.");
+    if (!eligibility.eligible) throw new Error(eligibility.ollama?.message || "Local Ollama Qwen is unavailable.");
+    if (eligibility.scope?.winner_location) {
+      appState.agent2Winner = eligibility.scope.winner_location;
+      expectedWinner = eligibility.scope.winner_location;
+    }
+  } catch (error) {
+    setAgent2Progress(0, `Agent 2 cannot start: ${error.message}`);
+    return;
+  }
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Agent 2 researching…";
+  }
+  if (details) {
+    details.style.display = "block";
+    details.open = true;
+  }
+  if (log) log.innerHTML = "";
+  const results = document.getElementById("agent2-results");
+  if (results) results.innerHTML = `<div style="padding:18px;text-align:center;color:#64748B;font-size:12px;">Waiting for verified official evidence…</div>`;
+  setAgent2Progress(5, `Verifying Rank #1 before researching ${expectedWinner}…`);
+  appendAgent2Log("Starting server-side ranking verification.");
+
+  const stream = new EventSource(
+    `/api/agent2/site-search/stream?project_id=${encodeURIComponent(projectId)}&geography_level=${encodeURIComponent(level)}`
+  );
+  appState.agent2Stream = stream;
+  let terminal = false;
+  const parse = event => {
+    try { return JSON.parse(event.data); } catch (_) { return {}; }
+  };
+  stream.addEventListener("winner_verified", event => {
+    const data = parse(event);
+    setAgent2Progress(10, data.message || "Rank #1 verified.");
+    appendAgent2Log(data.message || "Rank #1 verified by the scoring engine.");
+  });
+  stream.addEventListener("discovery_start", event => {
+    const data = parse(event);
+    setAgent2Progress(18, "Searching official sources for possible industrial and manufacturing listings…");
+    appendAgent2Log(`Prepared ${(data.queries || []).length} official-source searches.`);
+  });
+  stream.addEventListener("search_query", event => {
+    const data = parse(event);
+    const total = Math.max(1, Number(data.total) || 1);
+    setAgent2Progress(18 + (Number(data.index) / total) * 25, `Searching: ${data.query || "official industrial land sources"}`);
+    appendAgent2Log(`Search ${data.index}/${data.total}: ${data.query}`);
+  });
+  stream.addEventListener("sources_found", event => {
+    const data = parse(event);
+    setAgent2Progress(48, `Found ${data.count || 0} official source(s); verifying links and listings.`);
+    appendAgent2Log(`Accepted ${data.count || 0} official-source result(s) after domain checks.`);
+  });
+  stream.addEventListener("documents_fetched", event => {
+    const data = parse(event);
+    setAgent2Progress(58, `Parsed ${data.count || 0} official document(s).`);
+    appendAgent2Log(`Parsed ${data.count || 0} document(s) for Qwen evidence extraction.`);
+  });
+  stream.addEventListener("qwen_extracting", event => {
+    const data = parse(event);
+    const total = Math.max(1, Number(data.total) || 1);
+    setAgent2Progress(58 + (Number(data.index) / total) * 35, `Qwen is checking ${data.title || "an official document"}.`);
+    appendAgent2Log(`Qwen evidence check ${data.index}/${data.total}: ${data.title || data.url || "official source"}`);
+  });
+  stream.addEventListener("heartbeat", event => {
+    const data = parse(event);
+    if (data.message) appendAgent2Log(data.message);
+  });
+  stream.addEventListener("complete", event => {
+    terminal = true;
+    const data = parse(event);
+    appState.agent2Result = data.result || null;
+    setAgent2Progress(100, data.result?.candidates?.length
+      ? "Agent 2 finished. Possible official industrial/manufacturing listings are available below."
+      : "Agent 2 finished. Verified official links are available below for your review.");
+    appendAgent2Log("Research completed and audit saved.");
+    renderAgent2Result(data.result || {});
+    stream.close();
+    appState.agent2Stream = null;
+    if (button) {
+      button.disabled = false;
+      button.textContent = `Run Agent 2 again for ${appState.agent2Winner}`;
+    }
+  });
+  stream.addEventListener("failed", event => {
+    terminal = true;
+    const data = parse(event);
+    setAgent2Progress(100, data.message || "Agent 2 failed without producing a recommendation.");
+    appendAgent2Log(data.message || "Agent 2 failed.");
+    stream.close();
+    appState.agent2Stream = null;
+    if (button) {
+      button.disabled = false;
+      button.textContent = `Try Agent 2 again for ${appState.agent2Winner}`;
+    }
+  });
+  stream.onerror = () => {
+    if (terminal) return;
+    stream.close();
+    appState.agent2Stream = null;
+    setAgent2Progress(100, "Agent 2 connection ended before a verified result was returned.");
+    appendAgent2Log("The live Agent 2 connection ended unexpectedly.");
+    if (button) {
+      button.disabled = false;
+      button.textContent = `Try Agent 2 again for ${appState.agent2Winner}`;
+    }
+  };
+}
+
+function renderAgent2Result(result, savedStatus = "") {
+  const container = document.getElementById("agent2-results");
+  if (!container || !result) return;
+  const candidates = Array.isArray(result.candidates) ? result.candidates : [];
+  const verifiedSources = Array.isArray(result.verified_sources) ? result.verified_sources : [];
+  const headline = `<div style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:8px;padding:14px;">
+    <div style="font-weight:800;color:#1D4ED8;">Possible industrial / manufacturing locations from official listings</div>
+    <div style="font-size:12px;color:#1E40AF;margin-top:4px;">${escapeAgent2Html(result.decision_reason || savedStatus || "Official listings are provided for your review.")}</div>
+  </div>`;
+  const rows = candidates.map(candidate => {
+    const sourceUrl = safeAgent2Url(candidate.source?.url);
+    const sourceLink = sourceUrl === "#" ? "Source unavailable" :
+      `<a href="${sourceUrl}" target="_blank" rel="noopener noreferrer" style="color:#2563EB;text-decoration:underline;font-weight:700;">${escapeAgent2Html(candidate.source?.title || "Official source")} ↗</a>`;
+    const checks = [
+      [candidate.authority_verified, "Naming authority"],
+      [candidate.sector_suitability_verified, "Industry mentioned"],
+    ].map(([passed, label]) =>
+      `<span style="display:inline-block;margin:2px;padding:2px 6px;border-radius:10px;font-size:9px;background:${passed ? "#DCFCE7" : "#FEE2E2"};color:${passed ? "#166534" : "#991B1B"};">${passed ? "✓" : "×"} ${label}</span>`
+    ).join("");
+    const evidence = Object.entries(candidate.evidence || {})
+      .filter(([, quote]) => quote)
+      .map(([type, quote]) => `<div style="margin-top:5px;"><b>${escapeAgent2Html(type.replaceAll("_", " "))}:</b> ${escapeAgent2Html(quote)}</div>`)
+      .join("");
+    return `<tr>
+      <td style="min-width:200px;"><b>${escapeAgent2Html(candidate.site_name)}</b><br><small>${escapeAgent2Html(candidate.site_type || candidate.project_name || "Official industrial listing")}</small></td>
+      <td><b>Listed by:</b> ${escapeAgent2Html(candidate.naming_authority || "Official source")}</td>
+      <td>${checks}</td>
+      <td>${candidate.sector_suitability_verified ? escapeAgent2Html(candidate.evidence?.sector_suitability) : "Not stated in source"}</td>
+      <td>${sourceLink}<details style="margin-top:6px;"><summary>Evidence quotes</summary><div style="font-size:10px;line-height:1.45;">${evidence}</div></details></td>
+    </tr>`;
+  }).join("");
+  const sourceLinks = verifiedSources.map(source => {
+    const url = safeAgent2Url(source.url);
+    return url === "#" ? "" : `<li><a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#2563EB;text-decoration:underline;">${escapeAgent2Html(source.title || source.url)} ↗</a></li>`;
+  }).filter(Boolean).join("");
+  container.innerHTML = `${headline}
+    <div style="font-size:11px;color:#64748B;margin:10px 0;">Winner searched: <b>${escapeAgent2Html(result.winner_location)}</b> · Industry: <b>${escapeAgent2Html(result.sector_name)}</b> · Official sources found: ${Number(result.source_count || 0)} · Documents parsed: ${Number(result.document_count || 0)}</div>
+    ${candidates.length ? `<div class="table-responsive"><table class="ey-table"><thead><tr><th>Possible official listing</th><th>Listed by</th><th>Evidence status</th><th>Industry reference</th><th>Verified official link</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div style="padding:16px;text-align:center;color:#64748B;font-size:12px;">No possible location could be extracted from the documents. Review the verified official links below.</div>`}
+    ${sourceLinks ? `<div style="margin-top:12px;padding:12px;background:#F8FAFC;border-radius:6px;color:#334155;font-size:12px;"><b>Verified official sources searched</b><ul style="margin:7px 0 0 18px;line-height:1.7;">${sourceLinks}</ul></div>` : ""}
+    <div style="margin-top:10px;padding:10px;background:#F8FAFC;border-radius:6px;color:#475569;font-size:11px;"><b>Important:</b> These are possible locations from official listings only. Agent 2 does not claim a plot is available, allotted, approved, or physically vacant.</div>`;
 }
 
 function openCustomParamModal() {
@@ -1877,6 +2236,30 @@ async function submitCustomParameter() {
 // -----------------------------------------------------------------------------
 // 8. PAGE 5: ASI CENSUS EXTRACTION WITH REAL-TIME PROGRESS METER
 // -----------------------------------------------------------------------------
+let extractionController = null;
+let extractionStopped = false;
+let extractionTimers = [];
+
+async function stopExtraction() {
+  if (!extractionController) return;
+  const pid = appState.currentProject?.project_id;
+  const button = document.getElementById("btn-stop-extraction");
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/pipeline/extract/stop?project_id=${encodeURIComponent(pid)}`, { method: "POST" });
+    if (!response.ok) throw new Error(`Stop request failed (${response.status})`);
+    extractionStopped = true;
+    extractionTimers.forEach(clearTimeout);
+    extractionTimers = [];
+    extractionController.abort();
+    document.getElementById("progress-status-title").textContent = "Extraction stopped. Completed values remain saved.";
+    await loadExistingExtractionRecords();
+  } catch (error) {
+    button.disabled = false;
+    document.getElementById("progress-status-title").textContent = error.message;
+  }
+}
+
 async function runExtractionWithProgressMeter() {
   const btn = document.getElementById("btn-run-extraction");
   const meterCard = document.getElementById("progress-meter-card");
@@ -1885,6 +2268,9 @@ async function runExtractionWithProgressMeter() {
   const titleLabel = document.getElementById("progress-status-title");
 
   btn.disabled = true;
+  extractionStopped = false;
+  extractionController = new AbortController();
+  document.getElementById("btn-stop-extraction").disabled = false;
   meterCard.style.display = "block";
   barFill.style.width = "5%";
   percentLabel.textContent = "5%";
@@ -1903,6 +2289,8 @@ async function runExtractionWithProgressMeter() {
   if (!nic || nic === "Pending Classification" || nic === "NULL") {
     alert("Please select and classify a valid NIC code in Stage 1 before running extraction.");
     btn.disabled = false;
+    extractionController = null;
+    document.getElementById("btn-stop-extraction").disabled = true;
     meterCard.style.display = "none";
     return;
   }
@@ -1912,28 +2300,30 @@ async function runExtractionWithProgressMeter() {
 
   try {
     // Step 2: Retrieving documents
-    setTimeout(() => {
+    extractionTimers.push(setTimeout(() => {
       barFill.style.width = "25%";
       percentLabel.textContent = "25%";
       titleLabel.textContent = "Retrieving MoSPI ASI Vol I 2023-24 Tables & State Fact Sheets...";
       stepRetrieve.style.color = "#16A34A";
       stepRetrieve.style.fontWeight = "bold";
-    }, 400);
+    }, 400));
 
     // Step 3: Extracting census values
-    setTimeout(() => {
+    extractionTimers.push(setTimeout(() => {
       barFill.style.width = "55%";
       percentLabel.textContent = "55%";
       titleLabel.textContent = "Extracting operating factory counts, capital stock, gross output & wages...";
       stepExtract.style.color = "#16A34A";
       stepExtract.style.fontWeight = "bold";
-    }, 900);
+    }, 900));
 
     // Call extraction API with chosen parameters filter
     //const chosenCodes = (appState.parameters || []).map(p => p.metric_code).filter(Boolean);
     const identificationCodes = [
       "LOG-CMP-001",
-      "LOG-AIR-001"
+      "LOG-AIR-001",
+      "UTL-WARE-001",
+      "UTL-WARE-002"
     ];
 
     const chosenCodes = [
@@ -1944,64 +2334,171 @@ async function runExtractionWithProgressMeter() {
     ];
 
     const chosenParamsQuery = chosenCodes.length > 0 ? `&parameters=${encodeURIComponent(chosenCodes.join(","))}` : "";
-    const res = await fetch(`/api/pipeline/extract/stream?project_id=${pid}&nic_code=${nic}&sector_name=${encodeURIComponent(secName)}&sector_family=${secFam}&locations=${encodeURIComponent(locsStr)}${chosenParamsQuery}`);
+    const res = await fetch(`/api/pipeline/extract/stream?project_id=${pid}&nic_code=${nic}&sector_name=${encodeURIComponent(secName)}&sector_family=${secFam}&locations=${encodeURIComponent(locsStr)}${chosenParamsQuery}`, { signal: extractionController.signal });
 
-    // Read response text or SSE stream
+
+    // Read the Server-Sent Events (SSE) stream safely.
+    // Keep incomplete chunks in a buffer instead of discarding them.
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(
+        `Extraction API failed (${res.status}): ${errorText}`
+      );
+    }
+
+    if (!res.body) {
+      throw new Error("Extraction API returned an empty response stream.");
+    }
+
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
+    let buffer = "";
     let records = [];
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      const text = decoder.decode(value);
-      const blocks = text.split("\n\n");
-      for (const block of blocks) {
-        if (!block.trim()) continue;
-        const blockLines = block.split("\n");
-        let currentEvent = "";
-        let dataStr = "";
-        for (const bl of blockLines) {
-          if (bl.startsWith("event: ")) currentEvent = bl.slice(7).trim();
-          if (bl.startsWith("data: ")) dataStr = bl.slice(6).trim();
-        }
-        if (dataStr) {
-          try {
-            const data = JSON.parse(dataStr);
-            if (data.progress) {
-              barFill.style.width = `${data.progress}%`;
-              percentLabel.textContent = `${data.progress}%`;
-            }
-            if (data.message) {
-              titleLabel.textContent = data.message;
-            }
-            if (currentEvent === "metric_done" || data.metric_code) {
-              records.push({
-                location_name: data.location || data.location_name,
-                metric_code: data.metric_code || "",
-                metric_name: data.metric_name,
-                raw_value: data.raw_value !== undefined ? data.raw_value : data.value,
-                unit: data.unit || "",
-                confidence_score: data.confidence_score !== undefined ? data.confidence_score : data.confidence,
-                extraction_status: data.status || data.extraction_status || "SUCCESS",
-                source_status: data.source_status || data.status || "SUCCESS",
-                benchmark_value: data.benchmark_value,
-                benchmark_source: data.benchmark_source,
-                source_agency: data.source_agency || "",
-                source_url: data.source_url || "",
-                source_document: data.source_document || data.source || "Official Agency Record",
-                source_page_or_chunk: data.source_page_or_chunk || "N/A",
-                year: data.year || 2024,
-                provenance: data.provenance || data.source_document
-              });
-              appState.extractionRecords = [...records];
-              populateFilterLocations();
-              renderExtractionTable();
-            }
-          } catch (e) { }
+    async function processSseBlock(block) {
+      if (!block.trim()) return;
+
+      const blockLines = block.split(/\r?\n/);
+      let currentEvent = "";
+      const dataLines = [];
+
+      for (const line of blockLines) {
+        if (line.startsWith("event:")) {
+          currentEvent = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trimStart());
         }
       }
+
+      if (dataLines.length === 0) return;
+
+      let data;
+      try {
+        data = JSON.parse(dataLines.join("\n"));
+      } catch (err) {
+        console.error("Invalid extraction SSE JSON:", err, block);
+        return;
+      }
+
+      // Read event from SSE event header or JSON payload data.event
+      const effectiveEvent = (currentEvent || data.event || "").trim();
+      console.log("[AGENT 1 EVENT]", effectiveEvent, data);
+      if (data.progress !== undefined && data.progress !== null) {
+        barFill.style.width = `${data.progress}%`;
+        percentLabel.textContent = `${data.progress}%`;
+      }
+
+      if (data.message) {
+        titleLabel.textContent = data.message;
+      }
+
+      // Handle Agent 1 live events. Durable history is loaded from the backend;
+      // this local entry is only a transient visual update while the stream runs.
+      if (effectiveEvent === "agent1_recovery_start") {
+        const current = appState.agent1Attempts || [];
+        const transient = {
+          location_name: data.location,
+          metric_code: data.metric_code,
+          metric_name: data.metric_name || data.metric_code,
+          attempt_id: data.attempt_id || null,
+          status: "RECOVERING",
+          recovered_value: null,
+          unit: "",
+          confidence_score: null,
+          diagnostic: data.message || "Agent 1 is searching public evidence and consulting local Qwen.",
+          created_at: new Date().toISOString()
+        };
+        appState.agent1Attempts = [
+          transient,
+          ...current.filter(a => !(a.location_name === transient.location_name && a.metric_code === transient.metric_code))
+        ];
+        renderAgent1RecoveredCard(appState.extractionRecords || []);
+        startAgent1Countdown(
+          transient.attempt_id,
+          data.deadline_seconds || 240,
+          data.location,
+          data.metric_name || data.metric_code
+        );
+        refreshAgent1Health();
+      } else if (effectiveEvent === "agent1_recovery_done" || effectiveEvent === "agent1_recovery_failed") {
+        stopAgent1Countdown(data.attempt_id);
+        // Backend writes the full record (including sources, evidence and diagnostics)
+        // before emitting the terminal SSE event.
+        await refreshAgent1Attempts();
+      }
+
+      // Check if this is a metric_done record event (only if not an Agent 1 specific status event)
+      const isAgent1StatusEvent = (
+        effectiveEvent === "agent1_recovery_start" ||
+        effectiveEvent === "agent1_recovery_done" ||
+        effectiveEvent === "agent1_recovery_failed" ||
+        effectiveEvent === "status" ||
+        effectiveEvent === "error" ||
+        effectiveEvent === "metric_start" ||
+        effectiveEvent === "location_start"
+      );
+
+      if (!isAgent1StatusEvent && effectiveEvent === "metric_done") {
+        const isRecovered = !!data.recovered_by_agent;
+        records.push({
+          location_name: data.location || data.location_name,
+          metric_code: data.metric_code || "",
+          metric_name: data.metric_name,
+          raw_value:
+            data.raw_value !== undefined ? data.raw_value : data.value,
+          unit: data.unit || "",
+          confidence_score:
+            data.confidence_score !== undefined
+              ? data.confidence_score
+              : data.confidence,
+          extraction_status:
+            data.status || data.extraction_status || "missing",
+          source_status: data.source_status || data.status || data.extraction_status || "missing",
+          benchmark_value: data.benchmark_value,
+          benchmark_source: data.benchmark_source,
+          source_agency: data.source_agency || "",
+          source_url: data.source_url || "",
+          source_document: data.source_document || data.source || "",
+          source_page_or_chunk: data.source_page_or_chunk || "",
+          year: data.year ?? null,
+          provenance: data.provenance || data.source_document || "",
+          recovered_by_agent: isRecovered,
+          recovery_agent: data.recovery_agent || ""
+        });
+
+        appState.extractionRecords = [...records];
+        populateFilterLocations();
+        renderExtractionTable();
+      }
     }
+
+    while (true) {
+      if (extractionStopped) break;
+      const { value, done } = await reader.read();
+
+      if (done) {
+        // Flush any remaining bytes from the decoder.
+        buffer += decoder.decode();
+
+        // Process the final event even if it has no trailing blank line.
+        if (buffer.trim()) {
+          await processSseBlock(buffer);
+        }
+        break;
+      }
+
+      buffer += decoder.decode(value, { stream: true });
+
+      // Only process complete SSE events. Retain the unfinished event.
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() || "";
+
+      for (const block of blocks) {
+        await processSseBlock(block);
+      }
+    }
+
+    if (extractionStopped) return;
 
     // Step 4: Scoring
     barFill.style.width = "90%";
@@ -2011,16 +2508,17 @@ async function runExtractionWithProgressMeter() {
     stepScore.style.fontWeight = "bold";
 
     // Complete
-    setTimeout(() => {
+    extractionTimers.push(setTimeout(() => {
       barFill.style.width = "100%";
       percentLabel.textContent = "100%";
       titleLabel.textContent = "Official Public Data Extraction Completed! Click below to calculate deterministic scores.";
-    }, 400);
+    }, 400));
 
     appState.extractionRecords = records;
+    await loadExistingExtractionRecords();
     populateFilterLocations();
     renderExtractionTable();
-
+    void searchCapacityExpansion(true);
     // Smooth scroll to proceed button
     const btnProceed5 = document.getElementById("btn-proceed-to-stage5");
     if (btnProceed5) {
@@ -2028,18 +2526,25 @@ async function runExtractionWithProgressMeter() {
     }
 
   } catch (err) {
+    if (extractionStopped || err.name === "AbortError") return;
     console.error("Extraction error:", err);
-    titleLabel.textContent = "Extraction pipeline completed.";
+    titleLabel.textContent = `Extraction failed: ${err.message}`;
+    console.error("Extraction error:", err);
     barFill.style.width = "100%";
-    percentLabel.textContent = "100%";
+    percentLabel.textContent = "Error";
     populateFilterLocations();
     renderExtractionTable();
   } finally {
+    extractionTimers.forEach(clearTimeout);
+    extractionTimers = [];
+    extractionController = null;
+    document.getElementById("btn-stop-extraction").disabled = true;
     btn.disabled = false;
   }
 }
 
-function proceedToCalculateScore() {
+async function proceedToCalculateScore() {
+  try { await loadExistingExtractionRecords(); } catch (error) { alert(`Saved values could not be loaded: ${error.message}`); return; }
   switchTab("tab-calculate-score");
 }
 
@@ -2071,13 +2576,14 @@ async function loadExistingExtractionRecords() {
     const pid = appState.currentProject?.project_id || "";
     const res = await fetch(`/api/pipeline/extracted?project_id=${pid}&locations=${encodeURIComponent(locsStr)}`);
     const data = await res.json();
-    if (data.records && data.records.length > 0) {
-      appState.extractionRecords = data.records;
-      populateFilterLocations();
-      renderExtractionTable();
-    }
+    if (!res.ok) throw new Error(data.detail || `Reload failed (${res.status})`);
+    if (pid !== (appState.currentProject?.project_id || "")) return;
+    appState.extractionRecords = data.records || [];
+    populateFilterLocations();
+    renderExtractionTable();
   } catch (err) {
-    console.log("No existing extracted records to load:", err);
+    console.error("Could not reload saved values:", err);
+    throw err;
   }
 }
 
@@ -2093,269 +2599,693 @@ function populateFilterLocations() {
   });
 }
 
+async function searchRecentOfficialData() {
+  const projectId = appState.currentProject?.project_id;
+  const locations = appState.selectedLocations || [];
+  const metricCodes = [...new Set((appState.parameters || []).map(parameter => parameter.metric_code).filter(Boolean))];
+  const button = document.getElementById("btn-search-recent-data");
+  const status = document.getElementById("recent-data-search-status");
+  if (!projectId || !locations.length) {
+    if (status) status.textContent = "Select a project and location before starting Agent 1.";
+    return;
+  }
+  if (!metricCodes.length) {
+    if (status) status.textContent = "Select extraction parameters before searching recent official data.";
+    return;
+  }
+  if (button) button.disabled = true;
+  const currentYear = new Date().getFullYear();
+  const selectedNames = (appState.parameters || [])
+    .filter(parameter => metricCodes.includes(parameter.metric_code))
+    .map(parameter => parameter.metric_name || parameter.name || parameter.metric_code);
+  if (status) status.textContent = `Agent 1 is searching official portals with local Qwen for ${currentYear - 1}-${String(currentYear).slice(-2)} / ${currentYear} and ${currentYear}-${String(currentYear + 1).slice(-2)} / ${currentYear + 1}. Checking ${selectedNames.slice(0, 4).join(", ")}${selectedNames.length > 4 ? ` and ${selectedNames.length - 4} more selected parameters` : ""}…`;
+  // The durable Agent 1 audit card shows each metric/source while the request
+  // is running; polling stops as soon as this user-triggered search finishes.
+  const auditPoll = window.setInterval(() => refreshAgent1Attempts(), 5000);
+  try {
+    const response = await fetch("/api/pipeline/recent-data/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectId, locations, metric_codes: metricCodes })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || `Search failed (${response.status})`);
+    const added = (data.results || []).flatMap(result => result.records || []);
+    const existing = new Map((appState.extractionRecords || []).map(record =>
+      [`${record.location_name}|${record.metric_code}`, record]));
+    added.forEach(record => existing.set(`${record.location_name}|${record.metric_code}`, record));
+    appState.extractionRecords = [...existing.values()];
+    renderExtractionTable();
+    await refreshAgent1Attempts();
+    const findings = (data.results || []).map(result => {
+      const periods = (result.records || []).map(record => `${record.metric_name}: ${record.raw_value} ${record.unit}`);
+      return `${result.location}: ${periods.length ? periods.join(", ") : "no recent value passed verification"}`;
+    });
+    if (status) status.textContent = findings.join(" · ") || "No recent official data passed verification.";
+  } catch (error) {
+    if (status) status.textContent = `Recent-data search could not finish: ${error.message}`;
+    console.error("Recent-data search failed:", error);
+  } finally {
+    window.clearInterval(auditPoll);
+    await refreshAgent1Attempts();
+    if (button) button.disabled = false;
+  }
+}
+
+// Retained for older saved pages; this is still manual and uses the unified search.
+async function searchPortTrafficYears() {
+  return searchRecentOfficialData();
+}
+
+async function searchCapacityExpansion(automatic = false) {
+  const projectId = appState.currentProject?.project_id;
+  const locations = appState.selectedLocations || [];
+  const button = document.getElementById("btn-search-capacity");
+  const status = document.getElementById("capacity-search-status");
+  if (!projectId || !locations.length) {
+    if (status) status.textContent = "Select a project and location before searching capacity plans.";
+    return;
+  }
+  if (button) button.disabled = true;
+  if (status) status.textContent = "Agent 1 is checking official port and airport expansion plans with local Qwen…";
+  try {
+    const response = await fetch("/api/pipeline/capacity-expansion/search", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectId, locations })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || `Search failed (${response.status})`);
+    const existing = new Map((appState.extractionRecords || []).map(record =>
+      [`${record.location_name}|${record.metric_code}`, record]));
+    (data.results || []).forEach(result => {
+      if (result.record && !existing.get(`${result.record.location_name}|${result.record.metric_code}`)?.is_manual_override) existing.set(`${result.record.location_name}|${result.record.metric_code}`, result.record);
+    });
+    appState.extractionRecords = [...existing.values()];
+    renderExtractionTable();
+    await refreshAgent1Attempts();
+    if (status) status.textContent = (data.results || []).map(result =>
+      `${result.location} ${result.kind} (${result.facility || "unresolved"}): ${result.record ? `verified ${result.record.raw_value} ${result.record.unit}, target ${result.record.year}` : result.message}`
+    ).join(" · ");
+  } catch (error) {
+    if (status) status.textContent = `Capacity search could not finish: ${error.message}`;
+    if (!automatic) console.error("Capacity search failed:", error);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function capacityComparison(record, records) {
+  if (!record || record.recovery_agent !== "Agent 1 — Capacity Discovery") return null;
+  const kind = record.metric_code === "LOG-CMP-001-EXP" ? "port" : "airport";
+  const typeCode = record.metric_code;
+  const targetYear = Number(record.year);
+  const unit = record.unit;
+  const peers = (records || []).filter(row =>
+    row.metric_code === typeCode && row.recovery_agent === "Agent 1 — Capacity Discovery" &&
+    Number(row.year) === targetYear && row.unit === unit &&
+    Number.isFinite(Number(row.raw_value)) && Number(row.raw_value) >= 0
+  );
+  const facilityName = row => {
+    const match = String(row.provenance || "").match(/\|\s*(?:port|airport):\s*(.+)$/i);
+    return match ? match[1].trim() : "";
+  };
+  const byFacility = new Map();
+  peers.forEach(row => {
+    const name = facilityName(row);
+    if (name) byFacility.set(name.toLowerCase(), { name, value: Number(row.raw_value) });
+  });
+  const values = [...byFacility.values()];
+  if (values.length < 2) return `Comparison pending: fewer than two distinct verified ${kind}s share target year ${targetYear} and unit ${unit}.`;
+  const maximum = Math.max(...values.map(item => item.value));
+  if (maximum <= 0) return "Comparison pending: verified expansion values are zero.";
+  const score = Math.min(10, 10 * Number(record.raw_value) / maximum);
+  const ordered = values.sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
+  const rank = 1 + ordered.filter(item => item.value > Number(record.raw_value)).length;
+  return `Rank ${rank}/${ordered.length}; score ${score.toFixed(2)}/10 = 10 × ${Number(record.raw_value).toLocaleString()} / ${maximum.toLocaleString()}. Target ${targetYear}, ${unit}. Compared: ${ordered.map(item => `${item.name} ${item.value.toLocaleString()}`).join("; ")}.`;
+}
+
+function escapeCapacityHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
 function renderExtractionTable() {
+  const table = document.getElementById("extraction-audit-table");
+  const thead = document.getElementById("extraction-audit-thead") || table.querySelector("thead");
   const tbody = document.getElementById("extraction-audit-tbody");
   const filterLocEl = document.getElementById("filter-extraction-loc");
   const filterVal = filterLocEl ? filterLocEl.value : "All";
 
-  if (!tbody) return;
+  if (!tbody || !thead) return;
 
+  thead.innerHTML = "";
   tbody.innerHTML = "";
 
   const activeMetricCodes = new Set(
     (appState.parameters || []).map(p => p.metric_code)
   );
+  const isRecentMetric = code => /-RECENT-20\d{2}$/.test(code || "") || /^LOG-CMP-001-FY\d{4}$/.test(code || "");
+  const recentParent = code => {
+    const generic = String(code || "").match(/^(.*)-RECENT-20\d{2}$/);
+    if (generic) return (appState.parameters || []).find(parameter => parameter.metric_code === generic[1]);
+    if (/^LOG-CMP-001-FY\d{4}$/.test(code || "")) {
+      return (appState.parameters || []).find(parameter =>
+        /^LOG-CMP-001-\d+$/.test(parameter.metric_code || "") && /container traffic/i.test(parameter.metric_name || parameter.name || ""));
+    }
+    return null;
+  };
 
   const identificationMetricCodes = new Set([
     "LOG-CMP-001",
-    "LOG-AIR-001"
+    "LOG-AIR-001",
+    "UTL-WARE-001",
+    "UTL-WARE-002"
   ]);
 
-  const filtered = appState.extractionRecords.filter(r =>
-    (filterVal === "All" || r.location_name === filterVal) &&
-    (
-      activeMetricCodes.size === 0 ||
-      activeMetricCodes.has(r.metric_code) ||
-      identificationMetricCodes.has(r.metric_code)
-    )
+  const filtered = (appState.extractionRecords || []).filter(r =>
+  (
+    activeMetricCodes.size === 0 ||
+    activeMetricCodes.has(r.metric_code) ||
+    identificationMetricCodes.has(r.metric_code) ||
+    isRecentMetric(r.metric_code) ||
+    ["LOG-CMP-001-EXP", "LOG-AIR-001-10"].includes(r.metric_code) ||
+    r.unit === "Name" ||
+    r.scoring_type === "NA"
+  )
   );
 
   if (filtered.length === 0) {
+    thead.innerHTML = `
+      <tr>
+        <th style="padding:14px;background:#1E2A38;color:#FFE600;">Parameter / Metric</th>
+        <th style="padding:14px;background:#1E2A38;color:#FFE600;">Extraction Status</th>
+      </tr>
+    `;
     tbody.innerHTML = `
       <tr>
-        <td colspan="12"
-            style="text-align:center;color:#64748B;padding:24px;font-size:13px;">
+        <td colspan="2" style="text-align:center;color:#64748B;padding:32px;font-size:13px;">
           No extracted data available yet.
-          Click <b>⚡ Run Official Extraction Pipeline</b>
-          above to fetch real-world data.
+          Click <b>⚡ Run Official Extraction Pipeline</b> above to fetch real-world data.
         </td>
       </tr>
     `;
     return;
   }
 
-  // ------------------------------------------------------------
-  // GROUP BY SELECTED LOCATION
-  // ------------------------------------------------------------
-
-  const locations = [
+  // 1. Identify all locations (to form Columns)
+  let locations = [
     ...new Set(
-      filtered
-        .map(r => r.location_name)
-        .filter(Boolean)
+      filtered.map(r => r.location_name).filter(Boolean)
     )
   ];
+  if (filterVal && filterVal !== "All") {
+    locations = locations.filter(l => l === filterVal);
+  }
 
-  locations.forEach(locationName => {
+  // 2. Identify all unique parameters/metrics (to form Rows) preserving natural category hierarchy
+  const metricMap = new Map();
 
-    const locationRows = filtered.filter(
-      r => r.location_name === locationName
-    );
-
-    // ----------------------------------------------------------
-    // LOCATION METADATA
-    // ----------------------------------------------------------
-
-    const locationMeta = (appState.locations || []).find(
-      l => l.location_name === locationName
-    ) || {};
-
-    const stateName =
-      locationMeta.state ||
-      "State";
-
-    const districtName =
-      locationMeta.district ||
-      locationName;
-
-
-    // ==========================================================
-    // 1. STATE
-    // ==========================================================
-
-    const stateRow = document.createElement("tr");
-
-    stateRow.innerHTML = `
-      <td colspan="12"
-          style="
-            background:#1E2A38;
-            color:white;
-            font-weight:700;
-            font-size:14px;
-            padding:12px 16px;
-          ">
-        State: ${stateName}
-      </td>
-    `;
-
-    tbody.appendChild(stateRow);
-
-
-    // ==========================================================
-    // 2. DISTRICT
-    // ==========================================================
-
-    const districtRow = document.createElement("tr");
-
-    districtRow.innerHTML = `
-      <td colspan="12"
-          style="
-            background:#F1F5F9;
-            color:#1E2A38;
-            font-weight:700;
-            padding:10px 16px;
-          ">
-        District: ${districtName}
-      </td>
-    `;
-
-    tbody.appendChild(districtRow);
-
-
-    // ==========================================================
-    // 3. CLOSEST MAJOR PORT
-    // ==========================================================
-
-    const portIdentification = locationRows.find(
-      r => r.metric_code === "LOG-CMP-001"
-    );
-
-    const portName =
-      portIdentification &&
-        portIdentification.raw_value !== null &&
-        portIdentification.raw_value !== undefined &&
-        String(portIdentification.raw_value).trim() !== ""
-        ? portIdentification.raw_value
-        : "Not resolved";
-
-
-    const portHeader = document.createElement("tr");
-
-    portHeader.innerHTML = `
-      <td colspan="12"
-          style="
-            background:#E8F1FA;
-            color:#1E2A38;
-            font-weight:700;
-            padding:10px 16px;
-            border-top:1px solid #CBD5E1;
-            border-bottom:1px solid #CBD5E1;
-          ">
-        Closest Major Port:
-        <span style="font-weight:800;">
-          ${portName}
-        </span>
-      </td>
-    `;
-
-    tbody.appendChild(portHeader);
-
-
-    // ==========================================================
-    // 4. PORT METRICS
-    //    LOG-CMP-001 itself is NOT rendered as a table row.
-    //    Only LOG-CMP-001-1, -2, -3 ... are rendered.
-    // ==========================================================
-
-    locationRows
-      .filter(r =>
-        /^LOG-CMP-001-\d+$/.test(String(r.metric_code || ""))
-      )
-      .forEach(r => {
-
-        renderExtractionDataRow(
-          r,
-          tbody,
-          portName
-        );
-
+  // First populate all metrics from appState.parameters in their registered hierarchy order
+  (appState.parameters || []).forEach(p => {
+    const code = p.metric_code;
+    if (code) {
+      const isStr = p.unit === "Name" || p.scoring_type === "NA" || String(p.data_type || "").toLowerCase() === "string";
+      metricMap.set(code, {
+        metric_code: code,
+        metric_name: p.metric_name || p.name || code,
+        unit: p.unit || "",
+        is_string: isStr,
+        scoring_type: String(p.scoring_type || "QUAL").trim().toUpperCase(),
+        geography_level: p.geography_level || p.geo_level || "",
+        source_agency: p.source_agency || p.source_document || "",
+        category_name: p.category_name || ""
       });
-
-
-    // ==========================================================
-    // 5. NEAREST AIRPORT
-    // ==========================================================
-
-    const airportIdentification = locationRows.find(
-      r => r.metric_code === "LOG-AIR-001"
-    );
-
-    const airportName =
-      airportIdentification &&
-        airportIdentification.raw_value !== null &&
-        airportIdentification.raw_value !== undefined &&
-        String(airportIdentification.raw_value).trim() !== ""
-        ? airportIdentification.raw_value
-        : "Not resolved";
-
-
-    const airportHeader = document.createElement("tr");
-
-    airportHeader.innerHTML = `
-      <td colspan="12"
-          style="
-            background:#E8F1FA;
-            color:#1E2A38;
-            font-weight:700;
-            padding:10px 16px;
-            border-top:1px solid #CBD5E1;
-            border-bottom:1px solid #CBD5E1;
-          ">
-        Nearest Airport:
-        <span style="font-weight:800;">
-          ${airportName}
-        </span>
-      </td>
-    `;
-
-    tbody.appendChild(airportHeader);
-
-
-    // ==========================================================
-    // 6. AIRPORT METRICS
-    // ==========================================================
-
-    locationRows
-      .filter(r =>
-        /^LOG-AIR-001-\d+$/.test(String(r.metric_code || ""))
-      )
-      .forEach(r => {
-
-        renderExtractionDataRow(
-          r,
-          tbody,
-          airportName
-        );
-
-      });
-
-
-    // ==========================================================
-    // 7. ALL OTHER METRICS
-    // ==========================================================
-
-    locationRows
-      .filter(r => {
-
-        const code = String(r.metric_code || "");
-
-        return (
-          !code.startsWith("LOG-CMP-001") &&
-          !code.startsWith("LOG-AIR-001")
-        );
-
-      })
-      .forEach(r => {
-
-        renderExtractionDataRow(
-          r,
-          tbody,
-          districtName
-        );
-
-      });
-
+    }
   });
+
+  if (locations.length && filtered.some(r => r.metric_code === "LOG-CMP-001")) {
+    metricMap.set("LOG-CMP-001-EXP", {
+      metric_code: "LOG-CMP-001-EXP", metric_name: "Planned Capacity Expansion — Port",
+      unit: "Source unit", is_string: false, scoring_type: "H", geography_level: "District",
+      source_agency: "", category_name: "Port Connectivity"
+    });
+  }
+  if (locations.length && filtered.some(r => r.metric_code === "LOG-AIR-001") && !metricMap.has("LOG-AIR-001-10")) {
+    metricMap.set("LOG-AIR-001-10", {
+      metric_code: "LOG-AIR-001-10", metric_name: "Planned Capacity Expansion",
+      unit: "Source unit", is_string: false, scoring_type: "H", geography_level: "District",
+      source_agency: "", category_name: "Air Connectivity"
+    });
+  }
+
+  // Also include any metrics found in filtered extraction records (e.g. dynamic metrics)
+  filtered.forEach(r => {
+    const code = r.metric_code;
+    if (code && !metricMap.has(code)) {
+      const parent = recentParent(code);
+      const isStr = r.unit === "Name" || r.scoring_type === "NA" ||
+        (typeof r.raw_value === "string" && !isRecentMetric(code));
+      metricMap.set(code, {
+        metric_code: code,
+        metric_name: r.metric_name || code,
+        unit: r.unit || (isStr ? "Name" : ""),
+        is_string: isStr,
+        scoring_type: isStr ? "NA" : String(r.scoring_type || parent?.scoring_type || "QUAL").trim().toUpperCase(),
+        geography_level: r.geography_level || r.geo_level || parent?.geography_level || "",
+        source_agency: r.source_agency || r.source_document || "",
+        category_name: r.category_name || ""
+      });
+    }
+  });
+
+  const parametersList = Array.from(metricMap.values());
+  // Identification rows are injected after registered metrics. Move each to
+  // the beginning of its own facility section while keeping all leaf order.
+  for (const [nameCode, leafPrefix] of [
+    ["LOG-CMP-001", "LOG-CMP-001-"],
+    ["LOG-AIR-001", "LOG-AIR-001-"]
+  ]) {
+    const nameIndex = parametersList.findIndex(p => p.metric_code === nameCode);
+    if (nameIndex < 0) continue;
+    const [nameRow] = parametersList.splice(nameIndex, 1);
+    const firstLeaf = parametersList.findIndex(p =>
+      p.metric_code.startsWith(leafPrefix) && p.metric_code !== "LOG-CMP-001-EXP");
+    parametersList.splice(firstLeaf >= 0 ? firstLeaf : parametersList.length, 0, nameRow);
+  }
+  const expansionIndex = parametersList.findIndex(p => p.metric_code === "LOG-CMP-001-EXP");
+  if (expansionIndex >= 0) {
+    const expansion = parametersList.splice(expansionIndex, 1)[0];
+    const cfsIndex = parametersList.findIndex(p => p.metric_code === "LOG-CMP-001-10");
+    parametersList.splice(cfsIndex >= 0 ? cfsIndex + 1 : parametersList.length, 0, expansion);
+  }
+
+  // 3. Build THEAD: Parameter Name Column + Each Location Column + Source Column
+  const headerTr = document.createElement("tr");
+  headerTr.style.background = "#1E2A38";
+
+  let headerHtml = `
+    <th style="position:sticky;left:0;z-index:2;background:#1E2A38;color:#FFE600;min-width:240px;font-weight:700;padding:12px 14px;border-right:2px solid #0F172A;">
+      📊 Parameter / Identification Metric
+    </th>
+    <th style="min-width:100px;background:#1E2A38;color:#FFE600;padding:12px 14px;font-weight:700;text-align:center;border-right:1px solid rgba(255,255,255,0.12);">
+      📏 Unit
+    </th>
+    <th style="min-width:100px;background:#1E2A38;color:#FFE600;padding:12px 14px;font-weight:700;text-align:center;border-right:1px solid rgba(255,255,255,0.12);">
+      🎯 Scoring
+    </th>
+    <th style="min-width:110px;background:#1E2A38;color:#FFE600;padding:12px 14px;font-weight:700;text-align:center;border-right:1px solid rgba(255,255,255,0.12);">
+      🗺️ Level
+    </th>
+  `;
+
+
+  locations.forEach(loc => {
+    headerHtml += `
+      <th style="min-width:160px;color:#FFE600;padding:12px 14px;font-size:13px;font-weight:700;border-right:1px solid rgba(255,255,255,0.12);text-align:center;">
+        📍 ${loc}
+      </th>
+    `;
+  });
+
+  headerHtml += `
+    <th style="min-width:220px;background:#1E2A38;color:#FFE600;padding:12px 14px;font-weight:700;">
+      🏛️ Official Source Reference
+    </th>
+  `;
+
+  headerTr.innerHTML = headerHtml;
+  thead.appendChild(headerTr);
+
+  // 4. Build TBODY: One row per Parameter / Identification Name
+  parametersList.forEach(param => {
+    const tr = document.createElement("tr");
+    tr.className = "table-matrix-row";
+    tr.style.transition = "background-color 0.2s ease";
+
+    let sourcesSet = new Set();
+    if (param.source_agency && param.source_agency !== "Official Agency") {
+      sourcesSet.add(param.source_agency);
+    }
+
+    const scoringDisplay = param.scoring_type === "NA" || param.is_string
+      ? `<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:#F1F5F9;color:#64748B;">NA</span>`
+      : param.scoring_type === "H"
+        ? `<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:#DCFCE7;color:#166534;">H (High)</span>`
+        : param.scoring_type === "L"
+          ? `<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:#FEF9C3;color:#854D0E;">L (Low)</span>`
+          : `<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:#E0E7FF;color:#3730A3;">QUAL</span>`;
+
+    const levelDisplay = param.geography_level || "District";
+
+    let rowHtml = `
+      <td style="position:sticky;left:0;z-index:1;background:inherit;padding:12px 14px;border-right:2px solid #E2E8F0;box-shadow:2px 0 5px rgba(0,0,0,0.03);">
+        <div style="font-weight:700;color:var(--ey-deep-blue);font-size:13px;">${param.metric_name}${isRecentMetric(param.metric_code) ? ' <span style="color:#166534;font-size:10px;">RECENT PERIOD FOUND</span>' : ''}</div>
+        <div style="font-size:10px;font-family:monospace;color:#64748B;">
+          ${param.metric_code}
+        </div>
+      </td>
+      <td style="padding:10px 12px;border-right:1px solid #E2E8F0;font-size:12px;text-align:center;color:#475569;font-weight:600;">
+        ${["LOG-CMP-001-EXP", "LOG-AIR-001-10"].includes(param.metric_code) ? "Source unit" : (param.unit || "—")}
+      </td>
+      <td style="padding:10px 12px;border-right:1px solid #E2E8F0;font-size:12px;text-align:center;">
+        ${scoringDisplay}
+      </td>
+      <td style="padding:10px 12px;border-right:1px solid #E2E8F0;font-size:12px;text-align:center;color:#334155;font-weight:600;">
+        ${levelDisplay}
+      </td>
+    `;
+
+    // Location cell values
+    locations.forEach(loc => {
+      const rec = filtered.find(r => r.location_name === loc && r.metric_code === param.metric_code);
+      let cellText = "";
+
+      const missingStatuses = new Set(["missing", "needs_review", "unverified", "source_not_configured", "gis_source_missing"]);
+      if (!rec || rec.raw_value === null || rec.raw_value === undefined ||
+          String(rec.raw_value).trim() === "" ||
+          missingStatuses.has(String(rec.extraction_status || "").toLowerCase())) {
+        cellText = `<span style="color:#DC2626;font-size:11px;font-style:italic;">Missing</span>`;
+      } else {
+        const isCapacity = ["LOG-CMP-001-EXP", "LOG-AIR-001-10"].includes(param.metric_code);
+        const val = (isRecentMetric(param.metric_code) || isCapacity)
+          ? Number(rec.raw_value) : rec.raw_value;
+        const isRecovered = rec.recovered_by_agent === 1 || rec.recovered_by_agent === true || (rec.provenance && rec.provenance.includes("Agent 1"));
+        const agentBadge = rec.is_manual_override ? `<span style="font-size:10px;display:block">User supplied</span>` : isRecovered
+          ? `<span title="Recovered by Agent 1 (Ollama AI)"
+                style="display:inline-block;margin-left:5px;padding:2px 6px;
+                border-radius:4px;font-size:9px;font-weight:700;
+                background:#FEF08A;color:#854D0E;border:1px solid #FACC15;">
+                AI EXTRACTED
+              </span>`
+          : "";
+
+        const valueColor = isRecovered ? "#854D0E" : "#1E293B";
+        const valueBackground = isRecovered ? "#FEF9C3" : "transparent";
+
+        if (param.is_string || typeof val === "string") {
+          cellText = `<b style="color:#0284C7;font-size:12px;">${val}</b>${agentBadge}`;
+        } else if (typeof val === "number") {
+          cellText = `
+              <span style="background:${valueBackground};
+                  color:${valueColor};padding:3px 7px;border-radius:4px;
+                  font-weight:700;">
+                  ${val.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+              </span>${agentBadge}`;
+        } else {
+          cellText = `<b style="color:#1E293B;font-size:12px;">${val}</b>${agentBadge}`;
+        }
+
+        if (isCapacity) {
+          const comparison = capacityComparison(rec, filtered);
+          const hasScore = comparison?.startsWith("Rank ");
+          cellText += `<div style="font-size:10px;color:#475569;margin-top:4px;line-height:1.35;">${escapeCapacityHtml(rec.unit)}${rec.year ? ` · target ${Number(rec.year)}` : ""}</div>`;
+          cellText += `<div style="font-size:10px;color:${hasScore ? "#166534" : "#92400E"};margin-top:3px;line-height:1.35;">${escapeCapacityHtml(comparison || "Not source-verified for comparative scoring.")}</div>`;
+          if (rec.explanation) cellText += `<div style="font-size:10px;color:#475569;margin-top:3px;line-height:1.35;">Why: ${escapeCapacityHtml(rec.explanation)}</div>`;
+          if (rec.source_page_or_chunk) cellText += `<details style="font-size:10px;text-align:left;margin-top:3px;"><summary>Source evidence</summary>${escapeCapacityHtml(rec.source_page_or_chunk)}</details>`;
+        }
+
+        const src = rec.source_agency || rec.source_document;
+        if (src && src !== "Official Agency") sourcesSet.add(src);
+      }
+
+      rowHtml += `
+        <td style="padding:10px 14px;border-right:1px solid #E2E8F0;font-size:12px;text-align:center;">
+          ${cellText}
+        </td>
+      `;
+    });
+
+    // End column: Source reference for this parameter
+    const sourceRecord = filtered.find(r => r.metric_code === param.metric_code && r.source_url &&
+      (["LOG-CMP-001-EXP", "LOG-AIR-001-10"].includes(param.metric_code)
+        ? r.recovery_agent === "Agent 1 — Capacity Discovery" : true));
+    const sourceDisplay = (isRecentMetric(param.metric_code) || ["LOG-CMP-001-EXP", "LOG-AIR-001-10"].includes(param.metric_code)) && sourceRecord
+      ? `<a href="${escapeCapacityHtml(sourceRecord.source_url)}" target="_blank" rel="noopener noreferrer">Official source ↗</a>`
+      : (Array.from(sourcesSet).slice(0, 2).join(" / ") || "No verified source");
+    rowHtml += `
+      <td style="padding:10px 14px;font-size:11px;color:#475569;background:rgba(248, 250, 252, 0.7);">
+        <b>${sourceDisplay}</b>
+      </td>
+    `;
+
+    tr.innerHTML = rowHtml;
+    tbody.appendChild(tr);
+    locations.forEach((loc, index) => {
+      const rec = filtered.find(r => r.location_name === loc && r.metric_code === param.metric_code);
+      const missing = !rec || rec.raw_value == null || String(rec.raw_value).trim() === "" ||
+        ["missing", "needs_review", "unverified", "source_not_configured", "gis_source_missing"].includes(rec.extraction_status);
+      if (param.is_string || param.scoring_type === "NA") return;
+      const cell = tr.cells[index + 4];
+      const input = document.createElement("input");
+      input.type = "number"; input.step = "any"; input.className = "form-control";
+      if (!missing) input.value = String(rec.raw_value);
+      input.placeholder = `Your value (${param.unit || "number"})`;
+      input.setAttribute("aria-label", `User input for ${param.metric_name}, ${loc}`);
+      const save = document.createElement("button");
+      save.className = "btn-ey-secondary"; save.textContent = missing ? "Save value" : "Update value";
+      const status = document.createElement("div"); status.setAttribute("role", "status");
+      save.onclick = async () => {
+        if (input.value === "" || !Number.isFinite(Number(input.value))) { status.textContent = "Enter a valid number."; return; }
+        save.disabled = true; status.textContent = "Saving…";
+        try {
+          const body = new FormData();
+          body.append("project_id", appState.currentProject.project_id);
+          body.append("nic_code", appState.currentProject.nic_code);
+          body.append("location_name", loc); body.append("metric_code", param.metric_code);
+          body.append("manual_value", input.value);
+          const response = await fetch("/api/extraction/resolve-metric", {method: "POST", body});
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.detail || "Could not save value");
+          const saved = result.extracted;
+          if (!saved || saved.raw_value == null) throw new Error("Save did not return a value");
+          appState.extractionRecords = (appState.extractionRecords || []).filter(r =>
+            !(r.location_name === loc && r.metric_code === param.metric_code));
+          appState.extractionRecords.push(saved);
+          renderExtractionTable();
+          // Refresh from the database; scoring uses this same project-specific record.
+          await loadExistingExtractionRecords();
+          appState.scoringResults = null;
+        } catch (error) { status.textContent = error.message; save.disabled = false; }
+      };
+      cell.append(input, save, status);
+    });
+  });
+
+  // Render dedicated Agent 1 card table showing parameters and values recovered
+  renderAgent1RecoveredCard(filtered);
+}
+
+function startAgent1Countdown(attemptId, durationSeconds, location, metricName) {
+  if (!attemptId) return;
+  const timers = appState.agent1CountdownTimers || (appState.agent1CountdownTimers = {});
+  if (timers[attemptId]?.interval) clearInterval(timers[attemptId].interval);
+  const duration = Math.max(1, Number(durationSeconds) || 240);
+  const deadlineAt = Date.now() + duration * 1000;
+  const tick = () => {
+    const remaining = Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000));
+    const item = (appState.agent1Attempts || []).find(row => row.attempt_id === attemptId);
+    if (item && String(item.status || '').toUpperCase() === 'RECOVERING') {
+      const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const secs = String(remaining % 60).padStart(2, '0');
+      item.diagnostic = remaining > 0
+        ? `Searching sources and consulting Qwen — ${mins}:${secs} remaining.`
+        : 'Recovery deadline reached; waiting for backend to finalize the audit.';
+      renderAgent1RecoveredCard(appState.extractionRecords || []);
+    }
+    if (remaining <= 0) {
+      clearInterval(timers[attemptId]?.interval);
+      delete timers[attemptId];
+    }
+  };
+  timers[attemptId] = { deadlineAt, interval: setInterval(tick, 1000) };
+  tick();
+}
+
+function stopAgent1Countdown(attemptId) {
+  const timers = appState.agent1CountdownTimers || {};
+  if (timers[attemptId]?.interval) clearInterval(timers[attemptId].interval);
+  delete timers[attemptId];
+}
+
+function renderAgent1RecoveredCard(records) {
+  const tbody = document.getElementById("agent1-recovered-tbody");
+  const countBadge = document.getElementById("agent1-card-count-badge");
+  const statusBadge = document.getElementById("agent1-card-status-badge");
+  if (!tbody) return;
+
+  const attempts = Array.isArray(appState.agent1Attempts) ? appState.agent1Attempts : [];
+  const recovered = attempts.filter(item => String(item.status || "").toUpperCase() === "RECOVERED");
+  const active = attempts.some(item => String(item.status || "").toUpperCase() === "RECOVERING");
+  const recoveredKeys = new Set(recovered.map(item =>
+    `${item.location_name || item.location}|${item.metric_code}`
+  ));
+
+  // Also display recovered extraction rows if the audit history was created before
+  // the audit endpoint was introduced or a legacy record has no matching attempt.
+  (records || []).forEach(record => {
+    const isRecovered = record.recovered_by_agent === 1 ||
+      record.recovered_by_agent === true ||
+      String(record.recovery_agent || "").includes("Agent 1");
+    const hasValue = record.raw_value !== null && record.raw_value !== undefined &&
+      String(record.raw_value).trim() !== "";
+    if (isRecovered && hasValue) {
+      const key = `${record.location_name}|${record.metric_code}`;
+      if (!recoveredKeys.has(key)) {
+        recoveredKeys.add(key);
+        recovered.push({
+          location_name: record.location_name,
+          metric_code: record.metric_code,
+          metric_name: record.metric_name || record.metric_code,
+          status: "RECOVERED",
+          recovered_value: record.raw_value,
+          unit: record.unit || "",
+          confidence_score: record.confidence_score,
+          source_url: record.source_url || "",
+          source_title: record.source_document || record.source_agency || "",
+          diagnostic: record.provenance || "Recovered by Agent 1.",
+          year: record.year
+        });
+      }
+    }
+  });
+
+  if (countBadge) {
+    countBadge.textContent = `${recoveredKeys.size} Value${recoveredKeys.size === 1 ? "" : "s"} Recovered`;
+  }
+  if (statusBadge) {
+    const health = appState.agent1Health || {};
+    if (active) {
+      statusBadge.textContent = "RECOVERY IN PROGRESS";
+      statusBadge.style.background = "#FEF3C7";
+      statusBadge.style.color = "#92400E";
+    } else if (health.service_status === "online" && health.model_installed) {
+      statusBadge.textContent = "QWEN AVAILABLE";
+      statusBadge.style.background = "#DCFCE7";
+      statusBadge.style.color = "#166534";
+    } else if (health.service_status === "online") {
+      statusBadge.textContent = "MODEL NOT INSTALLED";
+      statusBadge.style.background = "#FEF3C7";
+      statusBadge.style.color = "#92400E";
+    } else if (health.service_status === "offline") {
+      statusBadge.textContent = "OLLAMA OFFLINE";
+      statusBadge.style.background = "#FEE2E2";
+      statusBadge.style.color = "#991B1B";
+    } else {
+      statusBadge.textContent = "HEALTH UNKNOWN";
+      statusBadge.style.background = "#E2E8F0";
+      statusBadge.style.color = "#475569";
+    }
+    statusBadge.title = health.message || "Live Ollama service health.";
+  }
+
+  const rows = [...attempts];
+  const present = new Set(rows.map(item =>
+    `${item.location_name || item.location}|${item.metric_code}`
+  ));
+  recovered.forEach(item => {
+    const key = `${item.location_name || item.location}|${item.metric_code}`;
+    if (!present.has(key)) rows.push(item);
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:16px;">
+      No Agent 1 recovery attempts have been recorded for this project.
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = "";
+  rows.slice(0, 150).forEach(item => {
+    const status = String(item.status || "FAILED").toUpperCase();
+    const recoveredValue = item.recovered_value !== undefined ? item.recovered_value : item.raw_value;
+    const location = item.location_name || item.location || "—";
+    const metricName = item.metric_name || item.metric_code || "—";
+    const confidence = item.confidence_score;
+    const statusStyle = status === "RECOVERED"
+      ? "background:#DCFCE7;color:#166534;"
+      : status === "RECOVERING"
+        ? "background:#FEF3C7;color:#92400E;"
+        : "background:#FEE2E2;color:#991B1B;";
+    const statusLabel = status === "RECOVERED" ? "RECOVERED" :
+      status === "RECOVERING" ? "RECOVERING" : "MISSING";
+    const candidateValue = item.candidate_value;
+    const acceptedValue = recoveredValue !== null && recoveredValue !== undefined && String(recoveredValue).trim() !== "";
+    const valueHtml = acceptedValue
+      ? `<b>${escapeAgent1Html(recoveredValue)}</b> <span style="color:#64748B;">${escapeAgent1Html(item.unit || "")}</span>`
+      : candidateValue !== null && candidateValue !== undefined && String(candidateValue).trim() !== ""
+        ? `<span style="color:#92400E;font-weight:600;">Rejected candidate: ${escapeAgent1Html(candidateValue)} ${escapeAgent1Html(item.candidate_unit || item.unit || "")}</span>`
+        : `<span style="color:#94A3B8;font-style:italic;">Missing — no verified value</span>`;
+    const confidenceValue = confidence ?? item.candidate_confidence_score;
+    const confidenceHtml = confidenceValue !== null && confidenceValue !== undefined && Number.isFinite(Number(confidenceValue))
+      ? `${(Number(confidenceValue) * 100).toFixed(0)}%` : "—";
+    const sourceUrl = String(item.source_url || item.candidate_source_url || "");
+    const fetchedUrls = (item.fetched_sources || []).map(source => String(source.url || ""));
+    const sourceIsVerified = status === "RECOVERED" || fetchedUrls.includes(sourceUrl);
+    const safeUrl = sourceIsVerified && /^https?:\/\//i.test(sourceUrl) ? sourceUrl : "";
+    const sourceTitle = item.source_title || item.source_document || item.candidate_source_title || "";
+    let evidenceHtml = safeUrl
+      ? `<a href="${escapeAgent1Html(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeAgent1Html(sourceTitle || safeUrl)}</a>`
+      : escapeAgent1Html(sourceTitle);
+    const evidenceYear = item.year ?? item.candidate_year;
+    const evidenceQuote = item.evidence_quote || item.candidate_evidence_quote;
+    if (evidenceYear) evidenceHtml += `<div style="font-size:10px;color:#64748B;">Reporting year: ${escapeAgent1Html(evidenceYear)}</div>`;
+    if (evidenceQuote) evidenceHtml += `<div style="font-size:10px;color:#475569;margin-top:3px;">“${escapeAgent1Html(evidenceQuote)}”</div>`;
+    if (item.diagnostic) {
+      evidenceHtml += `<div style="font-size:10px;color:${status === "FAILED" ? "#B91C1C" : "#64748B"};margin-top:3px;">${escapeAgent1Html(item.diagnostic)}</div>`;
+    }
+
+    const tr = document.createElement("tr");
+    tr.style.borderBottom = "1px solid #E2E8F0";
+    tr.innerHTML = `
+      <td style="padding:8px 12px;font-weight:700;color:var(--ey-deep-blue);">${escapeAgent1Html(location)}</td>
+      <td style="padding:8px 12px;">
+        <div style="font-weight:600;">${escapeAgent1Html(metricName)}</div>
+        <div style="font-size:10px;color:#64748B;font-family:monospace;">${escapeAgent1Html(item.metric_code || "")}</div>
+        <div style="font-size:10px;color:#64748B;">${escapeAgent1Html(item.geography_level || "")}</div>
+      </td>
+      <td style="padding:8px 12px;"><span style="display:inline-block;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;${statusStyle}">${statusLabel}</span></td>
+      <td style="padding:8px 12px;">${valueHtml}</td>
+      <td style="padding:8px 12px;font-weight:600;">${confidenceHtml}</td>
+      <td style="padding:8px 12px;font-size:11px;max-width:360px;overflow-wrap:anywhere;">${evidenceHtml || "—"}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function downloadExtractionExcel() {
+  const table = document.getElementById("extraction-audit-table");
+  if (!table) return;
+
+  const rows = Array.from(table.querySelectorAll("tr"));
+  if (rows.length === 0) {
+    alert("No extraction data available to download.");
+    return;
+  }
+
+  // Build CSV/Excel content with UTF-8 BOM
+  let csvContent = "\uFEFF";
+  rows.forEach(tr => {
+    const cells = Array.from(tr.querySelectorAll("th, td"));
+    const rowValues = cells.map(cell => {
+      // Clean up text, remove duplicate line breaks and commas
+      let text = cell.innerText.replace(/(\r\n|\n|\r)/gm, " ").trim();
+      text = text.replace(/"/g, '""');
+      return `"${text}"`;
+    });
+    csvContent += rowValues.join(",") + "\r\n";
+  });
+
+  const blob = new Blob([csvContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const pid = appState.currentProject?.project_id || "LIDSS";
+  a.href = url;
+  a.download = `Extraction_Matrix_${pid}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 
@@ -2942,6 +3872,7 @@ async function calculateScoresAndRank(goToLeaderboard = true) {
       return;
     }
 
+    await loadExistingExtractionRecords();
     const res = await fetch("/api/pipeline/score", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3199,7 +4130,7 @@ function renderStage5CalculationBreakdown(data) {
         base_w: em.base_weight_pct !== undefined ? em.base_weight_pct : 0.0,
         eff_w: em.effective_weight_pct !== undefined ? em.effective_weight_pct : 0.0,
         reason: em.reason || "Official public data unverified or missing in authoritative record",
-        treatment: em.treatment || "Weight zeroed; remaining valid weights dynamically renormalized to sum to 100.0%."
+        treatment: em.treatment || "Assigned weight retained; missing value contributes 0 to the composite score."
       });
     });
   });
@@ -3211,9 +4142,9 @@ function renderStage5CalculationBreakdown(data) {
 
   if (mathBanner && proofText) {
     mathBanner.innerHTML = `
-      <b style="color: #0284C7;">Mathematical Proof of Non-Penalization:</b> ${proofText}
+      <b style="color: #0284C7;">Direct Weight Calculation:</b> ${proofText}
       <div style="margin-top: 6px; font-size: 11px; color: #475569;">
-        Formula: <code>W_effective(i) = W_base(i) / &Sigma; [W_base(j) for j &isin; Valid]</code>, ensuring <code>&Sigma; W_effective = 100.0%</code>.
+        Formula: <code>Weighted contribution = normalized score &times; assigned weight fraction</code>. Missing values contribute 0.
       </div>
     `;
   }
@@ -3479,9 +4410,10 @@ function renderStage5ScoredTable() {
 
   filtered.forEach(r => {
     const tr = document.createElement("tr");
+    const isName = isIdentificationRow(r);
     const rawNum = r.raw_value !== null && r.raw_value !== undefined ? parseFloat(r.raw_value) : null;
     const benchmark = r.reference_value;
-    const refNum = parseFloat(r.reference_value) || 1.0;
+    const refNum = Number(r.reference_value);
     const finalExtraction = Number(r.normalized_score) || 0;
     const norm = finalExtraction;
     const finalScoring = Number(r.weighted_score) || 0;
@@ -3491,25 +4423,25 @@ function renderStage5ScoredTable() {
       : weightFraction;
     const wScore = finalScoring.toFixed(3);
 
-    // Use canonical backend math trace or fallback to exact formula substitution
+    // Use the backend trace; older saved results may need the current formula shown locally.
     let mathStr = r.math_trace;
     if (!mathStr) {
       if (rawNum === null || isNaN(rawNum)) {
         mathStr = "Data Missing (0.00 × weight = 0.00 contribution)";
+      } else if ((r.scoring_type === "H" || r.scoring_type === "L") && (!Number.isFinite(refNum) || refNum <= 0 || rawNum < 0)) {
+        mathStr = "Invalid Actual or Ref: score 0.00";
       } else if (r.scoring_type === "H") {
-        mathStr = rawNum < refNum
-          ? `7.50 × (${rawNum.toFixed(1)} / ${refNum}) = ${norm.toFixed(2)}`
-          : `7.50 + 2.50 × ((${rawNum.toFixed(1)} - ${refNum}) / ${rawNum.toFixed(1)}) = ${norm.toFixed(2)}`;
+        mathStr = `min(10, max(0, 10 × ${rawNum} / ${refNum})) = ${norm.toFixed(2)}`;
       } else if (r.scoring_type === "L") {
-        mathStr = rawNum <= refNum
-          ? `7.50 + 2.50 × ((${refNum} - ${rawNum.toFixed(1)}) / ${refNum}) = ${norm.toFixed(2)}`
-          : `7.50 × (${refNum} / ${rawNum.toFixed(1)}) = ${norm.toFixed(2)}`;
+        mathStr = rawNum === 0 ? "Actual = 0: score 10.00" :
+          `min(10, max(0, 10 × ${refNum} / ${rawNum})) = ${norm.toFixed(2)}`;
       } else {
-        mathStr = `min(10, max(0, ${norm.toFixed(2)})) = ${norm.toFixed(2)}`;
+        mathStr = `min(10, max(0, ${rawNum})) = ${norm.toFixed(2)}`;
       }
     }
 
-    const rawDisplay = rawNum !== null && !isNaN(rawNum) && r.extraction_status !== 'missing'
+    if (isName) mathStr = "NA — identification only; excluded from scoring.";
+    const rawDisplay = isName ? `<b>${escapeCapacityHtml(r.raw_value ?? "Name unavailable")}</b>` : rawNum !== null && !isNaN(rawNum) && r.extraction_status !== 'missing'
       ? `<b>${typeof r.raw_value === 'number' ? r.raw_value.toFixed(2) : r.raw_value}</b> <span style="font-size: 11px; color: #64748B;">${r.unit || ""}</span>`
       : `<b style="color: #DC2626;">0.00</b> <span style="font-size: 11px; color: #64748B;">${r.unit || ""}</span> <span class="badge-danger" style="font-size: 9px; padding: 1px 4px; margin-left: 4px;">Unverified (0.00)</span>`;
 
@@ -3523,14 +4455,14 @@ function renderStage5ScoredTable() {
         <div style="font-weight: 600; color: var(--ey-deep-blue);">${r.metric_name}</div>
         <span style="font-family: monospace; font-size: 10px; color: #64748B;">${r.metric_code}</span>
       </td>
-      <td><span class="badge-success">${r.scoring_type}</span></td>
+      <td><span class="badge-success">${isName ? "NA" : r.scoring_type}</span></td>
       <td>${rawDisplay}</td>
       <td>${benchmark ?? "—"} ${r.unit || ""}</td>
-      <td style="font-size: 11px; color: #334155; max-width: 150px;">${r.benchmark_source || "Selected candidates"}</td>
+      <td style="font-size: 11px; color: #334155; max-width: 150px;">${isName ? "NA" : (r.benchmark_source || "Selected candidates")}</td>
       <td style="font-family: monospace; font-size: 11px; color: #334155; background: #F8FAFC;">${mathStr}</td>
-      <td><b>${finalExtraction.toFixed(3)}</b> / 10</td>
-      <td>${weightPct.toFixed(1)}%</td>
-      <td><b>${finalScoring.toFixed(3)}</b></td>
+      <td><b>${isName ? "NA" : finalExtraction.toFixed(3)}</b>${isName ? "" : " / 10"}</td>
+      <td>${isName ? "NA" : `${weightPct.toFixed(1)}%`}</td>
+      <td><b>${isName ? "NA" : finalScoring.toFixed(3)}</b></td>
       <td style="font-size: 11px; color: #475569; max-width: 160px;">${provText}</td>
     `;
     tbody.appendChild(tr);
@@ -3623,7 +4555,7 @@ function renderComparativeAnalysis(rankResults) {
   ).join("");
 
   // Build weaknesses list
-  const weaknessesHTML = (top.top_negative_parameters || top.key_weaknesses || []).map(w =>
+  const weaknessesHTML = locationRiskParameters(top).map(w =>
     `<li><b>${w.metric_name}</b>: Raw Value ${w.raw_value !== null ? w.raw_value : 'N/A'} ${w.unit || ''} (Normalized: ${parseFloat(w.normalized_score).toFixed(1)}/10, Weighted: +${parseFloat(w.weighted_score).toFixed(3)})</li>`
   ).join("");
 
@@ -3682,7 +4614,7 @@ function openCategoryDrilldown(locName, categoryName) {
     catScoreSum += parseFloat(p.weighted_score) || 0;
     const isIdentificationOnly = String(p.scoring_type || "").trim().toUpperCase() === "NA"
       || String(p.unit || "").trim().toLowerCase() === "name"
-      || ["LOG-CMP-001", "LOG-AIR-001"].includes(String(p.metric_code || "").trim());
+      || ["LOG-CMP-001", "LOG-AIR-001", "UTL-WARE-001", "UTL-WARE-002"].includes(String(p.metric_code || "").trim());
     const rawDisplay = p.raw_value !== null && p.raw_value !== undefined && String(p.raw_value).trim() !== ""
       ? `${p.raw_value} ${p.unit || ""}`
       : `<span style="color: #DC2626; font-weight: bold;">Missing / Not Applicable</span>`;
@@ -3831,55 +4763,7 @@ function renderCharts(data) {
   }
 
   // -------------------------------------------------------------
-  // Chart 4: Multimodal Logistics Benchmark (Distance in km)
-  // -------------------------------------------------------------
-  if (document.getElementById("plotly-multimodal-logistics") && appState.locations.length > 0) {
-    const locObjs = appState.locations.filter(l => appState.selectedLocations.includes(l.location_name));
-    if (locObjs.length > 0) {
-      const names = locObjs.map(l => l.location_name);
-      const portKms = locObjs.map(l => parseFloat(l.nearest_port_km) || 120);
-      const airKms = locObjs.map(l => parseFloat(l.airport_proximity_km) || 30);
-      const railKms = locObjs.map(l => l.rail_connectivity && l.rail_connectivity.includes("Direct") ? 5 : 25);
-
-      const tracePort = { x: names, y: portKms, name: "Nearest Port (km)", type: "bar", marker: { color: "#0284C7" } };
-      const traceAir = { x: names, y: airKms, name: "Cargo Airport (km)", type: "bar", marker: { color: "#FFE600" } };
-      const traceRail = { x: names, y: railKms, name: "Rail Siding Access (km)", type: "bar", marker: { color: "#16A34A" } };
-
-      Plotly.newPlot("plotly-multimodal-logistics", [tracePort, traceAir, traceRail], {
-        barmode: "group",
-        margin: { l: 40, r: 20, t: 20, b: 60 },
-        yaxis: { title: "Distance (km) - Lower is Better" },
-        legend: { orientation: "h", y: -0.2 }
-      }, { responsive: true });
-    }
-  }
-
-  // -------------------------------------------------------------
-  // Chart 5: Power Reliability vs. Tariff Matrix (Scatter Plot)
-  // -------------------------------------------------------------
-  if (document.getElementById("plotly-power-tariff") && appState.locations.length > 0) {
-    const locObjs = appState.locations.filter(l => appState.selectedLocations.includes(l.location_name));
-    if (locObjs.length > 0) {
-      const traceScatter = {
-        x: locObjs.map(l => parseFloat(l.power_reliability_rating) || 9.0),
-        y: locObjs.map(l => 6.5 + (10 - (parseFloat(l.power_reliability_rating) || 9.0)) * 0.4),
-        mode: "markers+text",
-        type: "scatter",
-        text: locObjs.map(l => l.location_name),
-        textposition: "top center",
-        marker: { size: 14, color: "#1E2A38" }
-      };
-
-      Plotly.newPlot("plotly-power-tariff", [traceScatter], {
-        margin: { l: 50, r: 20, t: 20, b: 50 },
-        xaxis: { title: "Power Reliability Rating (0-10)", range: [7.0, 10.2] },
-        yaxis: { title: "Est Industrial Power Tariff (INR / kWh)" }
-      }, { responsive: true });
-    }
-  }
-
-  // -------------------------------------------------------------
-  // Chart 6: ASI Industrial Scale & Capital Investment
+  // Chart 4: ASI Industrial Scale & Capital Investment
   // -------------------------------------------------------------
   if (document.getElementById("plotly-asi-scale") && scoredTable.length > 0) {
     const locNames = appState.selectedLocations;
@@ -3889,8 +4773,8 @@ function renderCharts(data) {
     locNames.forEach(loc => {
       const facRow = scoredTable.find(r => r.location_name === loc && (r.metric_code.includes("ASI-FAC") || r.metric_code === "MFG-ASI-001"));
       const capRow = scoredTable.find(r => r.location_name === loc && (r.metric_code.includes("ASI-CAP") || r.metric_code === "MFG-ASI-002"));
-      facVals.push(facRow && facRow.raw_value ? parseFloat(facRow.raw_value) : 1200);
-      capVals.push(capRow && capRow.raw_value ? parseFloat(capRow.raw_value) : 15000);
+      facVals.push(facRow?.raw_value != null && Number.isFinite(Number(facRow.raw_value)) ? Number(facRow.raw_value) : null);
+      capVals.push(capRow?.raw_value != null && Number.isFinite(Number(capRow.raw_value)) ? Number(capRow.raw_value) : null);
     });
 
     const traceFac = { x: locNames, y: facVals, name: "ASI Factories (Count)", type: "bar", yaxis: "y1", marker: { color: "#1E2A38" } };
@@ -3905,7 +4789,7 @@ function renderCharts(data) {
   }
 
   // -------------------------------------------------------------
-  // Chart 7: Parameter Weight Contribution Analysis (Stacked Bar)
+  // Chart 5: Parameter Weight Contribution Analysis (Stacked Bar)
   // -------------------------------------------------------------
   if (document.getElementById("plotly-weight-contribution") && scoredTable.length > 0) {
     const categories = Array.from(new Set(scoredTable.map(r => r.category_name)));
@@ -3935,30 +4819,7 @@ function renderCharts(data) {
     }, { responsive: true });
   }
 
-  // -------------------------------------------------------------
-  // Chart 8: Head-to-Head Score Delta vs Rank #1
-  // -------------------------------------------------------------
-  if (document.getElementById("plotly-head-to-head-delta") && rankResults.length > 0) {
-    const topScore = rankResults[0].total_score || 0.0;
-    const locNames = rankResults.map(r => r.location_name);
-    const deltas = rankResults.map(r => (r.total_score || 0.0) - topScore);
 
-    const traceDelta = {
-      x: locNames,
-      y: deltas,
-      type: "bar",
-      text: deltas.map(d => `${d >= 0 ? 'Leader' : d.toFixed(2)} pts`),
-      textposition: "auto",
-      marker: {
-        color: deltas.map(d => d >= 0 ? "#16A34A" : "#DC2626")
-      }
-    };
-
-    Plotly.newPlot("plotly-head-to-head-delta", [traceDelta], {
-      margin: { l: 40, r: 20, t: 20, b: 60 },
-      yaxis: { title: "Score Delta vs Rank #1 (Points)" }
-    }, { responsive: true });
-  }
 }
 
 function renderScoredTable(scoredRows) {
@@ -3966,6 +4827,7 @@ function renderScoredTable(scoredRows) {
   tbody.innerHTML = "";
 
   (scoredRows || []).forEach(r => {
+    const isName = isIdentificationRow(r);
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><b>${r.location_name}</b></td>
@@ -3973,10 +4835,10 @@ function renderScoredTable(scoredRows) {
       <td>${r.metric_name}</td>
       <td><span class="badge-info">${r.scoring_type}</span></td>
       <td><b>${r.raw_value !== null ? r.raw_value : "Verified"}</b></td>
-      <td>${r.reference_value}</td>
-      <td><span class="badge-success">${parseFloat(r.normalized_score).toFixed(2)}</span></td>
-      <td>${(parseFloat(r.metric_weight) * 100).toFixed(1)}%</td>
-      <td><b>${parseFloat(r.weighted_score).toFixed(3)}</b></td>
+      <td>${isName ? "NA" : r.reference_value}</td>
+      <td><span class="badge-success">${isName ? "NA" : parseFloat(r.normalized_score).toFixed(2)}</span></td>
+      <td>${isName ? "NA" : `${(parseFloat(r.metric_weight) * 100).toFixed(1)}%`}</td>
+      <td><b>${isName ? "NA" : parseFloat(r.weighted_score).toFixed(3)}</b></td>
       <td>${(parseFloat(r.confidence_score) * 100).toFixed(0)}%</td>
     `;
     tbody.appendChild(tr);
@@ -4185,3 +5047,65 @@ function switchHierarchicalView(view) {
     renderRecommendationTab(targetData);
   }
 }
+// Export the current rendered values, including dynamically created recommendation tables.
+function tableExportData(table) {
+  const heading = table.closest(".card")?.querySelector(".card-title")?.textContent?.trim() || table.id || "Assessment table";
+  const headers = [...table.querySelectorAll("thead tr:last-child th")].map(cell => cell.innerText.trim());
+  const rows = [...table.querySelectorAll("tbody tr")].map(row =>
+    [...row.querySelectorAll("td")].map(cell => cell.innerText.trim())
+  ).filter(row => row.length && !(row.length === 1 && /no data|not available|loading|calculate|run extraction/i.test(row[0])));
+  return { name: heading, headers, rows };
+}
+
+async function downloadSectionTables(sectionId, onlyTable = null) {
+  const section = document.getElementById(sectionId);
+  const tables = (onlyTable ? [onlyTable] : [...section.querySelectorAll("table")])
+    .map(tableExportData).filter(table => table.headers.length && table.rows.length);
+  if (!tables.length) {
+    alert("There are no populated tables to download yet.");
+    return;
+  }
+  try {
+    const response = await fetch("/api/reports/tables/xlsx", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tables })
+    });
+    if (!response.ok) throw new Error(`Excel export failed (${response.status})`);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${sectionId === "tab-calculate-score" ? "Atlass_AI_scoring" : "Atlass_AI_recommendation"}${onlyTable ? "_table" : "_tables"}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function attachTableExportButtons() {
+  for (const sectionId of ["tab-calculate-score", "tab-recommendation"]) {
+    const section = document.getElementById(sectionId);
+    if (!section) continue;
+    for (const table of section.querySelectorAll("table")) {
+      if (table.dataset.exportReady) continue;
+      table.dataset.exportReady = "true";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn-ey-secondary table-export-single";
+      button.textContent = "Download Excel";
+      button.addEventListener("click", () => downloadSectionTables(sectionId, table));
+      table.closest(".table-responsive")?.before(button);
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  attachTableExportButtons();
+  for (const sectionId of ["tab-calculate-score", "tab-recommendation"]) {
+    const section = document.getElementById(sectionId);
+    if (section) new MutationObserver(attachTableExportButtons).observe(section, { childList: true, subtree: true });
+  }
+});

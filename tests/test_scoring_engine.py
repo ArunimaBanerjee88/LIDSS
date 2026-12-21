@@ -111,3 +111,23 @@ def test_score_metrics_table():
     assert scored_df["normalized_score"].iloc[0] == 10.0
     assert scored_df["normalized_score"].iloc[1] == 10.0
     assert scored_df["weighted_score"].sum() == 10.0
+
+
+def test_text_value_in_numeric_metric_is_excluded_without_crashing():
+    """A malformed source value must not reach H/L arithmetic or math traces."""
+    params = pd.DataFrame([{
+        "metric_code": "NUM-001", "metric_name": "Numeric metric", "unit": "Number",
+        "scoring_type": "H", "reference_value": 100.0, "default_weight": 1.0,
+        "is_active": 1,
+    }])
+    extracted = pd.DataFrame([{
+        "location_name": "Test Location", "metric_code": "NUM-001",
+        "raw_value": "not a number", "unit": "Number", "confidence_score": 0.95,
+        "extraction_status": "extracted", "source_document": "Official table",
+    }])
+
+    scored = ScoringEngine.score_metrics_table(params, extracted)
+    row = scored.iloc[0]
+    assert row["raw_value"] is None
+    assert row["normalized_score"] == 0.0
+    assert row["extraction_status"] == "needs_review"

@@ -48,6 +48,11 @@ class DeterministicSourceExtractor:
 
         clean_source_url = source_url.split("?")[0].lower()
 
+        if clean_source_url.endswith(".csv") and metric.metric_code in {
+            "LOG-ROAD-001-1", "LOG-ROAD-001-2", "LOG-ROAD-001-3", "LOG-ROAD-001-4"
+        }:
+            return cls._extract_road_csv(location_name, metric, nic_code, source_url)
+
         if clean_source_url.endswith((".xlsx", ".xls")):
             return cls._extract_from_xlsx(
                 location_name=location_name,
@@ -75,6 +80,38 @@ class DeterministicSourceExtractor:
             nic_code,
             source_url,
         )
+
+    @classmethod
+    def _extract_road_csv(cls, location_name: str, metric: MetricMetadata,
+                          nic_code: str, source_url: str) -> ExtractedMetricValue:
+        """Read the exact state and road measure from the configured BRS CSV."""
+        columns = {
+            "LOG-ROAD-001-1": "National Highways",
+            "LOG-ROAD-001-2": "Road Density per 1000 Sq. Km - National Highways",
+            "LOG-ROAD-001-3": "State Highways",
+            "LOG-ROAD-001-4": "Road Density per 1000 Sq. Km - State Highways",
+        }
+        path = global_source_fetcher.download_file(source_url)
+        if path is None:
+            return cls._result(location_name, metric, nic_code, None, source_url,
+                               "Configured road CSV unavailable", None)
+        try:
+            table = pd.read_csv(path)
+            column = columns[metric.metric_code]
+            if column not in table.columns or "Name of the States" not in table.columns:
+                raise ValueError(f"Expected road CSV columns missing: {column}")
+            key = lambda value: re.sub(r"[^a-z0-9]", "", str(value).lower())
+            matches = table[table["Name of the States"].map(key) == key(location_name)]
+            if len(matches) != 1:
+                raise ValueError(f"Expected one state row, found {len(matches)}")
+            value = pd.to_numeric(matches.iloc[0][column], errors="coerce")
+            if pd.isna(value) or value < 0:
+                raise ValueError("State value is missing or invalid")
+            return cls._result(location_name, metric, nic_code, float(value), source_url,
+                               f"BRS 2018-19 CSV; state={location_name}; column={column}", str(path))
+        except (ValueError, KeyError, pd.errors.ParserError) as exc:
+            return cls._result(location_name, metric, nic_code, None, source_url,
+                               f"Road CSV lookup failed: {exc}", str(path))
 
     @classmethod
     def _extract_from_url(cls, location_name: str, metric: MetricMetadata, nic_code: str, source_url: str) -> ExtractedMetricValue:
@@ -157,11 +194,19 @@ class DeterministicSourceExtractor:
         location_norm = normalize(location_name)
         geography = normalize(getattr(metric, "geography_level", "") or "district")
 
+        is_str_metric = (
+            str(getattr(metric, "data_type", "") or "").strip().lower() == "string"
+            or str(getattr(metric, "unit", "") or "").strip().lower() in {"name", "status"}
+            or str(getattr(metric, "scoring_type", "") or "").strip().upper() == "NA"
+            or str(getattr(metric, "score_type", "") or "").strip().upper() == "NA"
+            or str(getattr(metric, "metric_code", "")).strip().startswith("UTL-WARE-00")
+        )
+
         # Entity aliases used across the supplied airport/port workbooks.
         alias_groups = [
-            {"kempegowda intl blr", "kempegowda international airport", "bengaluru airport", "bangalore airport", "blr"},
-            {"netaji subhash chandra bose intl ccu", "netaji subhash chandra bose international airport", "kolkata airport", "ccu"},
-            {"chennai intl maa", "chennai international airport", "chennai airport", "maa"},
+            {"bengaluru urban", "bangalore urban", "bengaluru", "bangalore", "kempegowda intl blr", "kempegowda international airport", "bengaluru airport", "bangalore airport", "blr"},
+            {"kolkata", "calcutta", "netaji subhash chandra bose intl ccu", "netaji subhash chandra bose international airport", "kolkata airport", "ccu"},
+            {"chennai", "madras", "chennai intl maa", "chennai international airport", "chennai airport", "maa"},
             {"indira gandhi intl del", "indira gandhi international airport", "delhi airport", "del"},
             {"chhatrapati shivaji maharaj intl bom", "mumbai airport", "bom"},
             {"rajiv gandhi intl hyd", "hyderabad airport", "hyd"},
@@ -178,7 +223,7 @@ class DeterministicSourceExtractor:
             {"kamarajar port ennore", "kamarajar port", "ennore port"},
             {"v o chidambaranar port", "v o c port", "voc port", "tuticorin port"},
             {"new mangalore port", "new mangalore"},
-            {"smpa haldia dc", "haldia dock complex", "haldia port"},
+            {"smpa haldia dc", "smpa haldia d c", "haldia dock complex", "haldia dock complex hdc", "haldia port"},
         ]
         alias_groups = [{normalize(x) for x in group} for group in alias_groups]
 
@@ -227,6 +272,17 @@ class DeterministicSourceExtractor:
             """Find the real table header instead of assuming row 5 forever."""
             best_header = None
             best_score = -1
+            # Score column *labels*, not arbitrary occurrences of words such as
+            # "State" or "District".  A data row can contain both words (for
+            # example its geography-level value) and previously beat the real
+            # header row in long-format workforce workbooks.
+            structural_labels = {
+                "state", "state name", "state ut name", "district", "district name",
+                "parameter", "parameter name", "metric", "metric name", "metric value",
+                "value", "unit", "geography level", "airport name", "port name",
+                "major port name", "performance parameter metric",
+                "official government source reference",
+            }
             for header in range(0, 10):
                 try:
                     probe = pd.read_excel(path, sheet_name=sheet_name, header=header, nrows=8)
@@ -234,15 +290,21 @@ class DeterministicSourceExtractor:
                     continue
                 cols = [normalize(c) for c in probe.columns]
                 text = " ".join(cols)
-                score = 0
-                if any("district" in c for c in cols):
+                exact_structural = sum(1 for c in cols if c in structural_labels)
+                score = exact_structural * 6
+                if any(c in {"district", "district name"} for c in cols):
                     score += 4
-                if any("state" in c for c in cols):
+                if any(c in {"state", "state name", "state ut name"} for c in cols):
                     score += 3
-                if any("metric" in c or "parameter" in c for c in cols):
+                if any(c in {"metric", "metric name", "metric value", "parameter", "parameter name",
+                             "performance parameter metric"} for c in cols):
                     score += 5
-                if any("airport" in c or "port name" in c for c in cols):
+                if any(c in {"airport name", "port name", "major port name"} for c in cols):
                     score += 5
+                if any(metric_score(c) > 0 for c in cols):
+                    score += 8
+                non_unnamed = sum(1 for c in cols if not c.startswith("unnamed") and len(c) > 2)
+                score += non_unnamed
                 if metric_score(text) > 0:
                     score += 2
                 if score > best_score:
@@ -278,6 +340,41 @@ class DeterministicSourceExtractor:
                 "No readable tabular worksheet found",
                 str(xlsx_path),
             )
+
+        # ---------- 0. EXACT LONG-FORMAT MATCH ----------
+        # Prefer an exact YAML parameter label before any fuzzy row/matrix
+        # interpretation.  This is the lossless path for supplied workbooks
+        # whose rows are (State, District, Parameter Name, Metric Value).
+        for sheet_name, df in sheets:
+            columns_by_name = {normalize(col): col for col in df.columns}
+            param_col = next((columns_by_name[key] for key in (
+                "parameter name", "metric name", "parameter", "metric",
+                "performance parameter metric",
+            ) if key in columns_by_name), None)
+            value_col = next((columns_by_name[key] for key in (
+                "metric value", "metric value data", "value",
+            ) if key in columns_by_name), None)
+            district_col = next((columns_by_name[key] for key in (
+                "district", "district name",
+            ) if key in columns_by_name), None)
+            state_col = next((columns_by_name[key] for key in (
+                "state", "state name", "state ut name",
+            ) if key in columns_by_name), None)
+            entity_col = district_col if geography in {"district", "both"} else state_col
+            entity_col = entity_col or district_col or state_col
+            if param_col is None or value_col is None or entity_col is None:
+                continue
+            for idx, row in df.iterrows():
+                if normalize(row.get(param_col)) != metric_name or not entity_matches(row.get(entity_col)):
+                    continue
+                raw = row.get(value_col)
+                value = cls._coerce_xlsx_value_str(raw) if is_str_metric else cls._coerce_xlsx_value(raw)
+                if value is not None:
+                    return cls._result(
+                        location_name, metric, nic_code, value, source_url,
+                        f"Sheet '{sheet_name}' | exact parameter '{row.get(param_col)}' | entity '{row.get(entity_col)}'",
+                        str(xlsx_path),
+                    )
 
         # ---------- 1. ROW-ORIENTED WORKBOOKS ----------
         # Examples: AIRPORT_WISE_METRICS and District_Groundwater_Dashboard.
@@ -326,7 +423,6 @@ class DeterministicSourceExtractor:
                     # Prefer an exact metric match and an exact entity match.
                     for idx in matches:
                         raw = df.loc[idx, metric_col]
-                        is_str_metric = str(getattr(metric, "data_type", "") or "").strip().lower() == "string"
                         value = cls._coerce_xlsx_value_str(raw) if is_str_metric else cls._coerce_xlsx_value(raw)
                         if value is not None:
                             row_candidates.append((mscore + escore, sheet_name, df, metric_col, idx))
@@ -335,7 +431,6 @@ class DeterministicSourceExtractor:
         if row_candidates:
             row_candidates.sort(key=lambda x: x[0], reverse=True)
             _, sheet_name, df, metric_col, idx = row_candidates[0]
-            is_str_metric = str(getattr(metric, "data_type", "") or "").strip().lower() == "string"
             value = cls._coerce_xlsx_value_str(df.loc[idx, metric_col]) if is_str_metric else cls._coerce_xlsx_value(df.loc[idx, metric_col])
             return cls._result(
                 location_name,
@@ -395,7 +490,6 @@ class DeterministicSourceExtractor:
             metric_rows.sort(reverse=True)
             best_score, best_idx = metric_rows[0]
             raw_value = df.loc[best_idx, entity_col]
-            is_str_metric = str(getattr(metric, "data_type", "") or "").strip().lower() == "string"
             value = cls._coerce_xlsx_value_str(raw_value) if is_str_metric else cls._coerce_xlsx_value(raw_value)
             if value is None:
                 continue
@@ -415,7 +509,6 @@ class DeterministicSourceExtractor:
         #           REGULATORY_INCENTIVE_MATRIX, WAREHOUSING_PERFORMANCE_MATRIX.
         # Layout: one row per (entity × metric). Columns = State, District, Parameter Name, Unit,
         #         Geography Level, Metric Value / Metric Value / Data, Source.
-        is_str_metric = str(getattr(metric, "data_type", "") or "").strip().lower() == "string"
         for sheet_name, df in sheets:
             cols = list(df.columns)
 
@@ -548,7 +641,7 @@ class DeterministicSourceExtractor:
                 return None
         except Exception:
             pass
-        text = str(value).strip()
+        text = str(value).strip().replace("\u2212", "-")
         return text if text and text.lower() not in {"nan", "none", "nat", ""} else None
 
     @classmethod
@@ -770,6 +863,10 @@ class DeterministicSourceExtractor:
                 "new mangalore port": [
                     "new mangalore port",
                     "new mangalore port authority"
+                ],
+                "haldia dock complex (hdc)": [
+                    "haldia dock complex", "haldia dock complex (hdc)",
+                    "smpa haldia d.c", "smpa haldia dc", "haldia dock complex (h.d.c.)"
                 ],
                 "cochin port": [
                     "cochin port",

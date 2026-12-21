@@ -12,6 +12,22 @@ class ScoringEngine:
     """Computes normalized metric scores, weighted contributions, and multi-level rollups."""
 
     @staticmethod
+    def _numeric_score_value(value: Any) -> Optional[float]:
+        """Return a finite numeric value or ``None`` for non-scoring evidence.
+
+        Extraction evidence can legitimately contain entity names and other text.
+        Numeric H/L/QUAL formulas must never receive that text, even if a source
+        record was misconfigured with a numeric scoring type.
+        """
+        if isinstance(value, bool) or value is None:
+            return None
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError):
+            return None
+        return numeric if np.isfinite(numeric) else None
+
+    @staticmethod
     def derive_reference_values(parameters_df: pd.DataFrame, extracted_df: pd.DataFrame) -> Dict[str, float]:
         """Derive current-run benchmarks from extracted values for each leaf metric."""
         if parameters_df.empty or extracted_df.empty:
@@ -95,32 +111,31 @@ class ScoringEngine:
         method: str = "diminishing_returns"
     ) -> Tuple[str, str]:
         """Generate human-readable formula and exact arithmetic trace."""
-        if raw_val is None:
-            return "N/A (Excluded)", "Missing/Unverified evidence -> Excluded from score denominator (effective_weight = 0.0)"
+        numeric_raw = cls._numeric_score_value(raw_val)
+        numeric_ref = cls._numeric_score_value(ref_val)
+        if numeric_raw is None:
+            return "Missing value scored as zero", f"Missing/Unverified evidence -> normalized score 0.000; effective weight 0%; excluded from denominator; weighted contribution 0.0000"
+
+        # Reference values are configured numeric metadata. If one is invalid,
+        # do not attempt to render an arithmetic formula from malformed data.
+        if numeric_ref is None:
+            return "Invalid reference value", "Scoring reference is not numeric; no arithmetic formula was applied."
+
+        raw_val = numeric_raw
+        ref_val = numeric_ref
 
         if stype == "H":
-            if method == "diminishing_returns":
-                if raw_val < ref_val:
-                    formula_str = "10.00 * (Actual / Ref)"
-                    math_str = f"10.00 * ({raw_val} / {ref_val}) = {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
-                else:
-                    formula_str = "7.50 + 2.50 * ((Actual - Ref) / Actual)"
-                    math_str = f"7.50 + 2.50 * (({raw_val} - {ref_val}) / {raw_val}) = {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
-            else:
-                formula_str = "min(10.0, 10.0 * (Actual / Ref))"
-                math_str = f"10.0 * ({raw_val} / {ref_val}) = {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
+            formula_str = "min(10, max(0, 10 * Actual / Ref))" if raw_val >= 0 and ref_val > 0 else "Invalid Actual or Ref: score 0"
+            math_str = f"Actual={raw_val}, Ref={ref_val} -> {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
 
         elif stype == "L":
-            if method == "diminishing_returns":
-                if raw_val > ref_val:
-                    formula_str = "10.00 * (Ref / Actual)"
-                    math_str = f"10.00 * ({ref_val} / {raw_val}) = {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
-                else:
-                    formula_str = "7.50 + 2.50 * ((Ref - Actual) / Ref)"
-                    math_str = f"7.50 + 2.50 * (({ref_val} - {raw_val}) / {ref_val}) = {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
+            if raw_val < 0 or ref_val <= 0:
+                formula_str = "Invalid Actual or Ref: score 0"
+            elif raw_val == 0:
+                formula_str = "Actual = 0: score 10"
             else:
-                formula_str = "min(10.0, 10.0 * (Ref / Actual))"
-                math_str = f"10.0 * ({ref_val} / {raw_val}) = {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
+                formula_str = "min(10, max(0, 10 * Ref / Actual))"
+            math_str = f"Actual={raw_val}, Ref={ref_val} -> {norm_score:.3f} | Weighted: {norm_score:.3f} * {effective_weight * 100:.2f}% = {weighted_score:.4f}"
 
         elif stype == "QUAL":
             formula_str = "min(10.0, max(0.0, Actual))"
@@ -364,7 +379,25 @@ class ScoringEngine:
                     or str(param.get("unit", "") or "").strip().lower() == "name"
                     or str(item.get("val_unit", "") or "").strip().lower() == "name"
                 )
+                numeric_raw = cls._numeric_score_value(raw_val)
                 if is_identification:
+                    effective_weight = 0.0
+                    norm_score = 0.0
+                    weighted_score = 0.0
+                elif numeric_raw is None:
+                    # Keep the original extraction record in the audit store,
+                    # but exclude text/boolean/non-finite values from numeric
+                    # scoring. This is a final defensive gate after extraction
+                    # validation and prevents TypeError in formula rendering.
+                    is_valid = False
+                    item["is_valid"] = False
+                    raw_val = None
+                    item["raw_val"] = None
+                    item["status"] = "needs_review"
+                    item["expl"] = (
+                        f"{item['expl']} [Excluded from numeric scoring: extracted value is not a finite number.]"
+                    ).strip()
+                    weight_fraction = base_weight / 100.0 if base_weight > 1.0 else base_weight
                     effective_weight = 0.0
                     norm_score = 0.0
                     weighted_score = 0.0
@@ -373,9 +406,13 @@ class ScoringEngine:
                     # If any weight in the params > 1.0, all are stored as percent
                     weight_fraction = base_weight / 100.0 if base_weight > 1.0 else base_weight
                     effective_weight = weight_fraction
+                    raw_val = numeric_raw
                     norm_score = cls.calculate_normalized_score(raw_val, ref_val, stype, method=scoring_method)
                     weighted_score = norm_score * weight_fraction
                 else:
+                    # Missing remains NULL/status=missing for audit and UI, but its
+                    # excluded weight contributes neither numerator nor denominator.
+                    weight_fraction = base_weight / 100.0 if base_weight > 1.0 else base_weight
                     effective_weight = 0.0
                     norm_score = 0.0
                     weighted_score = 0.0
@@ -391,6 +428,15 @@ class ScoringEngine:
                     weighted_score=weighted_score,
                     method=scoring_method
                 )
+
+                if is_identification:
+                    norm_score = None
+                    weighted_score = None
+                    stype = "NA"
+                    base_weight = 0.0
+                    ref_val = None
+                    formula_applied = "NA"
+                    math_trace = "Identification only; excluded from all scoring calculations."
 
                 rows.append({
                     "location_name": loc,

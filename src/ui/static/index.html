@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EY LIDSS | Location Intelligence Decision Support System</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20260909_v1">
+  <title>Atlass AI | Location Intelligence Decision Support System</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261214_compact_charts_v5">
   <!-- Plotly.js for Interactive Charts -->
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
@@ -19,9 +19,9 @@
         title="Toggle Navigation Sidebar">
         ☰
       </button>
-      <div class="ey-logo-badge">EY</div>
+      <div class="atlass-logo-badge" role="img" aria-label="Atlass AI symbol"></div>
       <div>
-        <div class="brand-title">LIDSS</div>
+        <div class="brand-title">Atlass AI</div>
         <div class="brand-subtitle">Location Intelligence Decision Support System</div>
       </div>
     </div>
@@ -41,14 +41,6 @@
         <span id="nav-project-id" style="color: #94A3B8; font-family: monospace;">(PRJ-...)</span>
       </div>
 
-      <!-- Reporting Actions -->
-      <button class="btn-ey-primary" onclick="downloadExecutivePPT()" title="Download 15+ Slide Executive PowerPoint">
-        <span> Download PPT</span>
-      </button>
-      <button class="btn-ey-secondary" onclick="downloadExecutivePDF()"
-        title="Download Executive Assessment PDF Report">
-        <span> Download PDF</span>
-      </button>
     </div>
   </header>
 
@@ -567,11 +559,9 @@
                 <b>Stage 5 (Calculate Score)</b>, where deterministic formulas normalize it against the reference
                 benchmark (<i>Ref</i>) into a <b>0–10 scale</b>:
                 <br>
-                • Higher is Better (<b>H</b>): Actual &lt; Ref &rarr; 7.50 &times; (Actual / Ref) &nbsp;|&nbsp; Actual
-                &ge; Ref &rarr; 7.50 + 2.50 &times; ((Actual - Ref) / Actual)
+                • Higher is Better (<b>H</b>): min(10, max(0, 10 &times; Actual / Ref))
                 <br>
-                • Lower is Better (<b>L</b>): Actual &le; Ref &rarr; 7.50 + 2.50 &times; ((Ref - Actual) / Ref)
-                &nbsp;|&nbsp; Actual &gt; Ref &rarr; 7.50 &times; (Ref / Actual)
+                • Lower is Better (<b>L</b>): min(10, max(0, 10 &times; Ref / Actual)); Actual = 0 scores 10.
                 <br>
                 Multiplying each normalized score by its assigned weight (<i>Effective Weight &times; Score</i>) yields
                 the final composite location rank. Every extracted figure in the audit table below includes an exact
@@ -590,11 +580,11 @@
               citations.</p>
           </div>
           <div style="display: flex; gap: 10px;">
-            <button class="btn-ey-secondary" onclick="refreshOfficialSources()" id="btn-refresh-sources">
-              🔄 Check / Refresh Sources
-            </button>
             <button class="btn-ey-primary" onclick="runExtractionWithProgressMeter()" id="btn-run-extraction">
               ⚡ Run Official Extraction Pipeline
+            </button>
+            <button class="btn-ey-secondary" onclick="stopExtraction()" id="btn-stop-extraction" disabled>
+              Stop extraction
             </button>
           </div>
         </div>
@@ -623,35 +613,72 @@
           </div>
         </div>
 
+        <!-- Dedicated Agent 1 Recovery Status & Log Card -->
+        <div id="agent1-monitor-card" class="card" style="border-left: 4px solid var(--ey-yellow); margin-bottom: 20px;">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 18px;">🤖</span>
+              <div>
+                <div class="card-title" style="margin: 0;">Agent 1 — Extraction Recovery (Ollama Qwen)</div>
+                <div style="font-size: 12px; color: var(--ey-text-muted);">Evidence-backed recovery for failed primary extractions · Persistent server-side audit · Live Ollama health</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span id="agent1-card-status-badge" style="padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #E2E8F0; color: #475569;">STANDBY</span>
+              <span id="agent1-card-count-badge" style="padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #FEF08A; color: #854D0E;">0 Values Recovered</span>
+              <button type="button" onclick="refreshAgent1Attempts()" style="border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;">Refresh audit</button>
+            </div>
+          </div>
+
+          <!-- Persistent Agent 1 recovery audit: successful, failed and in-progress attempts -->
+          <div class="table-responsive" style="max-height: 260px; overflow-y: auto;">
+            <table class="ey-table" id="agent1-recovered-table" style="font-size: 12px;">
+              <thead>
+                <tr style="background: #1E2A38; color: #FFE600;">
+                  <th style="padding: 8px 12px;">Location</th>
+                  <th style="padding: 8px 12px;">Parameter / Metric</th>
+                  <th style="padding: 8px 12px;">Status</th>
+                  <th style="padding: 8px 12px;">Recovered Value</th>
+                  <th style="padding: 8px 12px;">Confidence</th>
+                  <th style="padding: 8px 12px;">Diagnostic / Source Citation</th>
+                </tr>
+              </thead>
+              <tbody id="agent1-recovered-tbody">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: #94A3B8; padding: 16px;">
+                    Agent 1 is on Standby. No missing values recovered yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Extraction Audit Table -->
         <div class="card">
           <div class="card-header">
             <span class="card-title">Extracted Metrics & Structured Evidence Audit Trail</span>
             <div style="display: flex; gap: 10px; align-items: center;">
-              <label style="font-size: 12px; font-weight: 600;">Filter Location:</label>
+              <button type="button" class="btn-ey-primary" id="btn-search-recent-data" onclick="searchRecentOfficialData()"
+                style="padding: 6px 14px; font-size: 12px;">🔎 Agent 1: Search recent official data</button>
+
+              <button class="btn-ey-primary" onclick="downloadExtractionExcel()" id="btn-download-extraction-excel"
+                style="padding: 6px 14px; font-size: 12px;">
+                📥 Download Extraction Matrix (.xlsx)
+              </button>
+              <label style="font-size: 12px; font-weight: 600; margin-left: 8px;">Filter Location:</label>
               <select id="filter-extraction-loc" class="form-control" style="width: 180px; padding: 4px 8px;"
                 onchange="renderExtractionTable()">
                 <option value="All">All Locations</option>
               </select>
             </div>
           </div>
+          <div id="recent-data-search-status" role="status" aria-live="polite" style="font-size:12px;margin:8px 0;color:#475569;"></div>
+          <div id="capacity-search-status" role="status" aria-live="polite" style="font-size:12px;margin:8px 0;color:#475569;"></div>
           <div class="table-responsive">
-            <table class="ey-table" id="extraction-audit-table">
-              <thead>
-                <tr>
-                  <th>Location</th>
-                  <th>Metric Code & Name</th>
-                  <th>Extracted Value</th>
-                  <th>Unit</th>
-                  <th>Data Year</th>
-                  <th>Benchmark Ref</th>
-                  <th>Benchmark Source</th>
-                  <th>Confidence</th>
-                  <th>Status</th>
-                  <th>Source Agency & Document</th>
-                  <th>Page / Table</th>
-                  <th>Canonical Source URL</th>
-                </tr>
+            <table class="ey-table extraction-matrix-table" id="extraction-audit-table">
+              <thead id="extraction-audit-thead">
+                <!-- Dynamically populated: Locations as rows, Parameters/Names as columns, Source Name at end -->
               </thead>
               <tbody id="extraction-audit-tbody">
                 <!-- Dynamically populated -->
@@ -681,6 +708,7 @@
       <!-- ============================================================= -->
       <section id="tab-calculate-score" class="tab-pane">
         <h1 class="page-title">Stage 5: Calculate Score</h1>
+        <button type="button" class="btn-ey-secondary table-export-all" onclick="downloadSectionTables('tab-calculate-score')">Download scoring tables (.xlsx)</button>
         <p class="page-subtitle">Execute deterministic multi-criteria scoring across selected candidate locations with
           strict geography isolation.</p>
         <div class="ey-divider"></div>
@@ -720,13 +748,11 @@
               </div>
               <ul
                 style="font-size: 12px; color: var(--ey-text-main); margin-left: 18px; margin-bottom: 16px; line-height: 1.6;">
-                <li><b>Higher is Better (H):</b> Actual &lt; Ref &rarr; 7.50 &times; (A/R) &nbsp;|&nbsp; Actual &ge; Ref
-                  &rarr; 7.50 + 2.50 &times; ((A-R)/A)</li>
-                <li><b>Lower is Better (L):</b> Actual &le; Ref &rarr; 7.50 + 2.50 &times; ((R-A)/R) &nbsp;|&nbsp;
-                  Actual &gt; Ref &rarr; 7.50 &times; (R/A)</li>
+                <li><b>Higher is Better (H):</b> min(10, max(0, 10 &times; Actual / Ref))</li>
+                <li><b>Lower is Better (L):</b> min(10, max(0, 10 &times; Ref / Actual)); Actual = 0 scores 10.</li>
                 <li><b>Qualitative (QUAL):</b> Bounded score = min(10.0, max(0.0, Actual))</li>
-                <li><b>Composite Score:</b> Sum of (Normalized Score &times; Effective Weight) across all valid
-                  parameters.</li>
+                <li><b>Composite Score:</b> Sum of (Normalized Score &times; assigned weight fraction). Missing or invalid
+                  values contribute 0; identification-only fields have 0 weight.</li>
               </ul>
             </div>
             <div>
@@ -949,24 +975,23 @@
             </div>
           </div>
 
-          <!-- 4. Excluded Metrics & Weight Renormalization Proof -->
+          <!-- 4. Missing and excluded metric audit -->
           <div class="card" style="margin-top: 20px; border-left: 6px solid #DC2626;">
             <div class="card-header">
               <div>
-                <span class="card-title" style="color: #991B1B;">Excluded Metrics & Mathematical Proof of Ranking
+                <span class="card-title" style="color: #991B1B;">Missing Metrics & Mathematical Proof of Ranking
                   Integrity</span>
                 <span style="font-size: 12px; color: var(--ey-text-muted); margin-left: 10px;">(Zero Synthetic Guesswork
-                  — Unverified Data Strictly Excluded)</span>
+                  — Unverified Values Contribute Zero)</span>
               </div>
               <span class="badge-danger" id="stage5-excluded-badge" style="background-color: #FEE2E2; color: #DC2626;">0
                 Excluded</span>
             </div>
             <div id="stage5-math-proof-banner"
               style="background: #F8FAFC; border: 1px solid var(--ey-border); border-radius: 6px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; line-height: 1.5; color: #1E293B;">
-              <b>Renormalization Theorem:</b> When an official parameter cannot be verified from authoritative records,
-              its effective weight is set to 0.00%. The remaining verified weights are dynamically renormalized:
-              W_eff(i) = W_base(i) / &Sigma; W_base_valid. This mathematically guarantees that no candidate location is
-              artificially penalized or advantaged, and composite scores reflect 100% verified evidence.
+              <b>Missing value treatment:</b> When a parameter has no verified numeric value, its normalized score and
+              weighted contribution are 0. Its assigned weight remains unchanged. Identification-only name fields
+              carry 0 weight and do not affect the composite score.
             </div>
             <div class="table-responsive">
               <table class="ey-table" id="stage5-excluded-table">
@@ -1168,70 +1193,26 @@
         </div>
 
         <!-- Interactive Plotly Visual Charts (Row 1: Overall Leaderboard & Category Comparison) -->
-        <div class="grid-2" style="margin-bottom: 20px;">
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">1. Overall Composite Score Leaderboard</span>
-            </div>
-            <div id="plotly-leaderboard-bar" style="height: 380px;"></div>
+        <div class="benchmark-chart-grid">
+          <div class="card benchmark-chart-card">
+            <div class="card-header"><span class="card-title">1. Overall Composite Score Leaderboard</span></div>
+            <div id="plotly-leaderboard-bar" class="benchmark-plot"></div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">2. Category-Wise Performance Benchmark</span>
-            </div>
-            <div id="plotly-category-bar" style="height: 380px;"></div>
+          <div class="card benchmark-chart-card">
+            <div class="card-header"><span class="card-title">2. Category-Wise Performance Benchmark</span></div>
+            <div id="plotly-category-bar" class="benchmark-plot"></div>
           </div>
-        </div>
-
-        <!-- Interactive Plotly Visual Charts (Row 2: Radar Profile & Multimodal Logistics) -->
-        <div class="grid-2" style="margin-bottom: 20px;">
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">3. Multi-Dimensional Radar Profile</span>
-            </div>
-            <div id="plotly-radar-chart" style="height: 380px;"></div>
+          <div class="card benchmark-chart-card">
+            <div class="card-header"><span class="card-title">3. Multi-Dimensional Radar Profile</span></div>
+            <div id="plotly-radar-chart" class="benchmark-plot"></div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">4. Multimodal Logistics Benchmark (Distance in km)</span>
-            </div>
-            <div id="plotly-multimodal-logistics" style="height: 380px;"></div>
+          <div class="card benchmark-chart-card">
+            <div class="card-header"><span class="card-title">4. ASI Industrial Scale & Capital Investment</span></div>
+            <div id="plotly-asi-scale" class="benchmark-plot"></div>
           </div>
-        </div>
-
-        <!-- Interactive Plotly Visual Charts (Row 3: Power vs Tariff & ASI Scale) -->
-        <div class="grid-2" style="margin-bottom: 20px;">
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">5. Power Reliability vs. Tariff Matrix</span>
-            </div>
-            <div id="plotly-power-tariff" style="height: 380px;"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">6. ASI Industrial Scale & Capital Investment</span>
-            </div>
-            <div id="plotly-asi-scale" style="height: 380px;"></div>
-          </div>
-        </div>
-
-        <!-- Interactive Plotly Visual Charts (Row 4: Weight Contribution & Head-to-Head Delta) -->
-        <div class="grid-2" style="margin-bottom: 20px;">
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">7. Parameter Weight Contribution Analysis</span>
-            </div>
-            <div id="plotly-weight-contribution" style="height: 380px;"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">8. Head-to-Head Score Delta vs Rank #1</span>
-            </div>
-            <div id="plotly-head-to-head-delta" style="height: 380px;"></div>
+          <div class="card benchmark-chart-card">
+            <div class="card-header"><span class="card-title">5. Parameter Weight Contribution Analysis</span></div>
+            <div id="plotly-weight-contribution" class="benchmark-plot"></div>
           </div>
         </div>
 
@@ -1283,6 +1264,7 @@
       <!-- ============================================================= -->
       <section id="tab-recommendation" class="tab-pane">
         <h1 class="page-title">Stage 7: Strategic Location Recommendation</h1>
+        <button type="button" class="btn-ey-secondary table-export-all" onclick="downloadSectionTables('tab-recommendation')">Download recommendation tables (.xlsx)</button>
         <p class="page-subtitle">Data-driven executive recommendation for Rank #1 candidate with dimensional strengths,
           vulnerability analysis, and primary source provenance.</p>
         <div class="ey-divider"></div>
@@ -1307,6 +1289,39 @@
         <div id="rec-top-banner" class="card"
           style="background-color: var(--ey-deep-blue); color: #FFFFFF; border-left: 6px solid var(--ey-yellow);">
           <!-- Top recommendation details -->
+        </div>
+
+        <!-- Agent 2: post-ranking industrial site due diligence -->
+        <div id="agent2-card" class="card" style="border-left: 5px solid #9333EA;">
+          <div class="card-header" style="align-items: flex-start; gap: 16px;">
+            <div>
+              <span class="card-title">Agent 2 — Industrial Site Due Diligence</span>
+              <div id="agent2-scope-label" style="font-size: 12px; color: var(--ey-text-muted); margin-top: 4px;">
+                Available after Rank #1 is calculated.
+              </div>
+            </div>
+            <button type="button" id="btn-agent2-activate" class="btn-ey-primary"
+              onclick="activateAgent2()" aria-controls="agent2-results agent2-live-log"
+              style="background:#9333EA;color:#FFFFFF;white-space:nowrap;">
+              Activate Agent 2
+            </button>
+          </div>
+          <div id="agent2-status" role="status" aria-live="polite"
+            style="font-size: 12px; color: #475569; margin: 10px 0;"></div>
+          <div id="agent2-progress" aria-hidden="true"
+            style="display:none;height:8px;background:#E2E8F0;border-radius:8px;overflow:hidden;margin-bottom:10px;">
+            <div id="agent2-progress-fill"
+              style="height:100%;width:0;background:#9333EA;transition:width .25s ease;"></div>
+          </div>
+          <details id="agent2-live-details" style="display:none;margin-bottom:12px;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700;color:#475569;">Live research activity</summary>
+            <ol id="agent2-live-log" style="font-size:11px;color:#475569;line-height:1.55;margin:8px 0 0 20px;"></ol>
+          </details>
+          <div id="agent2-results">
+            <div style="padding:18px;text-align:center;color:#94A3B8;font-size:12px;">
+              Agent 2 has not been activated for this recommendation.
+            </div>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -1576,7 +1591,7 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20260909_v1"></script>
+  <script src="/static/app.js?v=20261215_persist_values_v10"></script>
 </body>
 
 </html>

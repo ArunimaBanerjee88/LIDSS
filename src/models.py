@@ -283,6 +283,8 @@ class ExtractedMetricValue(BaseModel):
     geography_level: Optional[str] = None 
     benchmark_value: Optional[float] = None
     benchmark_source: str = ""
+    recovered_by_agent: bool = False
+    recovery_agent: Optional[str] = None
 
     def model_post_init(self, __context: Any) -> None:
         pass

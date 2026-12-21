@@ -1,10 +1,12 @@
 metadata:
   version: 2.0-NIC-2025
   standard: MoSPI NIC-2025 / LIDSS Enterprise Hardened
+  shared_parameter_family: manufacturing
   total_families: 22
-  total_parameters: 233
+  total_parameters: 284
 parameter_families:
   agriculture:
+    inherits: manufacturing
     categories:
     - name: Land & Irrigation Assets
       code: LAN
@@ -333,6 +335,7 @@ parameter_families:
         - '03'
         - A
   mining:
+    inherits: manufacturing
     categories:
     - name: Geological Resources
       code: RES
@@ -699,9 +702,9 @@ parameter_families:
         data_type: string
         source_agency: Basic Port Statistics of India
         source_name: INDIAN PORTS DISTANCE MATRIX - DISTANCES FROM DISTRICTS TO MAJOR PORTS (KM)
-        proximity_matrix_source: lidss_mvp\documents\uploads\port_distances (1).xlsx
-        source_url: lidss_mvp\documents\uploads\port_distances (1).xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\port_distances (1).xlsx
+        proximity_matrix_source: lidss_mvp\documents\uploads\port_distances (2).xlsx
+        source_url: lidss_mvp\documents\uploads\port_distances (2).xlsx
+        canonical_score_url: lidss_mvp\documents\uploads\port_distances (2).xlsx
         source_type: "Excel"
         scoring_type: NA
         score_type: NA
@@ -811,12 +814,12 @@ parameter_families:
         benchmark_source: BPS_2024-25_compressed.pdf
         source_agency: Ministry of Ports, Shipping and Waterways
         source_name: Basic Port Statistics of India 2024-25
-        source_url: https://shipmin.gov.in/sites/default/files/BPS%202024-25_compressed.pdf
-        canonical_score_url: https://shipmin.gov.in/sites/default/files/BPS%202024-25_compressed.pdf
-        source_type: url
+        source_url: lidss_mvp\documents\uploads\port_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp\documents\uploads\port_performance_parameters.xlsx
+        source_type: Excel
         expected_document: Basic Port Statistics of India 2024-25
         expected_table: Table 8 - Capacity Utilization of Major Ports
-        extraction_method: pdf_table_extractor
+        extraction_method: excel_table_extractor
         data_year: 2024-25
         source_status: verified
         reason_for_inclusion: Capacity utilization indicates the level of port operations and potential congestion
@@ -965,6 +968,24 @@ parameter_families:
         - 10-33
         - C
 
+      - metric_code: LOG-CMP-001-EXP
+        name: Planned Capacity Expansion - Port
+        parameter_group: Port Connectivity
+        sub_parameter: Closest Major Ports
+        definition: Verified planned increase over current capacity
+        unit: '%'
+        scoring_type: H
+        score_type: H
+        geography_level: Both
+        default_weight: 0.0
+        current_weight: 0.0
+        source_agency: Ministry of Ports Shipping and Waterways
+        source_url: https://shipmin.gov.in
+        extraction_method: capacity_discovery
+        applicable_nic_codes:
+        - 10-33
+        - C
+
       # =========================================================================
       # 2. AIR CONNECTIVITY
       # =========================================================================
@@ -977,7 +998,7 @@ parameter_families:
         unit: Name
         data_type: string
         source_agency: Airports Authority of India
-        source_name: INDIAN AIRPORTS DISTANCE MATRIX - DISTANCES FROM DISTRICTS TO MAJOR AIRPORTS (KM)
+        source_name: Airports List
         proximity_matrix_source: lidss_mvp\documents\uploads\airport_distances.xlsx
         source_url: lidss_mvp\documents\uploads\airport_distances.xlsx
         canonical_score_url: lidss_mvp\documents\uploads\airport_distances.xlsx
@@ -1003,17 +1024,17 @@ parameter_families:
         geography_level: District
         default_weight: 0.0
         current_weight: 0.0
-        benchmark_source:
-        source_agency:
-        source_name:
-        source_url:
-        canonical_score_url:
-        source_type:
-        expected_document:
-        expected_table:
-        extraction_method:
-        data_year:
-        source_status:
+        benchmark_source: 
+        source_agency: Airports Authority of India
+        source_name: INDIAN AIRPORTS DISTANCE MATRIX - DISTANCES FROM DISTRICTS TO MAJOR AIRPORTS (KM)
+        source_url: lidss_mvp/documents/uploads/airport_distances.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_distances.xlsx
+        source_type: Excel
+        expected_document: airport_distances.xlsx 
+        expected_table: 
+        extraction_method: excel_table_extractor
+        data_year: 2024-25
+        source_status: verified
         reason_for_inclusion: Lower distance of nearest airport from location (city center) indicates better air connectivity
         extraction_guideline: Identify the nearest airport from a particular location (district or state and calculate the nearest airport distance)
         applicable_nic_codes:
@@ -1034,8 +1055,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: Domestic Freight
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1062,8 +1083,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: International Freight
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1090,8 +1111,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: Domestic Aircraft Movement
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1118,8 +1139,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: Domestic Aircraft Movement
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1146,8 +1167,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: Domestic Aircraft Movement
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1174,8 +1195,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: Domestic Aircraft Movement
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1202,8 +1223,8 @@ parameter_families:
         benchmark_source:
         source_agency: MoCA Civil Aviation Statistics Annexure VI B / AAI Annual Report
         source_name: MoCA Civil Aviation Statistics Annexure VI B / AAI Annual Report
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1230,8 +1251,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: AAI Annual Report
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1258,8 +1279,8 @@ parameter_families:
         benchmark_source:
         source_agency: Airports Authority of India
         source_name: AAI Annual Report
-        source_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
-        canonical_score_url: lidss_mvp\documents\uploads\airport_performance_parameters.xlsx
+        source_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
+        canonical_score_url: lidss_mvp/documents/uploads/airport_performance_parameters.xlsx
         source_type: Excel
         expected_document: airport_performance_parameters.xlsx
         expected_table: NA
@@ -1294,16 +1315,16 @@ parameter_families:
         default_weight: 0.0
         current_weight: 0.0
         benchmark_source:
-        source_agency: Reserve Bank of India
-        source_name: Handbook of Statistics on Indian States, 2023-24
-        source_url: https://rbi.org.in/Scripts/PublicationsView.aspx?id=22936
-        canonical_score_url: https://rbi.org.in/Scripts/PublicationsView.aspx?id=22936
-        source_type: url
-        expected_document: State-wise Length of National Highways
+        source_agency: Ministry of Road Transport and Highways
+        source_name: Basic Road Statistics of India 2018-19
+        source_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
+        canonical_score_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
+        source_type: CSV
+        expected_document: Road_Transport_BRS_2018-19_Annexure7_9b.csv
         expected_table:
-        extraction_method:
-        data_year:
-        source_status:
+        extraction_method: csv_table_extractor
+        data_year: 2018-19
+        source_status: verified
         reason_for_inclusion: Higher number of National Highways in the location indicates better road connectivity
         extraction_guideline: Extract number of National Highways data for the location from the provided URL
         applicable_nic_codes:
@@ -1322,16 +1343,16 @@ parameter_families:
         default_weight: 0.0
         current_weight: 0.0
         benchmark_source:
-        source_agency: Data Gov India
-        source_name: Statistical Data of Transport, Ministry of Road Transport and Highways, Government of India
+        source_agency: Ministry of Road Transport and Highways
+        source_name: Basic Road Statistics of India 2018-19
         source_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
         canonical_score_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
-        source_type: Excel
-        expected_document:
+        source_type: CSV
+        expected_document: Road_Transport_BRS_2018-19_Annexure7_9b.csv
         expected_table:
-        extraction_method: excel_table_extractor
-        data_year: 
-        source_status:
+        extraction_method: csv_table_extractor
+        data_year: 2018-19
+        source_status: Verified
         reason_for_inclusion: Higher density of National Highways in the location indicates better road connectivity
         extraction_guideline: Extract number of National Highways data for the location from the provided URL
         applicable_nic_codes:
@@ -1350,16 +1371,16 @@ parameter_families:
         default_weight: 0.0
         current_weight: 0.0
         benchmark_source:
-        source_agency: Reserve Bank of India
-        source_name: Handbook of Statistics on Indian States, 2023-24
-        source_url: https://rbi.org.in/Scripts/PublicationsView.aspx?id=23596
-        canonical_score_url: https://rbi.org.in/Scripts/PublicationsView.aspx?id=23596
-        source_type: Excel
-        expected_document: State-wise Length of State Highways
+        source_agency: Ministry of Road Transport and Highways
+        source_name: Basic Road Statistics of India 2018-19
+        source_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
+        canonical_score_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
+        source_type: CSV
+        expected_document: Road_Transport_BRS_2018-19_Annexure7_9b.csv
         expected_table:
-        extraction_method: excel_table_extractor
-        data_year:
-        source_status:
+        extraction_method: csv_table_extractor
+        data_year: 2018-19
+        source_status: verified
         reason_for_inclusion: Higher number of state Highways in the location indicates better road connectivity
         extraction_guideline: Extract number of state Highways data for the location from the provided URL
         applicable_nic_codes:
@@ -1378,16 +1399,16 @@ parameter_families:
         default_weight: 0.0
         current_weight: 0.0
         benchmark_source:
-        source_agency: Data Gov India
-        source_name: Statistical Data of Transport, Ministry of Road Transport and Highways, Government of India
+        source_agency: Ministry of Road Transport and Highways
+        source_name: Basic Road Statistics of India 2018-19
         source_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
         canonical_score_url: documents/uploads/Road_Transport_BRS_2018-19_Annexure7_9b.csv
-        source_type: Excel
-        expected_document:
+        source_type: CSV
+        expected_document: Road_Transport_BRS_2018-19_Annexure7_9b.csv
         expected_table:
-        extraction_method: excel_table_extractor
-        data_year:
-        source_status:
+        extraction_method: csv_table_extractor
+        data_year: 2018-19
+        source_status: verified
         reason_for_inclusion: Higher density of state highways in the location indicates better road connectivity
         extraction_guideline: Extract the density of state highways for the location from the provided URL
         applicable_nic_codes:
@@ -1990,10 +2011,11 @@ parameter_families:
         proximity_matrix_source: lidss_mvp/documents/uploads/warehousing_parameters.xlsx
         source_url: lidss_mvp/documents/uploads/warehousing_parameters.xlsx
         canonical_score_url: lidss_mvp/documents/uploads/warehousing_parameters.xlsx
-        source_type: "Excel"
+        source_type: Excel
+        extraction_method: excel_table_extractor
         scoring_type: NA
         score_type: NA
-        geography_level: Both
+        geography_level: District
         default_weight: null
         current_weight: null
         applicable_nic_codes:
@@ -2012,10 +2034,11 @@ parameter_families:
         proximity_matrix_source: lidss_mvp/documents/uploads/warehousing_parameters.xlsx
         source_url: lidss_mvp/documents/uploads/warehousing_parameters.xlsx
         canonical_score_url: lidss_mvp/documents/uploads/warehousing_parameters.xlsx
-        source_type: "Excel"
+        source_type: Excel
+        extraction_method: excel_table_extractor
         scoring_type: NA
         score_type: NA
-        geography_level: Both
+        geography_level: District
         default_weight: null
         current_weight: null
         applicable_nic_codes:
@@ -2415,6 +2438,7 @@ parameter_families:
         source_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         source_type: "Excel"
+        extraction_method: excel_table_extractor
         scoring_type: NA
         score_type: NA
         geography_level: District
@@ -2498,9 +2522,9 @@ parameter_families:
         source_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         source_type: Excel
+        extraction_method: excel_table_extractor
         expected_document: workforce_and_skill_parameters
         expected_table: workforce_and_skill_parameters
-        extraction_method: excel_table_extractor
         data_year: 2024
         source_status: verified
         reason_for_inclusion: Access to quality technical education and upskilling programs ensures continuous skill supply for the manufacturing sector.
@@ -2523,7 +2547,7 @@ parameter_families:
         source_agency:  Labour Bureau / ASI 2022-2023 /NCVET
         source_name:  Labour Bureau / ASI 2022-2023 /NCVET
         source_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
-        canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx 
+        canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         source_type: Excel
         expected_document: workforce_and_skill_parameters
         expected_table: workforce_and_skill_parameters
@@ -2550,7 +2574,7 @@ parameter_families:
         source_agency:  Labour Bureau / ASI 2022-2023 /NCVET
         source_name:  Labour Bureau / ASI 2022-2023 /NCVET
         source_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
-        canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx 
+        canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         source_type: Excel
         expected_document: workforce_and_skill_parameters
         expected_table: workforce_and_skill_parameters
@@ -2604,7 +2628,7 @@ parameter_families:
         source_agency:  Labour Bureau / ASI 2022-2023 /NCVET
         source_name:  Labour Bureau / ASI 2022-2023 /NCVET
         source_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
-        canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx 
+        canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         source_type: Excel
         expected_document: workforce_and_skill_parameters
         expected_table: workforce_and_skill_parameters
@@ -2687,9 +2711,9 @@ parameter_families:
         source_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx
         canonical_score_url: lidss_mvp/documents/uploads/workforce_and_skill_parameters.xlsx 
         source_type: Excel
+        extraction_method: excel_table_extractor
         expected_document: workforce_and_skill_parameters
         expected_table: workforce_and_skill_parameters
-        extraction_method: excel_table_extractor
         data_year: 2024
         source_status: verified
         reason_for_inclusion: Availability of skilled workforce in nearby locations ensures continuous skill supply for the manufacturing sector.
@@ -2869,6 +2893,7 @@ parameter_families:
         - C
       
   energy:
+    inherits: manufacturing
     categories:
     - name: Grid Infrastructure & Transmission
       code: TRN
@@ -2965,66 +2990,6 @@ parameter_families:
     - name: Generation & Resource Availability
       code: GEN
       parameters:
-      - metric_code: ENG-CAP-001
-        name: Total Installed Utility Power Generation Capacity
-        parameter_group: Power Capacity
-        sub_parameter: Utility Capacity
-        definition: Total installed generation capacity across thermal, hydro, nuclear,
-          and renewables in MW.
-        unit: MW
-        scoring_type: H
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: CEA All India Installed Power Generation Capacity Report
-          2024
-        source_agency: Central Electricity Authority (CEA)
-        source_name: Monthly Installed Capacity Report
-        source_url: https://cea.nic.in
-        canonical_source_url: https://cea.nic.in
-        source_type: Govt Report / Policy
-        expected_document: Monthly Installed Capacity Report
-        expected_table: Monthly Installed Capacity Report
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: High installed capacity ensures base load reliability
-          and peak demand adequacy.
-        extraction_guideline: Extract installed power generation capacity in MW from
-          CEA Table 1.
-        applicable_nic_codes:
-        - '35'
-        - D
-      - metric_code: ENG-REN-001
-        name: Renewable Energy Installed Capacity Stock
-        parameter_group: Renewables
-        sub_parameter: Solar & Wind
-        definition: Installed grid-connected renewable energy capacity (solar, wind,
-          small hydro, biomass) in MW.
-        unit: MW
-        scoring_type: H
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: Ministry of New and Renewable Energy (MNRE) Physical Progress
-          Report
-        source_agency: Ministry of New and Renewable Energy (MNRE)
-        source_name: MNRE State-wise Renewable Energy Dashboard
-        source_url: https://mnre.gov.in
-        canonical_source_url: https://mnre.gov.in
-        source_type: Govt Report / Policy
-        expected_document: MNRE State-wise Renewable Energy Dashboard
-        expected_table: MNRE State-wise Renewable Energy Dashboard
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: Large renewable deployment enables industrial decarbonization
-          and green tariff procurement.
-        extraction_guideline: Extract grid-connected RE capacity in MW from MNRE monthly
-          report.
-        applicable_nic_codes:
-        - '35'
-        - D
       - metric_code: ENG-PLF-001
         name: Thermal Power Plant Average Plant Load Factor (PLF)
         parameter_group: Generation Efficiency
@@ -3056,36 +3021,6 @@ parameter_families:
     - name: Distribution Efficiency & Reliability
       code: DIS
       parameters:
-      - metric_code: ENG-ATC-001
-        name: Aggregate Technical & Commercial (AT&C) Loss Ratio
-        parameter_group: Discom Efficiency
-        sub_parameter: AT&C Loss
-        definition: Aggregate technical and commercial losses reported by state power
-          distribution utilities.
-        unit: '%'
-        scoring_type: L
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: Power Finance Corporation (PFC) Performance of State Power
-          Utilities Report
-        source_agency: Power Finance Corporation (PFC)
-        source_name: Report on Performance of State Power Utilities
-        source_url: https://powermin.gov.in
-        canonical_source_url: https://powermin.gov.in
-        source_type: Govt Report / Policy
-        expected_document: Report on Performance of State Power Utilities
-        expected_table: Report on Performance of State Power Utilities
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: Lower distribution loss indicates commercial health
-          and revenue recovery of the DISCOM.
-        extraction_guideline: Extract state aggregate AT&C loss percentage from PFC
-          report.
-        applicable_nic_codes:
-        - '35'
-        - D
       - metric_code: ENG-SAI-001
         name: System Average Interruption Frequency Index (SAIFI)
         parameter_group: Grid Reliability
@@ -3178,6 +3113,7 @@ parameter_families:
         - '35'
         - D
   utilities:
+    inherits: manufacturing
     categories:
     - name: Water Supply & Desalination
       code: WAT
@@ -3516,6 +3452,7 @@ parameter_families:
         - '39'
         - E
   construction:
+    inherits: manufacturing
     categories:
     - name: Heavy Materials & Sourcing Logistics
       code: MAT
@@ -3840,6 +3777,7 @@ parameter_families:
         - '43'
         - F
   trade:
+    inherits: manufacturing
     categories:
     - name: Commercial Connectivity & Corridors
       code: LOG
@@ -4163,6 +4101,7 @@ parameter_families:
         - '47'
         - G
   logistics:
+    inherits: manufacturing
     categories:
     - name: Multimodal Transport Network
       code: MOD
@@ -4348,8 +4287,8 @@ parameter_families:
         benchmark_source: MoRTH National MMLP Master Plan Directory
         source_agency: Ministry of Road Transport and Highways (MoRTH)
         source_name: MMLP Project Implementation Directory
-        source_url: # https://morth.nic.in 
-        canonical_source_url: # https://morth.nic.in
+        source_url: https://morth.nic.in
+        canonical_source_url: https://morth.nic.in
         source_type: Govt Report / Policy
         expected_document: MMLP Project Implementation Directory
         expected_table: MMLP Project Implementation Directory
@@ -4506,6 +4445,7 @@ parameter_families:
         - '53'
         - H
   hospitality:
+    inherits: manufacturing
     categories:
     - name: Tourism Access & Connectivity
       code: ACC
@@ -4819,6 +4759,7 @@ parameter_families:
         - '56'
         - I
   media:
+    inherits: manufacturing
     categories:
     - name: Digital Broadcast & Studio Infrastructure
       code: INF
@@ -4881,36 +4822,6 @@ parameter_families:
         reason_for_inclusion: High-speed fiber connectivity facilitates real-time
           remote rendering and global multi-site production edits.
         extraction_guideline: Extract optical fiber media coverage percentage.
-        applicable_nic_codes:
-        - '58'
-        - '59'
-        - '60'
-        - J
-      - metric_code: PUB-AIR-001
-        name: Airport Proximity for Media Production Talent
-        parameter_group: Talent Mobility
-        sub_parameter: Airport Access
-        definition: Distance from primary media production hubs to nearest commercial
-          airport in km.
-        unit: km
-        scoring_type: L
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: Airports Authority of India (AAI) Passenger Gateway Directory
-        source_agency: Airports Authority of India (AAI)
-        source_name: Commercial Airport Directory
-        source_url: https://aai.aero
-        canonical_source_url: https://aai.aero
-        source_type: Govt Report / Policy
-        expected_document: Commercial Airport Directory
-        expected_table: Commercial Airport Directory
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: Airport proximity facilitates domestic and international
-          artist and crew transit.
-        extraction_guideline: Measure distance to commercial airport in km.
         applicable_nic_codes:
         - '58'
         - '59'
@@ -5142,6 +5053,7 @@ parameter_families:
         - '60'
         - J
   it:
+    inherits: manufacturing
     categories:
     - name: Digital & Power Infrastructure
       code: INF
@@ -5497,6 +5409,7 @@ parameter_families:
         - '63'
         - K
   finance:
+    inherits: manufacturing
     categories:
     - name: Financial Infrastructure & Digital Banking
       code: INF
@@ -5822,6 +5735,7 @@ parameter_families:
         - '66'
         - L
   realestate:
+    inherits: manufacturing
     categories:
     - name: Urban Connectivity & Mass Transit
       code: INF
@@ -6123,6 +6037,7 @@ parameter_families:
         - '68'
         - M
   professional:
+    inherits: manufacturing
     categories:
     - name: Corporate Proximity & Connectivity
       code: INF
@@ -6422,6 +6337,7 @@ parameter_families:
         - 69-75
         - N
   admin:
+    inherits: manufacturing
     categories:
     - name: Transit Access & Shared Offices
       code: INF
@@ -6480,34 +6396,6 @@ parameter_families:
         reason_for_inclusion: Co-working facilities offer immediate, zero-CAPEX plug-and-play
           offices for support agencies.
         extraction_guideline: Extract co-working floor space in Lakh sq ft.
-        applicable_nic_codes:
-        - 77-82
-        - O
-      - metric_code: ADM-AIR-001
-        name: Commercial Airport Road Distance
-        parameter_group: Airport Access
-        sub_parameter: Airport Distance
-        definition: Average road distance in km from primary commercial service zones
-          to commercial passenger airport terminal.
-        unit: km
-        scoring_type: L
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: Airports Authority of India (AAI) City Proximity Chart
-        source_agency: Airports Authority of India (AAI)
-        source_name: Commercial Airport Distance Directory
-        source_url: https://aai.aero
-        canonical_source_url: https://aai.aero
-        source_type: Govt Report / Policy
-        expected_document: Commercial Airport Distance Directory
-        expected_table: Commercial Airport Distance Directory
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: Airport proximity facilitates domestic travel for regional
-          audit and administrative teams.
-        extraction_guideline: Measure distance to commercial airport terminal in km.
         applicable_nic_codes:
         - 77-82
         - O
@@ -6722,6 +6610,7 @@ parameter_families:
         - 77-82
         - O
   government:
+    inherits: manufacturing
     categories:
     - name: Administrative Capital & Network
       code: INF
@@ -7025,38 +6914,11 @@ parameter_families:
         - '84'
         - P
   education:
+    inherits: manufacturing
     categories:
     - name: Campus Connectivity & Digital Learning
       code: INF
       parameters:
-      - metric_code: EDU-AIR-001
-        name: Distance to Commercial Airport for Academic Mobility
-        parameter_group: Academic Transit
-        sub_parameter: Airport Access
-        definition: Road transit distance to nearest commercial airport handling scheduled
-          passenger flights in km.
-        unit: km
-        scoring_type: L
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: Airports Authority of India (AAI) Scheduled Passenger Assessment
-        source_agency: Airports Authority of India (AAI)
-        source_name: Domestic Airport Distance Directory
-        source_url: https://aai.aero
-        canonical_source_url: https://aai.aero
-        source_type: Govt Report / Policy
-        expected_document: Domestic Airport Distance Directory
-        expected_table: Domestic Airport Distance Directory
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: Commercial airport access enables guest faculty visits
-          and academic mobility.
-        extraction_guideline: Measure distance to commercial airport in km.
-        applicable_nic_codes:
-        - '85'
-        - Q
       - metric_code: EDU-BRO-001
         name: Institutional Broadband Penetration Rate
         parameter_group: Digital Grid
@@ -7388,6 +7250,7 @@ parameter_families:
         - '85'
         - Q
   healthcare:
+    inherits: manufacturing
     categories:
     - name: Emergency Healthcare Logistics
       code: INF
@@ -7710,6 +7573,7 @@ parameter_families:
         - '88'
         - R
   arts:
+    inherits: manufacturing
     categories:
     - name: Venues & Sports Arenas
       code: INF
@@ -8010,6 +7874,7 @@ parameter_families:
         - 90-93
         - S
   services:
+    inherits: manufacturing
     categories:
     - name: Commercial Urban Access & Grid
       code: INF
@@ -8071,34 +7936,6 @@ parameter_families:
           in welding, dry cleaning, and auto repair shops.
         extraction_guideline: Extract commercial feeder uptime percentage from CEA
           data.
-        applicable_nic_codes:
-        - 94-96
-        - T
-      - metric_code: OTS-AIR-001
-        name: Commercial Regional Airport Proximity
-        parameter_group: Airport Access
-        sub_parameter: Airport Distance
-        definition: Distance in km from urban commercial service hubs to nearest operating
-          passenger airport.
-        unit: km
-        scoring_type: L
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: Airports Authority of India (AAI) Domestic Airport Directory
-        source_agency: Airports Authority of India (AAI)
-        source_name: Domestic Airport Transit Directory
-        source_url: https://aai.aero
-        canonical_source_url: https://aai.aero
-        source_type: Govt Report / Policy
-        expected_document: Domestic Airport Transit Directory
-        expected_table: Domestic Airport Transit Directory
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: Regional airport access facilitates swift spare parts
-          shipments for electronics repair centers.
-        extraction_guideline: Measure distance to passenger airport in km.
         applicable_nic_codes:
         - 94-96
         - T
@@ -8317,6 +8154,7 @@ parameter_families:
         - 94-96
         - T
   households:
+    inherits: manufacturing
     categories:
     - name: Residential Housing & Transit
       code: INF
@@ -8379,35 +8217,6 @@ parameter_families:
           hubs for domestic support personnel.
         extraction_guideline: Extract registered residential housing society count
           from municipal records.
-        applicable_nic_codes:
-        - '97'
-        - '98'
-        - U
-      - metric_code: HSH-AIR-001
-        name: Commercial Airport Proximity for Expatriate Households
-        parameter_group: Airport Access
-        sub_parameter: Airport Distance
-        definition: Distance in km from prominent residential neighbourhoods to commercial
-          passenger airport terminal.
-        unit: km
-        scoring_type: L
-        geography_level: Both
-        default_weight: 0.0
-        current_weight: 0.0
-        benchmark_source: Airports Authority of India (AAI) Urban Distance Chart
-        source_agency: Airports Authority of India (AAI)
-        source_name: Commercial Airport Passenger Proximity Directory
-        source_url: https://aai.aero
-        canonical_source_url: https://aai.aero
-        source_type: Govt Report / Policy
-        expected_document: Commercial Airport Passenger Proximity Directory
-        expected_table: Commercial Airport Passenger Proximity Directory
-        extraction_method: official_web_adapter
-        data_year: 2024
-        source_status: verified
-        reason_for_inclusion: Convenient airport access benefits executive and expatriate
-          families who employ household staff.
-        extraction_guideline: Measure distance to commercial airport in km.
         applicable_nic_codes:
         - '97'
         - '98'
@@ -8634,6 +8443,7 @@ parameter_families:
         - '98'
         - U
   extraterritorial:
+    inherits: manufacturing
     categories:
     - name: Diplomatic Gateway & Security Grid
       code: INF

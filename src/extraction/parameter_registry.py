@@ -871,13 +871,37 @@ class ParameterRegistry:
             if not fam_data and sector_type == "it_telecom":
                 fam_data = families.get("it")
 
+            # Every non-Manufacturing family explicitly inherits the unchanged
+            # Manufacturing baseline declared in parameter_registry.yaml.  The
+            # local family then contributes only its sector-specific leaves.
+            # Inherited metrics intentionally bypass their original NIC-C
+            # applicability filter; otherwise deleting duplicated sector copies
+            # would make the shared metrics disappear outside Manufacturing.
+            inherited_metric_codes = set()
+            inherited_family = fam_data.get("inherits") if fam_data else None
+            if inherited_family:
+                inherited_data = families.get(str(inherited_family), {})
+                inherited_categories = list(inherited_data.get("categories", []))
+                local_categories = list(fam_data.get("categories", []))
+                inherited_metric_codes = {
+                    str(parameter.get("metric_code", ""))
+                    for category in inherited_categories
+                    for parameter in category.get("parameters", [])
+                    if parameter.get("metric_code")
+                }
+                fam_data = {
+                    **fam_data,
+                    "categories": inherited_categories + local_categories,
+                }
+
             if fam_data and "categories" in fam_data:
                 for cat in fam_data["categories"]:
                     cat_name = cat.get("name", "Sector Ecosystem")
                     cat_code = cat.get("code", "ECO")
                     for p in cat.get("parameters", []):
                         applicable = p.get("applicable_nic_codes", [])
-                        if not cls._applicability_matches(nic_code, applicable, sector_type):
+                        is_inherited = str(p.get("metric_code", "")) in inherited_metric_codes
+                        if not is_inherited and not cls._applicability_matches(nic_code, applicable, sector_type):
                             continue
                         # Map YAML 'Not applicable' to 'NA' for identification-only parameters
                         raw_stype = p.get("scoring_type", "H")

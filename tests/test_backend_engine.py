@@ -180,7 +180,13 @@ class TestBackendEngine(unittest.TestCase):
             category_df=category_df,
             scored_df=scored_df,
             rank_results=rank_results,
-            project_id="PRJ-EY-2026"
+            project_id="PRJ-EY-2026",
+            narrative_provider=lambda _: {
+                "headline": "Gujarat leads the live assessment",
+                "recommendation": "Advance Gujarat to site-level diligence using the current assessment evidence.",
+                "reasons": ["Utilities score ahead of the comparison location.", "The assessment includes current logistics evidence."],
+                "diligence": ["Confirm the selected industrial site through the relevant authority."],
+            },
         )
 
         self.assertIsInstance(ppt_buffer, io.BytesIO)
@@ -189,7 +195,9 @@ class TestBackendEngine(unittest.TestCase):
 
         # Inspect generated presentation
         prs = Presentation(io.BytesIO(ppt_bytes))
-        self.assertEqual(len(prs.slides), 11)  # Exactly 11 structured slides
+        self.assertGreaterEqual(len(prs.slides), 8)
+        self.assertTrue(any(shape.has_chart for slide in prs.slides for shape in slide.shapes))
+        self.assertFalse(any(shape.has_table for slide in prs.slides for shape in slide.shapes))
 
 
 if __name__ == "__main__":

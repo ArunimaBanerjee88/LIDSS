@@ -52,7 +52,7 @@ class GISExtractor:
     ) -> ExtractedMetricValue:
 
         code = metric.metric_code
-        district_name = district or location_name
+        district_name = district if district or state else location_name
 
         # AIRPORT / PORT PROXIMITI
         # These are deliberately handled before road processing.
@@ -411,7 +411,7 @@ class GISExtractor:
                 source_url="",  
                 source_page_or_chunk=(
                     f"Airport: {result['name']}; "
-                    f"Distance from district: "
+                    f"Distance from reference district: "
                     f"{result['distance_km']} km"
                 ),
                 confidence_score=0.95,
@@ -419,7 +419,7 @@ class GISExtractor:
                 explanation=(
                     f"Nearest airport resolved from the configured "
                     f"district-level airport distance matrix for "
-                    f"{district}, {state}."
+                    f"{district + ', ' if district else ''}{state}."
                 ),
                 timestamp=datetime.now().strftime(
                     "%Y-%m-%d %H:%M:%S"
@@ -427,9 +427,9 @@ class GISExtractor:
                 nic_code=nic_code,
                 provenance=(
                     f"District → nearest airport from Excel distance matrix; "
-                    f"{district}, {state}"
+                    f"{district + ', ' if district else ''}{state}"
                 ),
-                geography_level="District",
+                geography_level="District" if district else "State",
             )
 
         except Exception as exc:
@@ -515,6 +515,10 @@ class GISExtractor:
             and normalize_geo(airport["district"]) == district_norm
         ]
 
+        if not matching_airports and not district_norm:
+            matching_airports = [airport for airport in airports
+                                 if normalize_geo(airport["state"]) == state_norm]
+            matching_airports.sort(key=lambda airport: (airport["distance_km"], airport["name"]))
         if not matching_airports:
             return None
 
@@ -595,7 +599,7 @@ class GISExtractor:
                 source_url="",
                 source_page_or_chunk=(
                     f"Port: {result['name']}; "
-                    f"Distance from district: "
+                    f"Distance from reference district: "
                     f"{result['distance_km']} km"
                 ),  
                 confidence_score=0.95,
@@ -603,7 +607,7 @@ class GISExtractor:
                 explanation=(
                     f"Nearest major port resolved from the configured "
                     f"district-level port distance matrix for "
-                    f"{district}, {state}."
+                    f"{district + ', ' if district else ''}{state}."
                 ),
 
                 timestamp=datetime.now().strftime(
@@ -612,9 +616,9 @@ class GISExtractor:
                 nic_code=nic_code,
                 provenance=(
                     f"District → nearest major port from Excel distance matrix; "
-                    f"{district}, {state}"
+                    f"{district + ', ' if district else ''}{state}"
                 ),
-                geography_level="District",
+                geography_level="District" if district else "State",
             )
 
         except Exception as exc:
@@ -697,6 +701,10 @@ class GISExtractor:
         print("Normalized district:", repr(district_norm))
         print("Matching ports:", len(matching_ports))
 
+        if not matching_ports and not district_norm:
+            matching_ports = [port for port in ports
+                              if normalize_geo(port["state"]) == state_norm]
+            matching_ports.sort(key=lambda port: (port["distance_km"], port["name"]))
         if not matching_ports:
             print("[PORT] NO GEOGRAPHY MATCH")
             print("=========================================")

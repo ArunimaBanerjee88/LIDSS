@@ -9,6 +9,29 @@ from src.models import LocationRankResult
 class LocationRanker:
     """Aggregates scoring metrics, ranks candidate locations, and generates analytical insights."""
 
+    @staticmethod
+    def risk_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
+        """Measured weaknesses: valid numeric scores below the midpoint (5/10).
+
+        Normalized scores already account for whether high or low raw values
+        are desirable. Identification fields and evidence gaps are not risks.
+        """
+        def column(name, default):
+            return metrics[name] if name in metrics else pd.Series(default, index=metrics.index)
+
+        raw = pd.to_numeric(column("raw_value", None), errors="coerce")
+        score = pd.to_numeric(column("normalized_score", None), errors="coerce")
+        status = column("extraction_status", "missing").astype(str).str.lower()
+        kind = column("scoring_type", "NA").astype(str).str.upper()
+        code = column("metric_code", "").astype(str)
+        unit = column("unit", "").astype(str).str.lower()
+        eligible = (np.isfinite(raw) & np.isfinite(score) & score.ge(0) & score.lt(5)
+                    & kind.isin(["H", "L", "QUAL"])
+                    & status.isin(["extracted", "verified", "manual", "recovered"])
+                    & ~unit.isin(["name", "string", "text"])
+                    & ~code.isin(["LOG-CMP-001", "LOG-AIR-001", "UTL-WARE-001", "UTL-WARE-002"]))
+        return metrics.loc[eligible].sort_values("normalized_score", ascending=True)
+
     @classmethod
     def rank_locations(
         cls,
@@ -197,16 +220,17 @@ class LocationRanker:
                 cat_explanations[cat_name] = param_items
 
             # Sort metrics by weighted_score & normalized_score descending for top strengths
-            sorted_metrics = loc_metrics.sort_values(by=["weighted_score", "normalized_score"], ascending=False)
+            sorted_metrics = loc_metrics[loc_metrics["normalized_score"].notna() & loc_metrics["weighted_score"].notna()].sort_values(by=["weighted_score", "normalized_score"], ascending=False)
             top_positive = sorted_metrics.head(3)[[
                 "metric_name", "normalized_score", "weighted_score", "unit", "raw_value", "category_name", "source_name"
             ]].to_dict(orient="records")
 
             # Sort metrics ascending for weaknesses / negative drivers
-            sorted_by_norm = loc_metrics.sort_values(by=["normalized_score", "weighted_score"], ascending=True)
-            top_negative = sorted_by_norm.head(3)[[
-                "metric_name", "normalized_score", "weighted_score", "unit", "raw_value", "category_name", "source_name"
-            ]].to_dict(orient="records")
+            sorted_by_norm = cls.risk_metrics(loc_metrics)
+            risk_columns = ["metric_code", "metric_name", "normalized_score", "weighted_score",
+                            "unit", "raw_value", "category_name", "source_name", "scoring_type",
+                            "reference_value", "source_url", "extraction_status"]
+            top_negative = sorted_by_norm[[c for c in risk_columns if c in sorted_by_norm]].to_dict(orient="records")
 
             top_cat = max(cat_dict.items(), key=lambda x: x[1])[0] if cat_dict else "N/A"
             top_driver_name = top_positive[0]["metric_name"] if top_positive else "N/A"

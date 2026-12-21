@@ -43,7 +43,7 @@ body {
   padding: 0 24px;
   color: #FFFFFF;
   z-index: 100;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
 }
 
 .brand-container {
@@ -71,7 +71,7 @@ body {
 .brand-subtitle {
   font-size: 11px;
   color: #CBD5E1;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
 }
 
@@ -97,42 +97,81 @@ body {
 }
 
 .btn-ey-primary {
-  background-color: var(--ey-yellow);
-  color: var(--ey-black);
+  background: linear-gradient(135deg, #FFE600 0%, #F5D900 100%);
+  color: #111827;
   font-weight: 700;
-  border: none;
-  padding: 8px 18px;
-  border-radius: 6px;
+  border: 1px solid rgba(255, 230, 0, 0.6);
+  padding: 9px 20px;
+  border-radius: 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 13px;
+  box-shadow: 0 2px 6px rgba(255, 230, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .btn-ey-primary:hover {
-  background-color: var(--ey-yellow-hover);
-  box-shadow: 0 4px 12px rgba(255, 230, 0, 0.35);
+  background: linear-gradient(135deg, #FFF04D 0%, #FFE600 100%);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px rgba(255, 230, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+.btn-ey-primary:active {
+  transform: translateY(0.5px);
+  box-shadow: 0 2px 4px rgba(255, 230, 0, 0.3);
 }
 
 .btn-ey-secondary {
-  background-color: var(--ey-deep-blue);
+  background: rgba(30, 42, 56, 0.85);
   color: #FFFFFF;
-  border: 1px solid var(--ey-border);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .btn-ey-secondary:hover {
-  background-color: #2D3E50;
+  background: rgba(45, 62, 80, 0.95);
+  border-color: rgba(255, 230, 0, 0.4);
+  color: var(--ey-yellow);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.btn-ey-secondary:active {
+  transform: translateY(0.5px);
+}
+
+/* Glass Effect Buttons */
+.btn-glass {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  transition: all 0.25s ease;
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: var(--ey-yellow);
+  color: var(--ey-yellow);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
 }
 
 /* App Container */
@@ -263,16 +302,23 @@ body {
 
 .tab-pane {
   display: none;
-  animation: fadeIn 0.25s ease-in-out;
+  animation: slideFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tab-pane.active {
   display: block;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes slideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.995);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Headings */
@@ -281,6 +327,7 @@ body {
   font-weight: 800;
   color: var(--ey-deep-blue);
   margin-bottom: 4px;
+  letter-spacing: -0.3px;
 }
 
 .page-subtitle {
@@ -296,14 +343,21 @@ body {
   margin-bottom: 24px;
 }
 
-/* Cards & Layout */
+/* Cards & Layout with Block Transitions */
 .card {
   background-color: var(--ey-card-bg);
   border: 1px solid var(--ey-border);
-  border-radius: 8px;
-  padding: 22px;
-  margin-bottom: 20px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px rgba(30, 42, 56, 0.08);
+  border-color: rgba(30, 42, 56, 0.18);
 }
 
 .card-header {
@@ -398,11 +452,15 @@ body {
 .table-responsive {
   width: 100%;
   overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--ey-border);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .ey-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 13px;
 }
 
@@ -412,12 +470,15 @@ body {
   font-weight: 700;
   text-align: left;
   padding: 12px 14px;
+  border-bottom: 2px solid var(--ey-yellow);
+  white-space: nowrap;
 }
 
 .ey-table td {
-  padding: 10px 14px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--ey-border);
   color: var(--ey-text-main);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .ey-table tbody tr:nth-child(even) {
@@ -425,7 +486,24 @@ body {
 }
 
 .ey-table tbody tr:hover {
-  background-color: #F1F5F9;
+  background-color: #FFFDE6 !important;
+}
+
+.ey-table tbody tr:hover td {
+  border-bottom-color: rgba(255, 230, 0, 0.4);
+}
+
+/* Extraction Matrix Specific Styles */
+.extraction-matrix-table td:first-child {
+  background-color: #FFFFFF;
+}
+
+.extraction-matrix-table tr:nth-child(even) td:first-child {
+  background-color: #F8FAFC;
+}
+
+.extraction-matrix-table tr:hover td:first-child {
+  background-color: #FFFDE6 !important;
 }
 
 /* Status Badges */
@@ -460,7 +538,10 @@ body {
 .modal-overlay {
   display: none;
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background-color: rgba(15, 23, 42, 0.6);
   z-index: 1000;
   align-items: center;
@@ -476,7 +557,7 @@ body {
   border-radius: 8px;
   width: 540px;
   max-width: 90vw;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
   border-top: 5px solid var(--ey-yellow);
   padding: 24px;
 }
@@ -512,9 +593,20 @@ body {
 }
 
 @keyframes pulse-green {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  }
+
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
 }
 
 /* Location Tags */
@@ -537,3 +629,417 @@ body {
   background-color: #F1F5F9;
 }
 
+/* -------------------------------------------------------------------------
+   EY visual refinement — presentation only. No application state or events.
+   ------------------------------------------------------------------------- */
+:root {
+  --ey-neon: #fff04a;
+  --ey-ink: #071321;
+  --ey-surface: rgba(255, 255, 255, 0.92);
+  --ey-glass-border: rgba(255, 230, 0, 0.28);
+  --ey-soft-shadow: 0 14px 36px rgba(8, 25, 47, 0.10);
+}
+
+body {
+  background:
+    radial-gradient(circle at 92% 3%, rgba(255, 230, 0, 0.18), transparent 24rem),
+    radial-gradient(circle at 4% 100%, rgba(2, 132, 199, 0.11), transparent 28rem),
+    linear-gradient(135deg, #eff4f9 0%, #f8fafc 50%, #eef3f8 100%);
+}
+
+.ey-navbar {
+  background:
+    linear-gradient(100deg, rgba(7, 19, 33, 0.98), rgba(19, 42, 70, 0.96)),
+    var(--ey-deep-blue);
+  box-shadow: 0 8px 26px rgba(2, 12, 27, 0.26), 0 2px 0 rgba(255, 230, 0, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.atlass-logo-badge {
+  width: 64px;
+  height: 56px;
+  flex: 0 0 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent url('/static/atlass-ai-logo.png') center -2px / 150px auto no-repeat;
+  box-shadow: none;
+  filter: brightness(1.75) saturate(1.2) drop-shadow(0 0 5px rgba(40, 190, 250, 0.5));
+}
+
+.table-export-all {
+  margin: 0 0 16px;
+}
+
+.table-export-single {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.sidebar {
+  background:
+    linear-gradient(180deg, rgba(8, 23, 40, 0.98), rgba(15, 35, 60, 0.98)),
+    var(--ey-dark-slate);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 12px 0 30px rgba(7, 19, 33, 0.08);
+}
+
+.nav-item {
+  margin: 2px 10px;
+  border-left-width: 3px;
+  border-radius: 8px;
+}
+
+.nav-item:hover {
+  background: linear-gradient(90deg, rgba(255, 230, 0, 0.13), rgba(255, 255, 255, 0.035));
+  transform: translateX(3px);
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(255, 230, 0, 0.20), rgba(255, 230, 0, 0.04));
+  box-shadow: inset 0 0 20px rgba(255, 230, 0, 0.06), 0 0 18px rgba(255, 230, 0, 0.07);
+}
+
+.main-content {
+  background:
+    linear-gradient(rgba(248, 250, 252, 0.79), rgba(248, 250, 252, 0.89)),
+    radial-gradient(circle at 100% 0%, rgba(255, 230, 0, 0.16), transparent 30rem);
+}
+
+.page-title {
+  color: var(--ey-ink);
+  text-shadow: 0 1px 0 #fff;
+}
+
+.ey-divider {
+  height: 4px;
+  background: linear-gradient(90deg, var(--ey-neon), var(--ey-yellow) 32%, var(--ey-accent-blue) 100%);
+  box-shadow: 0 2px 10px rgba(255, 230, 0, 0.32);
+}
+
+.card {
+  background: #ffffff;
+  border-color: rgba(30, 42, 56, 0.12);
+  box-shadow: 0 3px 14px rgba(8, 25, 47, 0.07);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card::before {
+  content: none;
+}
+
+.card:hover {
+  transform: none;
+  border-color: rgba(30, 42, 56, 0.18);
+  box-shadow: 0 5px 18px rgba(8, 25, 47, 0.09);
+}
+
+.card-title {
+  color: #172b40;
+}
+
+.card[style*="background-color: var(--ey-deep-blue)"],
+.card[style*="background: linear-gradient(135deg, #1E2A38"] {
+  color: #ffffff;
+}
+
+.card[style*="background-color: var(--ey-deep-blue)"] .card-title,
+.card[style*="background: linear-gradient(135deg, #1E2A38"] .card-title {
+  color: #ffffff;
+}
+
+.kpi-card {
+  background: linear-gradient(135deg, #102942, #1d496e);
+  border-top-color: var(--ey-neon);
+  box-shadow: 0 12px 26px rgba(8, 25, 47, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.kpi-card:hover {
+  transform: none;
+  box-shadow: 0 12px 26px rgba(8, 25, 47, 0.18);
+}
+
+/* Executive Report Hub slide previews use dark KPI cards. Override their
+   legacy inline light-theme text colors so every label remains readable. */
+#tab-reports .kpi-card {
+  color: #f8fafc !important;
+}
+
+#tab-reports .kpi-card > div:first-child {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+#tab-reports .kpi-card > div:not(:first-child) {
+  color: #dbe7f3 !important;
+}
+
+.btn-ey-primary:disabled,
+.btn-ey-secondary:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.form-control {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(30, 42, 56, 0.18);
+  box-shadow: inset 0 1px 2px rgba(8, 25, 47, 0.03);
+}
+
+.form-control:hover {
+  border-color: rgba(230, 207, 0, 0.72);
+}
+
+.form-control:focus {
+  border-color: var(--ey-yellow-hover);
+  box-shadow: 0 0 0 3px rgba(255, 230, 0, 0.24), inset 0 1px 2px rgba(8, 25, 47, 0.03);
+}
+
+.table-responsive {
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 24px rgba(8, 25, 47, 0.06);
+}
+
+.ey-table th {
+  background: linear-gradient(120deg, #102a45, #1e4b70);
+  color: #fff7a1;
+}
+
+.ey-table tbody tr {
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.ey-table tbody tr:hover {
+  transform: scale(1.002);
+  box-shadow: inset 3px 0 0 var(--ey-yellow);
+}
+
+/* Parameter Registry pop-up: a bounded, clear, high-contrast workspace. */
+.modal-overlay {
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: rgba(5, 16, 30, 0.66);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border: 1px solid rgba(255, 230, 0, 0.60);
+  border-top: 5px solid var(--ey-yellow);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #ffffff, #f5f8fb);
+  box-shadow: 0 30px 74px rgba(0, 0, 0, 0.38), 0 0 0 5px rgba(255, 230, 0, 0.08);
+  transform: translateY(14px) scale(0.975);
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.26s ease;
+}
+
+.modal-overlay.active .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.modal-card .card-title {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(30, 42, 56, 0.12);
+}
+
+.btn-ey-primary:focus-visible,
+.btn-ey-secondary:focus-visible,
+.nav-item:focus-visible,
+.btn-live-badge:focus-visible {
+  outline: 3px solid rgba(255, 230, 0, 0.70);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Atlas visual refinement: shared surfaces across every assessment stage. */
+.benchmark-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.benchmark-chart-grid .benchmark-chart-card {
+  min-width: 0;
+  padding: 14px;
+  margin: 0;
+}
+.benchmark-chart-card .card-header { margin-bottom: 6px; padding-bottom: 8px; }
+.benchmark-chart-card .card-title { font-size: 14px; line-height: 1.4; }
+.benchmark-plot { height: 310px; width: 100%; min-width: 0; }
+.benchmark-chart-card:last-child { grid-column: 1 / -1; }
+@media (max-width: 1050px) {
+  .benchmark-chart-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+:root {
+  --ey-accent-blue: #183b64;
+  --ey-neon: #ffe600;
+  --ey-gray-bg: #f4f6fa;
+  --ey-border: #dce4ef;
+  --ey-text-muted: #52647b;
+}
+
+body {
+  background: radial-gradient(circle at 82% 7%, rgba(255,230,0,.12), transparent 32%),
+    linear-gradient(145deg, #e9eef6, #f8f9fc 54%, #edf1f8);
+}
+
+.ey-navbar {
+  background: linear-gradient(112deg, #08182d 0%, #112c50 60%, #1c3b62 100%);
+  border-bottom: 2px solid #ffe600;
+}
+
+.atlass-logo-badge {
+  filter: grayscale(1) sepia(1) saturate(7) hue-rotate(350deg)
+    drop-shadow(0 0 7px rgba(255,230,0,.32));
+}
+
+.sidebar {
+  background: linear-gradient(160deg, #08172b 0%, #102b4d 65%, #152f51 100%);
+}
+
+.sidebar-heading {
+  color: #ffe600;
+}
+
+.nav-item {
+  transition: background-color .25s ease, color .25s ease,
+    transform .25s ease, box-shadow .25s ease;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(255,230,0,.20), rgba(255,230,0,.025));
+}
+
+.main-content {
+  background: radial-gradient(circle at 91% 4%, rgba(255,230,0,.13), transparent 28rem),
+    radial-gradient(circle at 6% 88%, rgba(18,48,85,.09), transparent 32rem),
+    linear-gradient(155deg, #f4f7fb, #fff 55%, #f0f4fa);
+}
+
+.tab-pane.active { max-width: 1600px; margin-inline: auto; }
+
+.page-title {
+  color: #102745;
+  font-size: clamp(24px, 2.2vw, 34px);
+  letter-spacing: -.035em;
+  line-height: 1.18;
+}
+
+.page-subtitle { max-width: 78ch; line-height: 1.6; }
+
+.ey-divider {
+  height: 3px;
+  background: linear-gradient(90deg, #ffe600, #edcc00 38%, #1b3d68 78%, transparent);
+  box-shadow: 0 3px 12px rgba(17,44,80,.12);
+}
+
+.card {
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(246,249,253,.95));
+  border: 1px solid rgba(22,53,91,.12);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(11,35,65,.07), inset 0 1px rgba(255,255,255,.9);
+  transition: border-color .28s ease, box-shadow .28s ease, transform .28s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22,53,91,.24);
+  box-shadow: 0 18px 38px rgba(11,35,65,.12), inset 0 1px rgba(255,255,255,.95);
+}
+
+.card-header { gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(22,53,91,.09); }
+.card-title { color: #102c50; letter-spacing: -.015em; }
+
+.btn-ey-primary {
+  background: linear-gradient(125deg, #fff073, #ffe600 54%, #e9c900);
+  color: #102745;
+  border-color: #dfc900;
+  box-shadow: 0 5px 15px rgba(160,130,0,.17);
+}
+.btn-ey-primary:hover { background: linear-gradient(125deg, #fff7a2, #ffe600 65%, #f3d400); }
+.btn-ey-secondary { background: linear-gradient(125deg, #102644, #1b3d66); }
+.btn-ey-secondary:hover { background: linear-gradient(125deg, #19375e, #274d79); }
+
+.form-control { transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease; }
+.form-control:focus { outline: none; border-color: #c6a900; box-shadow: 0 0 0 4px rgba(255,230,0,.23); }
+
+.table-responsive { border-radius: 12px; overflow-x: auto; border: 1px solid rgba(22,53,91,.12); }
+.ey-table th { background: linear-gradient(120deg, #102847, #1d416c); color: #fff3a2; }
+.ey-table tbody tr:hover { background: #fffbed; }
+
+.kpi-card { background: linear-gradient(135deg, #0d2341, #214771); border-top-color: #ffe600; }
+.modal-card { background: linear-gradient(145deg, #fff, #f3f6fb); }
+
+/* Preserve intentional dark callouts: the shared card background otherwise
+   paints over their inline background-color while their light text remains. */
+.card[style*="background-color: var(--ey-deep-blue)"] {
+  background: linear-gradient(135deg, #102744, #1e426c) !important;
+  color: #fff;
+}
+
+#active-sector-card h3 { color: #ffe600; line-height: 1.35; }
+#active-sector-card p { color: #edf3fb; line-height: 1.6; }
+#active-sector-card > div:first-child { gap: 12px; flex-wrap: wrap; }
+
+#tab-project-detail .card {
+  background: #fff;
+  color: #102745;
+}
+
+#tab-project-detail .form-control:disabled {
+  color: #263d59;
+  opacity: 1;
+  background: #f1f4f9;
+  -webkit-text-fill-color: #263d59;
+}
+
+/* Dark information panels must keep a dark surface with their light copy. */
+.card[style*="background: linear-gradient(135deg, #1E2A38"] {
+  background: linear-gradient(135deg, #102744, #25496f) !important;
+  color: #fff !important;
+}
+
+.card[style*="background-color: var(--ey-deep-blue)"] p,
+.card[style*="background: linear-gradient(135deg, #1E2A38"] p {
+  color: #edf3fb;
+}
+
+#tab-project-detail .card:not([style*="background-color: var(--ey-deep-blue)"]):not([style*="background: linear-gradient(135deg, #1E2A38"]) {
+  background: #fff;
+  color: #102745;
+}
+
+@media (max-width: 760px) {
+  .main-content { padding: 20px 16px; }
+  .ey-navbar { padding-inline: 12px; }
+  .brand-subtitle { display: none; }
+  .active-project-tag { max-width: 36vw; overflow: hidden; white-space: nowrap; }
+  .card { padding: 18px; }
+}

@@ -177,8 +177,11 @@ class ExtractionValidator:
             extracted.confidence_score = 0.0
             return extracted
 
-        if extracted.raw_value is None or (extracted.raw_value == 0.0 and extracted.extraction_status == "missing"):
-            extracted.raw_value = 0.0
+        # Missing is absence of evidence, not a measured zero. Preserve NULL so
+        # the UI and scoring layer cannot mistake an unavailable value for 0.
+        status_norm = str(extracted.extraction_status or "").strip().lower()
+        if extracted.raw_value is None or status_norm == "missing":
+            extracted.raw_value = None
             extracted.extraction_status = "missing"
             extracted.confidence_score = 0.0
             return extracted
@@ -191,6 +194,7 @@ class ExtractionValidator:
             str(metric.metric_code).strip() in _identification_codes_legacy
             or str(getattr(metric, "data_type", "") or "").strip().lower() == "string"
             or str(getattr(metric, "scoring_type", "") or "").strip().upper() == "NA"
+            or str(getattr(metric, "unit", "") or "").strip().lower() in {"name", "status"}
         )
 
         if _is_string_metric:
@@ -338,7 +342,8 @@ class ExtractionValidator:
 
         # 5. Percentage Bounds Check
         if normalize_unit_str(expected_u) == "%" or get_unit_family(expected_u) == "percentage":
-            if extracted.raw_value < 0.0 or extracted.raw_value > 100.0:
+            is_expansion = metric.metric_code in {"LOG-CMP-001-EXP", "LOG-AIR-001-10"}
+            if extracted.raw_value < 0.0 or (extracted.raw_value > 100.0 and not is_expansion):
                 extracted.raw_value = None
                 extracted.confidence_score = 0.0
                 extracted.extraction_status = "needs_review"
@@ -354,8 +359,23 @@ class ExtractionValidator:
             return extracted
 
         # 7. Geography Level Consistency
+        # Proximity metrics are evaluated relative to the selected area centre;
+        # the airport/port/highway may legitimately lie outside its boundary.
+        metric_code = str(getattr(metric, "metric_code", "") or "").upper()
+        metric_text = " ".join([
+            str(getattr(metric, "metric_name", "") or ""),
+            str(getattr(metric, "definition", "") or ""),
+        ]).lower()
+        is_proximity_metric = (
+            metric_code in {"LOG-AIR-001", "LOG-AIR-001-1", "LOG-CMP-001"}
+            or any(term in metric_text for term in (
+                "nearest airport", "name of airport", "closest major port",
+                "nearest major port", "nearest national highway", "nearest highway",
+                "nearest road", "closest road",
+            ))
+        )
         param_geo = str(metric.geography_level or metric.level or "State").strip().lower()
-        if geography_context:
+        if geography_context and not is_proximity_metric:
             geo_ctx = geography_context.strip().lower()
             if geo_ctx == "state" and param_geo == "district":
                 extracted.raw_value = None
@@ -371,7 +391,7 @@ class ExtractionValidator:
                 return extracted
 
         ext_geo = str(getattr(extracted, "geography_level", None) or "").strip().lower()
-        if ext_geo:
+        if ext_geo and not is_proximity_metric:
             if ext_geo == "district" and param_geo == "state":
                 extracted.raw_value = None
                 extracted.confidence_score = 0.0

@@ -1,0 +1,32 @@
+version: "1.0"
+description: Official discovery portals used only when a user manually starts Agent 1 recent-data research.
+
+rules:
+  - id: port_container_traffic
+    metric_code_patterns:
+      - '^LOG-CMP-001-[12]$'
+    portals:
+      - https://shipmin.gov.in
+      - https://ipa.nic.in
+
+  - id: inland_freight_and_icd
+    metric_code_patterns:
+      - '^LOG-CMP-001-(9|10)$'
+      - '^(TRD|TRN)-ICD-'
+    portals:
+      - https://concorindia.co.in
+      - https://www.cbic.gov.in
+
+  - id: workforce_and_skilling
+    metric_code_patterns:
+      - '^MAN-'
+    portals:
+      - https://www.aicte-india.org
+      - https://www.ncvet.gov.in
+
+  - id: education
+    metric_code_patterns:
+      - '^EDU-'
+    portals:
+      - https://aishe.gov.in
+      - https://www.aicte-india.org

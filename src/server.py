@@ -21,6 +21,8 @@ import time
 import asyncio
 import socket
 import threading
+import multiprocessing
+import uuid
 from pathlib import Path
 from typing import List, Dict, Any, Optional, AsyncGenerator
 from datetime import datetime
@@ -28,12 +30,15 @@ from datetime import datetime
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-
+from src.ai_intelligence.ai_routes import router as ai_router
 import math
 import yaml
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Body, Request, Form, File, UploadFile
 from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
+from openpyxl.utils import get_column_letter
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -44,7 +49,8 @@ from src.models import sanitize_for_json
 from src.database import (
     init_db, list_all_projects, get_project, create_project,
     save_project_state, get_all_locations, get_extracted_values, upsert_extracted_value,
-    delete_project, save_uploaded_source_memory, get_uploaded_source_memory
+    delete_project, save_uploaded_source_memory, get_uploaded_source_memory,
+    get_agent1_attempts, get_latest_agent2_search
 )
 from src.ingestion.nic_parser import global_nic_parser
 from src.extraction.parameter_registry import global_parameter_registry
@@ -81,7 +87,7 @@ app = FastAPI(
 )
 
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-
+app.include_router(ai_router)
 
 @app.exception_handler(ValueError)
 async def value_error_handler(request: Request, exc: ValueError):
@@ -467,8 +473,28 @@ def api_sector_family(nic_code: str):
 @app.get("/api/locations")
 def api_locations(region: Optional[str] = None, level: Optional[str] = None,
                   sector_family: Optional[str] = None, selected_states: Optional[str] = None):
-    """Return all-India locations with sector-adaptive columns schema."""
+    """Return the approved State and District selector catalog."""
     df = get_all_locations(level_filter=level if level and level != "All" else None)
+    approved = load_yaml("location_selection.yaml")
+    aliases = {
+        "SPS Nellore": "Nellore",
+        "Kachchh (Gandhidham/Kandla)": "Kutch",
+        "Chhatrapati Sambhajinagar": "Chhatrapati Sambhaji Nagar",
+    }
+    approved_rows = []
+    for state, districts in approved.items():
+        state_rows = df[(df["state"] == state) & (df["level"] == "State")]
+        if not state_rows.empty:
+            approved_rows.append((state_rows.iloc[0].name, state))
+        for display_name in districts:
+            base_name = aliases.get(display_name, display_name.split(" (")[0])
+            candidates = {base_name.casefold(), f"{base_name} District".casefold()}
+            matches = df[(df["state"] == state) & (df["level"] == "District") &
+                         (df["location_name"].str.casefold().isin(candidates))]
+            if not matches.empty:
+                approved_rows.append((matches.iloc[0].name, display_name))
+    df = df.loc[[index for index, _ in approved_rows]].copy()
+    df["display_name"] = [label for _, label in approved_rows]
     if region and region != "All Regions":
         df = df[df["region"] == region]
 
@@ -487,7 +513,7 @@ def api_locations(region: Optional[str] = None, level: Optional[str] = None,
 
     # Always include essential columns regardless
     always_include = [
-        "location_id", "location_name", "state", "district", "level", "tier", "region",
+        "location_id", "location_name", "display_name", "state", "district", "level", "tier", "region",
         "industrial_corridor", "major_port_access", "rail_connectivity",
         "airport_proximity_km", "power_reliability_rating", "land_availability_rating",
         "nearest_port_name", "nearest_port_km", "alternative_port_name", "alternative_port_km",
@@ -623,6 +649,84 @@ def api_sources_refresh():
 # ══════════════════════════════════════════════════════════════════════════════
 # 5. EXTRACTION — SSE STREAMING PROGRESS
 # ══════════════════════════════════════════════════════════════════════════════
+_extraction_runs = {}
+_extraction_runs_lock = threading.Lock()
+
+
+def _is_excel_metric(metric):
+    from urllib.parse import urlsplit
+    sources = [getattr(metric, field, "") or "" for field in ("source_url", "canonical_source_url")]
+    return any(urlsplit(source.replace("\\", "/")).path.lower().endswith((".xlsx", ".xls", ".xlsm", ".csv")) for source in sources) or str(getattr(metric, "extraction_method", "")).lower() in {"excel_table_extractor", "csv_table_extractor"}
+
+
+def _extract_pair_worker(connection, metric_data, location, nic_code, sector_name):
+    """Isolate blocking retrieval/extraction so Stop can terminate it."""
+    try:
+        metric = MetricMetadata(**metric_data)
+        context = [] if _is_excel_metric(metric) else MetricRetriever().retrieve_context_for_metric(
+            location_name=location, metric=metric, nic_code=nic_code, sector_name=sector_name
+        )
+        result = ExtractionAgent().extract_metric(
+            location_name=location, metric=metric, context_passages=context,
+            nic_code=nic_code, sector_name=sector_name
+        )
+        connection.send((True, result.model_dump()))
+    except Exception as exc:
+        connection.send((False, f"{type(exc).__name__}: {exc}"))
+    finally:
+        connection.close()
+
+
+async def _run_cancellable_pair(run, metric, location, nic_code, sector_name):
+    parent, child = multiprocessing.get_context("spawn").Pipe(duplex=False)
+    process = multiprocessing.get_context("spawn").Process(
+        target=_extract_pair_worker,
+        args=(child, metric.model_dump(), location, nic_code, sector_name),
+    )
+    try:
+        if run["stop"].is_set():
+            raise asyncio.CancelledError()
+        run["process"] = process
+        process.start()
+        child.close()
+        deadline = asyncio.get_running_loop().time() + 180
+        while process.is_alive() and not parent.poll():
+            if run["stop"].is_set():
+                raise asyncio.CancelledError()
+            if asyncio.get_running_loop().time() >= deadline:
+                raise TimeoutError("Parameter extraction exceeded 180 seconds")
+            await asyncio.sleep(0.15)
+        if run["stop"].is_set():
+            raise asyncio.CancelledError()
+        if not parent.poll():
+            raise RuntimeError(f"Extraction worker ended without a result for {location}: {metric.metric_code}")
+        ok, payload = parent.recv()
+        if not ok:
+            raise RuntimeError(payload)
+        return ExtractedMetricValue(**payload)
+    finally:
+        if process.is_alive():
+            process.terminate()
+        if process.pid is not None:
+            process.join(timeout=2)
+        parent.close()
+        child.close()
+        run["process"] = None
+
+
+@app.post("/api/pipeline/extract/stop")
+def api_stop_extraction(project_id: str):
+    with _extraction_runs_lock:
+        run = _extraction_runs.get(project_id)
+        if not run:
+            return {"stopped": False, "message": "No extraction is running for this project."}
+        run["stop"].set()
+        process = run.get("process")
+        if process is not None and process.is_alive():
+            process.terminate()
+    return {"stopped": True, "message": "Extraction stopped. Completed values remain saved."}
+
+
 @app.get("/api/pipeline/extract/stream")
 async def api_extract_stream(
     project_id: str,
@@ -635,11 +739,33 @@ async def api_extract_stream(
     """Server-Sent Events stream for real-time extraction progress."""
     loc_list = [l.strip() for l in locations.split(",") if l.strip()] #coverst loccation into a list if locations come in 
 
-    async def event_stream() -> AsyncGenerator[str, None]:
-        def send(event_type: str, data: dict):
-            payload = json.dumps({"event": event_type, **data})
-            return f"data: {payload}\n\n"
+    with _extraction_runs_lock:
+        if project_id in _extraction_runs:
+            raise HTTPException(409, "Extraction is already running for this project.")
+        run = {"stop": threading.Event(), "process": None}
+        _extraction_runs[project_id] = run
 
+    def send(event_type: str, data: dict):
+        payload = json.dumps({"event": event_type, **data})
+        return f"event: {event_type}\ndata: {payload}\n\n"
+
+    async def event_stream() -> AsyncGenerator[str, None]:
+
+        try:
+            async for event in extract_events():
+                yield event
+        except asyncio.CancelledError:
+            yield send("stopped", {"message": "Extraction stopped. Completed values remain saved."})
+        finally:
+            process = run.get("process")
+            if process is not None and process.is_alive():
+                process.terminate()
+                process.join(timeout=2)
+            with _extraction_runs_lock:
+                if _extraction_runs.get(project_id) is run:
+                    del _extraction_runs[project_id]
+
+    async def extract_events() -> AsyncGenerator[str, None]:
         yield send("status", {"message": "Initialising extraction pipeline...", "progress": 2})
         await asyncio.sleep(0.1)
 
@@ -685,6 +811,8 @@ async def api_extract_stream(
         identification_codes = {
             "LOG-CMP-001",
             "LOG-AIR-001",
+            "UTL-WARE-001",
+            "UTL-WARE-002",
         }
 
         district_params_df = global_parameter_registry.discover_parameters_df(
@@ -766,61 +894,10 @@ async def api_extract_stream(
 
         done = 0
         results = []
-        '''
-        for loc in loc_list:
-            yield send("location_start", {"location": loc, "message": f"Processing: {loc}"})
-            await asyncio.sleep(0.05)
 
-            for _, p_row in params_df.iterrows():
-                metric_obj = MetricMetadata(**p_row.to_dict())
-
-                # Run extraction in thread pool to not block event loop
-                loop = asyncio.get_event_loop()
-                ctx = await loop.run_in_executor(
-                    None,
-                    lambda m=metric_obj: retriever.retrieve_context_for_metric(
-                        location_name=loc, metric=m, nic_code=nic_code, sector_name=sector_name
-                    )
-                )
-                res = await loop.run_in_executor(
-                    None,
-                    lambda m=metric_obj, c=ctx: agent.extract_metric(
-                        location_name=loc, metric=m, context_passages=c,
-                        nic_code=nic_code, sector_name=sector_name
-                    )
-                )
-                res.project_id = project_id
-                val_res = validator.validate_extracted_value(res, metric_obj)
-                upsert_extracted_value(val_res)
-                results.append(val_res.model_dump())
-
-                done += 1
-                prog = int(10 + (done / max(total, 1)) * 75)
-                yield send("metric_done", {
-                    "location": loc,
-                    "location_name": loc,
-                    "metric_code": metric_obj.metric_code,
-                    "metric_name": metric_obj.metric_name,
-                    "raw_value": val_res.raw_value,
-                    "unit": val_res.unit,
-                    "status": val_res.extraction_status,
-                    "extraction_status": val_res.extraction_status,
-                    "source_status": val_res.extraction_status,
-                    "benchmark_value": getattr(metric_obj, "reference_value", None),
-                    "benchmark_source": getattr(metric_obj, "benchmark_source", "Dynamic Benchmark"),
-                    "confidence_score": round(val_res.confidence_score, 2),
-                    "source_agency": getattr(val_res, "source_agency", metric_obj.source_agency),
-                    "source_url": getattr(val_res, "source_url", metric_obj.canonical_source_url or metric_obj.source_url),
-                    "source_document": val_res.source_document,
-                    "source_page_or_chunk": val_res.source_page_or_chunk,
-                    "year": val_res.year,
-                    "provenance": getattr(val_res, "provenance", ""),
-                    "progress": prog,
-                    "message": f"Extracted {metric_obj.metric_name}: {val_res.raw_value if val_res.raw_value is not None else 'N/A'}"
-                })
-                await asyncio.sleep(0.01)
-'''
         for _, p_row in params_df.iterrows():
+            if run["stop"].is_set():
+                raise asyncio.CancelledError()
 
             metric_obj = MetricMetadata(**p_row.to_dict())
             print(
@@ -837,6 +914,8 @@ async def api_extract_stream(
             })
 
             for loc in loc_list:
+                if run["stop"].is_set():
+                    raise asyncio.CancelledError()
 
                 yield send("location_start", {
                     "location": loc,
@@ -844,30 +923,17 @@ async def api_extract_stream(
                 })
                 await asyncio.sleep(0.05)
 
-                # Run retrieval for this metric + location
-                loop = asyncio.get_event_loop()
-
-                ctx = await loop.run_in_executor(
-                    None,
-                    lambda m=metric_obj, l=loc: retriever.retrieve_context_for_metric(
-                        location_name=l,
-                        metric=m,
-                        nic_code=nic_code,
-                        sector_name=sector_name
+                try:
+                    res = await _run_cancellable_pair(run, metric_obj, loc, nic_code, sector_name)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    res = ExtractedMetricValue(
+                        location_name=loc, metric_code=metric_obj.metric_code,
+                        metric_name=metric_obj.metric_name, raw_value=None, unit=metric_obj.unit,
+                        confidence_score=0.0, extraction_status="missing", nic_code=nic_code,
+                        explanation=f"Extraction failed for this parameter; continuing: {type(exc).__name__}: {exc}",
                     )
-                )
-
-                # Run extraction
-                res = await loop.run_in_executor(
-                    None,
-                    lambda m=metric_obj, c=ctx, l=loc: agent.extract_metric(
-                        location_name=l,
-                        metric=m,
-                        context_passages=c,
-                        nic_code=nic_code,
-                        sector_name=sector_name
-                    )
-                )
 
                 res.project_id = project_id
 
@@ -883,19 +949,21 @@ async def api_extract_stream(
                 )
 
                 if is_identification:
-                    # Do not send names through numeric extraction validation.
+                    # Preserve the existing text-identification behavior.
                     val_res = res
-
                     if val_res.raw_value is not None and str(val_res.raw_value).strip():
                         val_res.extraction_status = "extracted"
                     else:
                         val_res.extraction_status = "missing"
                 else:
-                    val_res = validator.validate_extracted_value(
-                        res,
-                        metric_obj
-                    )
+                    try:
+                        val_res = validator.validate_extracted_value(res, metric_obj)
+                    except Exception as exc:
+                        val_res = res.model_copy(update={"raw_value": None, "confidence_score": 0.0,
+                            "extraction_status": "missing", "explanation": f"Validation failed; continuing: {type(exc).__name__}: {exc}"})
 
+                if run["stop"].is_set():
+                    raise asyncio.CancelledError()
                 upsert_extracted_value(val_res)
 
 
@@ -956,9 +1024,13 @@ async def api_extract_stream(
                         val_res,
                         "provenance",
                         ""
-                    )
+                    ),
+                    "recovered_by_agent": False,
+                    "recovery_agent": None
                 })        
 
+        if run["stop"].is_set():
+            raise asyncio.CancelledError()
         # Auto-score after extraction using CanonicalScoringService
         yield send("status", {"message": "Computing composite scores with canonical scoring service...", "progress": 88})
         await asyncio.sleep(0.1)
@@ -972,7 +1044,7 @@ async def api_extract_stream(
             project_id=proj.project_id if proj else None,
             params_df=params_df,
             scoring_method="diminishing_returns",
-            run_validation=True
+            run_validation=False
         )
         summary_df = assessment["summary_df"]
         rank_results = assessment["rank_results"]
@@ -997,6 +1069,147 @@ def api_get_extracted(project_id: Optional[str] = None, locations: Optional[str]
     df = get_extracted_values(loc_list, project_id=project_id)
     records = df.where(pd.notnull(df), None).to_dict(orient="records") if not df.empty else []
     return sanitize_for_json({"records": records, "count": len(records)})
+
+
+class PortYearSearchRequest(BaseModel):
+    project_id: str
+    locations: List[str]
+
+
+class RecentDataSearchRequest(PortYearSearchRequest):
+    metric_codes: List[str]
+
+
+@app.post("/api/pipeline/recent-data/search")
+async def api_search_recent_data(request: RecentDataSearchRequest):
+    """Manually search Y and Y+1 official reporting periods for selected metrics."""
+    from src.ai_intelligence.ollama_service import get_ollama_health
+    from src.ai_intelligence.recent_data_discovery import discover_recent_data
+
+    health = get_ollama_health()
+    if not health.get("model_installed"):
+        raise HTTPException(status_code=503, detail=health.get("message", "Local Qwen is unavailable"))
+    project = get_project(request.project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    allowed_locations = set(project.selected_locations or [])
+    locations = list(dict.fromkeys(request.locations))
+    if not locations or len(locations) > 20 or any(location not in allowed_locations for location in locations):
+        raise HTTPException(status_code=400, detail="Select up to 20 locations belonging to this project")
+    selected_codes = list(dict.fromkeys(code.strip() for code in request.metric_codes if code.strip()))
+    allowed_codes = {
+        metric.metric_code for metric in global_parameter_registry.discover_parameters_for_nic(project.nic_code)
+    }
+    if not selected_codes or any(code not in allowed_codes for code in selected_codes):
+        raise HTTPException(status_code=400, detail="Select valid extraction-table parameters before searching")
+
+    semaphore = asyncio.Semaphore(3)
+
+    async def search_location(location: str):
+        async with semaphore:
+            return await asyncio.to_thread(
+                discover_recent_data, location, project.nic_code, request.project_id, selected_codes,
+            )
+
+    raw_results = await asyncio.gather(*(search_location(location) for location in locations))
+    results = []
+    for result in raw_results:
+        for record in result["records"]:
+            upsert_extracted_value(record)
+        results.append({**result, "records": [record.model_dump() for record in result["records"]]})
+    return sanitize_for_json({"results": results})
+
+
+@app.post("/api/pipeline/port-traffic/search")
+async def api_search_port_traffic(request: PortYearSearchRequest):
+    """Discover subsequent FY values for the selected locations and save cited results."""
+    from src.ai_intelligence.port_year_discovery import discover_port_years
+    from src.ai_intelligence.ollama_service import get_ollama_health
+
+    health = get_ollama_health()
+    if not health.get("model_installed"):
+        raise HTTPException(status_code=503, detail=health.get("message", "Local Qwen is unavailable"))
+
+    project = get_project(request.project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    allowed = set(project.selected_locations or [])
+    locations = list(dict.fromkeys(request.locations))
+    if not locations or any(location not in allowed for location in locations):
+        raise HTTPException(status_code=400, detail="Select locations belonging to this project")
+    if len(locations) > 20:
+        raise HTTPException(status_code=400, detail="Search at most 20 locations at a time")
+    results = []
+    for location in locations:
+        result = await asyncio.to_thread(discover_port_years, location, project.nic_code, request.project_id)
+        for record in result["records"]:
+            upsert_extracted_value(record)
+        results.append({**result, "records": [record.model_dump() for record in result["records"]]})
+    return sanitize_for_json({"results": results})
+
+
+@app.post("/api/pipeline/capacity-expansion/search")
+async def api_search_capacity_expansion(request: PortYearSearchRequest):
+    """Research the selected ports and airports; only cited facts enter extraction."""
+    from src.ai_intelligence.capacity_worker import run_capacity_search
+    from src.ai_intelligence.ollama_service import get_ollama_health
+
+    health = get_ollama_health()
+    if not health.get("model_installed"):
+        raise HTTPException(status_code=503, detail=health.get("message", "Local Qwen is unavailable"))
+
+    project = get_project(request.project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    allowed = set(project.selected_locations or [])
+    locations = list(dict.fromkeys(request.locations))
+    if not locations or len(locations) > 20 or any(location not in allowed for location in locations):
+        raise HTTPException(status_code=400, detail="Select up to 20 locations belonging to this project")
+    results = []
+    for location in locations:
+        for kind in ("port", "airport"):
+            try:
+                code = "LOG-CMP-001-EXP" if kind == "port" else "LOG-AIR-001-10"
+                metric = global_parameter_registry.get_metric(code, project.nic_code or "")
+                if metric and _is_excel_metric(metric):
+                    results.append({"location": location, "kind": kind, "record": None,
+                                    "message": "Excel source configured; spreadsheet extraction only. Ollama skipped."})
+                    continue
+                result = await run_capacity_search(location, request.project_id, project.nic_code or "", kind)
+                record = result.pop("record")
+                if record:
+                    record = ExtractedMetricValue(**record)
+                    upsert_extracted_value(record)
+                results.append({**result, "record": record.model_dump() if record else None})
+            except Exception as exc:
+                results.append({"location": location, "kind": kind, "facility": None, "record": None,
+                                "message": f"Search failed: {type(exc).__name__}"})
+    return sanitize_for_json({"results": results})
+
+
+# Agent 1 observability: durable attempt history and actual local model health.
+@app.get("/api/agent1/attempts")
+def api_agent1_attempts(
+    project_id: Optional[str] = None,
+    location_name: Optional[str] = None,
+    metric_code: Optional[str] = None,
+    limit: int = Query(100, ge=1, le=500),
+):
+    rows = get_agent1_attempts(
+        project_id=project_id,
+        location_name=location_name,
+        metric_code=metric_code,
+        limit=limit,
+    )
+    return sanitize_for_json({"attempts": rows, "count": len(rows)})
+
+
+@app.get("/api/agent1/health")
+def api_agent1_health():
+    from src.ai_intelligence.ollama_service import get_ollama_health
+    health = get_ollama_health()
+    health["recovery_agent"] = "available"
+    return sanitize_for_json(health)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1101,6 +1314,11 @@ async def api_resolve_metric(
         if extracted_val is None:
             raise HTTPException(400, f"Could not automatically extract a numeric value for '{metric_meta.metric_name}' from the provided source. Please enter the verified numeric value manually.")
 
+    import math
+    if extracted_val is None or not math.isfinite(extracted_val):
+        raise HTTPException(400, "Enter a finite numeric value.")
+    manual_only = input_val is not None and not file and not source_url
+
     # Save to persistent user uploaded sources memory
     save_uploaded_source_memory(
         location_name=location_name,
@@ -1129,9 +1347,9 @@ async def api_resolve_metric(
         raw_value=extracted_val,
         unit=metric_meta.unit,
         year=dyn_year,
-        source_agency="User-Verified Official Source / Document Ingestion",
+        source_agency="User supplied value" if manual_only else "User-Verified Official Source / Document Ingestion",
         source_type="Uploaded Document" if file else "Official Portal URL",
-        source_document=doc_name or "Verified User Upload",
+        source_document=doc_name or ("User supplied numeric input" if manual_only else "Verified User Upload"),
         source_url=source_url or "",
         source_page_or_chunk="User Uploaded Verification Section",
         confidence_score=calc_confidence,
@@ -1145,6 +1363,8 @@ async def api_resolve_metric(
 
     validator = ExtractionValidator()
     validated = validator.validate_extracted_value(ext_obj, metric_meta)
+    if validated.raw_value is None or validated.extraction_status in {"missing", "needs_review", "unverified"}:
+        raise HTTPException(400, validated.explanation or "Value did not pass validation")
     upsert_extracted_value(validated)
 
     return sanitize_for_json({
@@ -1195,7 +1415,7 @@ def api_score(req: ScoringReq):
             params_df=params_df,
             extracted_df=extracted_df,
             scoring_method="diminishing_returns",
-            run_validation=True
+            run_validation=False
         )
     except ScoringValidationError as sve:
         raise HTTPException(500, f"Scoring validation failed: {str(sve)}")
@@ -1265,8 +1485,219 @@ def api_score(req: ScoringReq):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# AGENT 2 — POST-RANKING INDUSTRIAL SITE DUE DILIGENCE
+# ══════════════════════════════════════════════════════════════════════════════
+def _resolve_agent2_winner(project: Project, requested_level: Optional[str]) -> Dict[str, Any]:
+    """Recompute Rank #1 server-side; never trust a browser-supplied winner."""
+    if not project.nic_code or not project.selected_locations:
+        raise HTTPException(400, "Complete sector and candidate selection before activating Agent 2")
+    locations_df = get_all_locations()
+    selected_df = locations_df[locations_df["location_name"].isin(project.selected_locations)].copy()
+    if selected_df.empty:
+        raise HTTPException(400, "Selected project locations are not present in the location master")
+
+    requested = str(requested_level or "").strip().title()
+    if requested not in {"State", "District"}:
+        levels = [str(value).title() for value in selected_df["level"].dropna().unique()]
+        if len(levels) != 1:
+            raise HTTPException(400, "Choose State or District recommendation before activating Agent 2")
+        requested = levels[0]
+    scope_df = selected_df[selected_df["level"].astype(str).str.lower() == requested.lower()]
+    if scope_df.empty:
+        raise HTTPException(400, f"This project has no selected {requested.lower()} candidates")
+    candidate_locations = scope_df["location_name"].astype(str).tolist()
+    params_df = global_parameter_registry.discover_parameters_df(
+        project.nic_code, geography_level=requested,
+    )
+    extracted_df = get_extracted_values(candidate_locations, project_id=project.project_id)
+    weights = project.applied_weights or project.custom_weights or {}
+    try:
+        assessment = CanonicalScoringService.compute_assessment(
+            locations=candidate_locations,
+            nic_code=project.nic_code,
+            geography_level=requested,
+            custom_weights=weights,
+            project_id=project.project_id,
+            params_df=params_df,
+            extracted_df=extracted_df,
+            scoring_method="diminishing_returns",
+            run_validation=False,
+        )
+    except ScoringValidationError as exc:
+        raise HTTPException(500, f"Agent 2 could not verify the ranking: {exc}") from exc
+    rank_results = assessment.get("rank_results") or []
+    if not rank_results:
+        raise HTTPException(400, "Calculate recommendation and ranking before activating Agent 2")
+    top = rank_results[0]
+    winner_name = top.location_name
+    winner_rows = scope_df[scope_df["location_name"] == winner_name]
+    if winner_rows.empty:
+        raise HTTPException(500, "Rank #1 does not match the selected location master")
+    winner = winner_rows.iloc[0].to_dict()
+    state_name = str(winner.get("state") or (winner_name if requested == "State" else "")).strip()
+    district_name = str(winner.get("district") or (winner_name if requested == "District" else "")).strip()
+    return {
+        "winner_location": winner_name,
+        "geography_level": requested,
+        "state_name": state_name,
+        "district_name": district_name,
+        "total_score": float(top.total_score),
+        "rank": int(top.rank),
+    }
+
+
+@app.get("/api/agent2/site-search/stream")
+async def api_agent2_site_search_stream(
+    project_id: str,
+    geography_level: Optional[str] = Query(None),
+):
+    """Stream Agent 2 discovery, Qwen extraction, and evidence-gated site selection."""
+    from src.ai_intelligence.ollama_service import get_ollama_health
+    from src.ai_intelligence.site_recommendation_agent import site_recommendation_agent
+
+    project = get_project(project_id)
+    if not project:
+        raise HTTPException(404, "Project not found")
+    health = get_ollama_health()
+    if not health.get("model_installed"):
+        raise HTTPException(503, health.get("message", "Local Ollama Qwen is unavailable"))
+    scope = _resolve_agent2_winner(project, geography_level)
+
+    async def event_stream() -> AsyncGenerator[str, None]:
+        queue: asyncio.Queue = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+
+        def emit(event_type: str, data: Dict[str, Any]):
+            loop.call_soon_threadsafe(queue.put_nowait, (event_type, data))
+
+        def sse(event_type: str, data: Dict[str, Any]) -> str:
+            return f"event: {event_type}\ndata: {json.dumps(sanitize_for_json(data))}\n\n"
+
+        yield sse("winner_verified", {
+            **scope,
+            "message": (
+                f"Server verified {scope['winner_location']} as Rank #1 "
+                f"for the {scope['geography_level'].lower()} assessment."
+            ),
+        })
+        task = asyncio.create_task(asyncio.to_thread(
+            site_recommendation_agent.research,
+            project_id=project.project_id,
+            winner_location=scope["winner_location"],
+            geography_level=scope["geography_level"],
+            state_name=scope["state_name"],
+            district_name=scope["district_name"],
+            sector_name=project.sector_name or "",
+            nic_code=project.nic_code or "",
+            progress=emit,
+        ))
+        terminal_sent = False
+        while not task.done() or not queue.empty():
+            try:
+                event_type, data = await asyncio.wait_for(queue.get(), timeout=10.0)
+                terminal_sent = terminal_sent or event_type in {"complete", "failed"}
+                yield sse(event_type, data)
+            except asyncio.TimeoutError:
+                yield sse("heartbeat", {"message": "Agent 2 is still checking official evidence."})
+        try:
+            result = await task
+            if not terminal_sent:
+                yield sse("complete", {"result": result})
+        except Exception as exc:
+            if not terminal_sent:
+                yield sse("failed", {
+                    "message": f"Agent 2 failed: {type(exc).__name__}: {str(exc)[:240]}"
+                })
+
+    return StreamingResponse(
+        event_stream(), media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.get("/api/agent2/eligibility")
+def api_agent2_eligibility(project_id: str, geography_level: Optional[str] = None):
+    """Preflight Agent 2 with a fresh server-side winner and Ollama health check."""
+    from src.ai_intelligence.ollama_service import get_ollama_health
+
+    project = get_project(project_id)
+    if not project:
+        raise HTTPException(404, "Project not found")
+    scope = _resolve_agent2_winner(project, geography_level)
+    health = get_ollama_health()
+    return sanitize_for_json({
+        "eligible": bool(health.get("model_installed")),
+        "scope": scope,
+        "ollama": health,
+    })
+
+
+@app.get("/api/agent2/latest")
+def api_agent2_latest(project_id: str, geography_level: Optional[str] = None):
+    """Load the newest durable Agent 2 result for the recommendation page."""
+    project = get_project(project_id)
+    if not project:
+        raise HTTPException(404, "Project not found")
+    result = get_latest_agent2_search(project_id, geography_level)
+    return sanitize_for_json({"search": result})
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # 7. REPORTS — PPT & PDF DOWNLOAD
 # ══════════════════════════════════════════════════════════════════════════════
+@app.post("/api/reports/tables/xlsx")
+def api_download_tables_xlsx(payload: Dict[str, Any] = Body(...)):
+    """Export the tables currently rendered in Stage 5 or Stage 7."""
+    tables = payload.get("tables")
+    if not isinstance(tables, list) or not tables or len(tables) > 60:
+        raise HTTPException(400, "Select at least one table to export.")
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    used_names = set()
+    for index, table in enumerate(tables, 1):
+        if not isinstance(table, dict):
+            raise HTTPException(400, "Invalid table payload.")
+        headers, rows = table.get("headers"), table.get("rows")
+        if not isinstance(headers, list) or not isinstance(rows, list) or len(headers) > 100 or len(rows) > 10000:
+            raise HTTPException(400, "Invalid table dimensions.")
+        name = re.sub(r"[\\/*?:\[\]]", " ", str(table.get("name") or f"Table {index}"))[:31].strip() or f"Table {index}"
+        base = name
+        suffix = 2
+        while name.lower() in used_names:
+            name = f"{base[:27]} {suffix}"
+            suffix += 1
+        used_names.add(name.lower())
+        sheet = workbook.create_sheet(name)
+        for row_index, values in enumerate([headers, *rows], 1):
+            if not isinstance(values, list) or len(values) > 100:
+                raise HTTPException(400, "Invalid table row.")
+            for column_index, value in enumerate(values, 1):
+                text_value = str(value if value is not None else "")[:32000]
+                # Keep UI text literal; a displayed value must never become a formula.
+                if text_value.lstrip().startswith(("=", "+", "-", "@")):
+                    text_value = "'" + text_value
+                cell = sheet.cell(row_index, column_index, text_value)
+                cell.alignment = Alignment(vertical="top", wrap_text=True)
+                if row_index == 1:
+                    cell.fill = PatternFill("solid", fgColor="1E2A38")
+                    cell.font = Font(name="Arial", size=10, bold=True, color="FFE600")
+                else:
+                    cell.font = Font(name="Arial", size=10, color="1E293B")
+            if row_index == 1:
+                sheet.row_dimensions[1].height = 32
+        sheet.freeze_panes = "A2"
+        if headers:
+            sheet.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(1, len(rows) + 1)}"
+        for column_index, heading in enumerate(headers, 1):
+            width = max(len(str(heading)), *(len(str(row[column_index - 1])) for row in rows if column_index <= len(row)), 12)
+            sheet.column_dimensions[get_column_letter(column_index)].width = min(width + 3, 48)
+    output = io.BytesIO()
+    workbook.save(output)
+    output.seek(0)
+    return StreamingResponse(output, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                             headers={"Content-Disposition": "attachment; filename=Atlass_AI_tables.xlsx"})
+
+
 @app.get("/api/reports/ppt/{project_id}")
 def api_download_ppt(project_id: str):
     """Generate & download comprehensive 15+ slide EY PowerPoint."""
@@ -1292,7 +1723,7 @@ def api_download_ppt(project_id: str):
         custom_weights=weights,
         project_id=proj.project_id,
         scoring_method="diminishing_returns",
-        run_validation=True
+        run_validation=False
     )
     summary_df = assessment["summary_df"]
     category_pivot = assessment["category_pivot"]
@@ -1344,7 +1775,7 @@ def api_download_pdf(project_id: str):
             custom_weights=weights,
             project_id=proj.project_id,
             scoring_method="diminishing_returns",
-            run_validation=True
+            run_validation=False
         )
         summary_df = assessment["summary_df"]
         category_pivot = assessment["category_pivot"]

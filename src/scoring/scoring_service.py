@@ -10,6 +10,7 @@ Used across:
 """
 
 import logging
+import re
 from typing import List, Dict, Any, Optional, Tuple
 import pandas as pd
 import numpy as np
@@ -39,6 +40,11 @@ class CanonicalScoringService:
 
         for _, row in active_params_df.iterrows():
             m_code = row["metric_code"]
+            if (str(row.get("scoring_type", "")).upper() == "NA"
+                    or str(row.get("unit", "")).lower() == "name"
+                    or str(row.get("data_type", "")).lower() == "string"
+                    or m_code in {"LOG-CMP-001", "LOG-AIR-001"}):
+                continue
             def_w = float(row.get("default_weight", 0.0))
             if custom_weights and m_code in custom_weights:
                 val = float(custom_weights[m_code])
@@ -55,15 +61,102 @@ class CanonicalScoringService:
         total_w = sum(raw_weights.values())
         if total_w <= 0:
             # Fallback to equal weighting if all weights are zero
-            eq_val = 1.0 / max(len(param_codes), 1)
-            normalized = {code: eq_val for code in param_codes}
+            eq_val = 1.0 / max(len(raw_weights), 1)
+            normalized = {code: eq_val for code in raw_weights}
         elif abs(total_w - 1.0) > 0.001:
             logger.info(f"Normalizing weights sum from {total_w:.4f} to 1.0000 across {len(param_codes)} metrics.")
-            normalized = {code: raw_weights[code] / total_w for code in param_codes}
+            normalized = {code: raw_weights[code] / total_w for code in raw_weights}
         else:
             normalized = raw_weights
 
-        return normalized
+        return {code: normalized.get(code, 0.0) for code in param_codes}
+
+    @classmethod
+    def _add_recent_period_parameters(
+        cls,
+        active_params: pd.DataFrame,
+        extracted_df: pd.DataFrame,
+        custom_weights: Optional[Dict[str, float]],
+    ) -> tuple[pd.DataFrame, Dict[str, float]]:
+        """Add verified Agent 1 periods and preserve each parent metric's total weight.
+
+        A recent period is a new scored row, but it must not inflate the metric
+        family's importance.  The parent weight is therefore divided equally
+        across the configured period and each verified recent period.
+        """
+        working_weights = dict(custom_weights or {})
+        if active_params.empty or extracted_df is None or extracted_df.empty:
+            return active_params, working_weights
+        verified = extracted_df[
+            (extracted_df["extraction_status"].astype(str).str.lower() == "extracted")
+            & extracted_df["raw_value"].notna()
+            & extracted_df["metric_code"].astype(str).str.contains(
+                r"-RECENT-20\d{2}$|^LOG-CMP-001-FY20\d{2}$", regex=True
+            )
+        ].copy()
+        if verified.empty:
+            return active_params, working_weights
+
+        rows_by_code = {str(row["metric_code"]): row for _, row in active_params.iterrows()}
+        port_candidates = active_params[
+            active_params["metric_code"].astype(str).str.match(r"^LOG-CMP-001-\d+$")
+            & active_params["metric_name"].astype(str).str.contains("container traffic", case=False, na=False)
+        ]
+        if not port_candidates.empty:
+            port_candidates = port_candidates.copy()
+            port_candidates["_period"] = port_candidates["metric_name"].astype(str).str.extract(r"(\d{2,4})", expand=False)
+            port_parent = port_candidates.sort_values("_period", ascending=False).iloc[0]
+        else:
+            port_parent = None
+
+        additions = []
+        family_codes: Dict[str, List[str]] = {}
+        for dynamic_code, group in verified.groupby("metric_code", sort=False):
+            dynamic_code = str(dynamic_code)
+            match = re.match(r"^(.*)-RECENT-(20\d{2})$", dynamic_code)
+            parent_code = match.group(1) if match else None
+            parent = rows_by_code.get(parent_code) if parent_code else port_parent
+            if parent is None:
+                continue
+            clone = parent.to_dict()
+            example = group.iloc[0]
+            clone.update({
+                "metric_code": dynamic_code,
+                "metric_name": str(example.get("metric_name") or dynamic_code),
+                "data_year": int(example.get("year")) if pd.notna(example.get("year")) else None,
+                "reference_value": 0.0,
+                "benchmark_source": "Computed from verified recent-period values among selected candidates",
+                "source_url": str(example.get("source_url") or ""),
+                "canonical_source_url": str(example.get("source_url") or ""),
+                "source_name": str(example.get("source_document") or "Official recent-period source"),
+                "source_agency": str(example.get("source_agency") or ""),
+            })
+            additions.append(clone)
+            resolved_parent_code = str(parent["metric_code"])
+            family_codes.setdefault(resolved_parent_code, []).append(dynamic_code)
+
+        if not additions:
+            return active_params, working_weights
+        augmented = pd.concat([active_params, pd.DataFrame(additions)], ignore_index=True, sort=False)
+
+        # Preserve, rather than increase, each family's configured/custom weight.
+        for parent_code, dynamic_codes in family_codes.items():
+            count = len(dynamic_codes) + 1
+            if parent_code in working_weights:
+                split = float(working_weights[parent_code]) / count
+                working_weights[parent_code] = split
+                for code in dynamic_codes:
+                    working_weights[code] = split
+                continue
+            parent_mask = augmented["metric_code"] == parent_code
+            for column in ("current_weight", "default_weight"):
+                if column not in augmented.columns or not parent_mask.any():
+                    continue
+                value = float(augmented.loc[parent_mask, column].iloc[0] or 0.0)
+                split = value / count
+                augmented.loc[parent_mask, column] = split
+                augmented.loc[augmented["metric_code"].isin(dynamic_codes), column] = split
+        return augmented, working_weights
 
     @classmethod
     def compute_hierarchical_assessment(
@@ -176,12 +269,19 @@ class CanonicalScoringService:
         else:
             active_params = params_df.copy()
 
-        # 2. Weights normalization
-        normalized_weights = cls.normalize_weights(active_params, custom_weights)
-
-        # 3. Data Extraction Retrieval
+        # 2. Data Extraction Retrieval
         if extracted_df is None or extracted_df.empty:
             extracted_df = get_extracted_values(locations, project_id=project_id)
+
+        # Manual Agent 1 recent-period rows become real scoring parameters.  The
+        # original family weight is split so adding a year never inflates weight.
+        recent_scope = extracted_df[
+            extracted_df["location_name"].isin(locations)
+        ] if "location_name" in extracted_df.columns else extracted_df
+        active_params, scoring_weights = cls._add_recent_period_parameters(
+            active_params, recent_scope, custom_weights,
+        )
+        normalized_weights = cls.normalize_weights(active_params, scoring_weights)
 
         # Automatically extract for any requested locations that have no extractions in DB
         existing_locs = set(extracted_df["location_name"].unique()) if not extracted_df.empty else set()

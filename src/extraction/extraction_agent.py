@@ -1,8 +1,5 @@
 """AI Metric Extraction Agent with structured evidence, NIC provenance, and anti-hallucination guardrails."""
 
-from openai.types import eval_stored_completions_data_source_config
-from openai.types.chat import chat_completion_prediction_content_param
-from openai.types.chat import chat_completion_prediction_content_param
 import json
 import re
 import os
@@ -78,8 +75,13 @@ CRITICAL EXTRACTION & GOVERNANCE RULES:
         norm_nic = (nic_code or "").replace("DIV-", "").strip()
 
         loc_record = self._lookup_location_record(location_name) or {}
-        state = loc_record.get("state", "")
-        district = loc_record.get("district", "") or location_name
+        state = loc_record.get("state", "") or ""
+        # State selections have no district. Preserve that distinction so the
+        # proximity resolver can use all districts in the state's matrix.
+        is_state = str(loc_record.get("level", "")).strip().lower() == "state"
+        if is_state:
+            state = state or location_name
+        district = "" if is_state else (loc_record.get("district", "") or location_name)
 
         code = str(metric.metric_code).strip()
 
